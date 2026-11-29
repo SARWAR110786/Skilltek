@@ -2,6 +2,16 @@ import { SOCIAL_LINKS } from "@/components/social-links";
 
 const SITE = "https://theskilltek.com";
 
+const NAV_PAGES = [
+  { name: "Programs", path: "/courses", description: "IT & AI courses in Thatta" },
+  { name: "Admissions", path: "/admissions", description: "Apply online for admission" },
+  { name: "AI Tools", path: "/ai-tools", description: "Directory of the best AI tools" },
+  { name: "Success Stories", path: "/testimonials", description: "Student video reviews" },
+  { name: "Services", path: "/services", description: "Websites, marketing & AI automation" },
+  { name: "About Us", path: "/about", description: "About SkillTek Institute & Media Solutions" },
+  { name: "Verify Status", path: "/verify", description: "Verify a student or certificate" },
+];
+
 /**
  * Tells Google who SkillTek is (name, logo, contact, social profiles) so the
  * site, Facebook and Instagram are understood as one organisation.
@@ -36,7 +46,21 @@ export function StructuredData() {
         "@id": `${SITE}/#website`,
         url: SITE,
         name: "SkillTek",
+        alternateName: ["SkillTek Institute", "The SkillTek", "theskilltek.com"],
         publisher: { "@id": `${SITE}/#organization` },
+      },
+      // Main sections, to help Google pick sitelinks under the search result.
+      {
+        "@type": "ItemList",
+        "@id": `${SITE}/#navigation`,
+        name: "SkillTek main pages",
+        itemListElement: NAV_PAGES.map((p, i) => ({
+          "@type": "SiteNavigationElement",
+          position: i + 1,
+          name: p.name,
+          description: p.description,
+          url: `${SITE}${p.path}`,
+        })),
       },
     ],
   };
