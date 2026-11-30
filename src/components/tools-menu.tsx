@@ -18,12 +18,12 @@ export function ToolsMenu({ active }: { active: boolean }) {
         onFocus={() => setOpen(true)}
         aria-expanded={open}
         className={cn(
-          "relative inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium transition-colors xl:px-3",
+          "relative inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors xl:px-3",
           active || open ? "text-white" : "text-slate-300 hover:text-white",
         )}
       >
         Free Tools
-        <span className="hidden rounded bg-emerald-500/20 px-1 text-[9px] font-bold uppercase text-emerald-300 xl:inline">Free</span>
+        <span className="hidden rounded bg-emerald-500/20 px-1 text-[9px] font-bold uppercase text-emerald-300 2xl:inline">Free</span>
         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
         {active && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand-500" />}
       </Link>

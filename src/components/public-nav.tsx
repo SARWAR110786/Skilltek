@@ -53,7 +53,7 @@ export function PublicNav() {
                 key={l.href}
                 href={l.href}
                 className={cn(
-                  "relative rounded-md px-2.5 py-2 text-sm font-medium transition-colors xl:px-3",
+                  "relative whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors xl:px-3",
                   active ? "text-white" : "text-slate-300 hover:text-white",
                 )}
               >
@@ -74,7 +74,7 @@ export function PublicNav() {
               onClick={() => setMore((v) => !v)}
               aria-expanded={more}
               className={cn(
-                "inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors",
                 moreActive ? "text-white" : "text-slate-300 hover:text-white",
               )}
             >
@@ -107,14 +107,14 @@ export function PublicNav() {
         <div className="hidden items-center gap-3 lg:flex">
           <Link
             href="/download"
-            className="hidden items-center gap-2 rounded-lg border xl:inline-flex border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-brand-400 hover:bg-brand-600/20"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-lg border 2xl:inline-flex border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-brand-400 hover:bg-brand-600/20"
           >
             <Smartphone className="h-4 w-4" />
             Get App
           </Link>
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
           >
             <User className="h-4 w-4" />
             Login Portal
