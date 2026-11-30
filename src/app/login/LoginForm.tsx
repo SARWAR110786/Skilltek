@@ -1,8 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
+import { PipLoginCard } from "@/components/pip/PipLoginCard";
+import { createPipSignal, now } from "@/components/pip/signal";
+
+/** A complete-looking email: something, @, something, a dot, something */
+const EMAIL_OK = /@.+\..+/;
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(
@@ -10,9 +15,33 @@ export function LoginForm() {
     {},
   );
   const [showPassword, setShowPassword] = useState(false);
+  // Pip reads this every frame; mutating it never re-renders the form.
+  const [pip] = useState(createPipSignal);
+
+  useEffect(() => {
+    pip.pending = pending;
+  }, [pip, pending]);
+  useEffect(() => {
+    if (state.error) pip.errorAt = now();
+  }, [pip, state]);
+  useEffect(() => {
+    pip.peek = showPassword;
+  }, [pip, showPassword]);
+
+  const active = () => {
+    pip.activeAt = now();
+  };
+  const typed = (len: number) => {
+    pip.typedAt = now();
+    pip.emailLength = len;
+    active();
+  };
 
   return (
-    <form action={formAction} className="space-y-4">
+    <PipLoginCard signal={pip}>
+    <h2 className="text-2xl font-bold text-white">Welcome back</h2>
+    <p className="mb-6 mt-1 text-sm text-slate-400">Sign in to access your dashboard.</p>
+    <form action={formAction} className="space-y-4" onKeyDown={active} onPointerDown={active}>
       {state.error && (
         <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
           {state.error}
@@ -28,6 +57,16 @@ export function LoginForm() {
           autoComplete="email"
           placeholder="Enter your email address"
           required
+          onFocus={() => {
+            pip.focus = "email";
+            active();
+          }}
+          onBlur={(e) => {
+            if (pip.focus == "email") pip.focus = null;
+            const v = e.currentTarget.value.trim();
+            if (v && !EMAIL_OK.test(v)) pip.errorAt = now();
+          }}
+          onInput={(e) => typed(e.currentTarget.value.length)}
           className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
         />
       </label>
@@ -42,10 +81,19 @@ export function LoginForm() {
             autoComplete="current-password"
             placeholder="••••••••"
             required
+            onFocus={() => {
+              pip.focus = "password";
+              active();
+            }}
+            onBlur={() => {
+              if (pip.focus == "password") pip.focus = null;
+            }}
+            onInput={active}
             className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 pr-10 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
           />
           <button
             type="button"
+            onMouseDown={(e) => e.preventDefault() /* keep the password focused (Pip stays shy / peeks) */}
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
@@ -62,6 +110,13 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
+        onPointerEnter={() => {
+          pip.overButton = true;
+          active();
+        }}
+        onPointerLeave={() => {
+          pip.overButton = false;
+        }}
         className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? (
@@ -75,5 +130,6 @@ export function LoginForm() {
         )}
       </button>
     </form>
+    </PipLoginCard>
   );
 }

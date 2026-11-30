@@ -58,13 +58,7 @@ export default function LoginPage() {
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-7 shadow-2xl backdrop-blur-sm">
-            <h2 className="text-2xl font-bold text-white">Welcome back</h2>
-            <p className="mb-6 mt-1 text-sm text-slate-400">
-              Sign in to access your dashboard.
-            </p>
-            <LoginForm />
-          </div>
+          <LoginForm />
 
           <p className="mt-6 text-center text-sm text-slate-400">
             New student?{" "}

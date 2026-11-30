@@ -1,0 +1,217 @@
+/* Pip, ported from the Pip login piece and recoloured for SkillTek: a cool white head, an indigo / sky LED face,
+   sky-blue success lights and rose error lights. Every size is in Pip px (scaled by the layer). */
+.wrap {
+  position: relative;
+}
+.layer {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.hands {
+  z-index: 20;
+}
+.card {
+  position: relative;
+  z-index: 10;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  /* opaque, so Pip's lower half stays hidden behind it */
+  background: linear-gradient(180deg, #111a33 0%, #0b1224 100%);
+  padding: 1.75rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Pip ---------- */
+.pip {
+  position: absolute;
+  left: 0;
+  width: 200px;
+  height: 190px;
+  transform-origin: 100px 190px;
+}
+.antenna {
+  position: absolute;
+  left: 96px;
+  top: -32px;
+  width: 8px;
+  height: 38px;
+  transform-origin: 4px 38px;
+}
+.stem {
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  width: 4px;
+  height: 34px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b9c0d4, #dfe3ee 50%, #a9b1c7);
+}
+.ball {
+  position: absolute;
+  left: -7px;
+  top: -10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 18%, #e6e9f2 46%, #b8bfd2 100%);
+}
+.glow,
+.halo {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+}
+.glow {
+  left: -7px;
+  top: -10px;
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(circle at 36% 32%, #f0f9ff 0 16%, #38bdf8 52%, #4f46e5 100%);
+}
+.halo {
+  left: -23px;
+  top: -26px;
+  width: 54px;
+  height: 54px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.6), rgba(56, 189, 248, 0) 70%);
+}
+.glow[data-tone="error"] {
+  background: radial-gradient(circle at 36% 32%, #fff1f2 0 16%, #fb7185 52%, #e11d48 100%);
+}
+.halo[data-tone="error"] {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.6), rgba(244, 63, 94, 0) 70%);
+}
+.ear {
+  position: absolute;
+  top: 54px;
+  width: 22px;
+  height: 60px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #b6bdd0 0%, #dde1ec 55%, #eef0f6 100%);
+}
+.earLeft {
+  left: -12px;
+}
+.earRight {
+  right: -12px;
+  transform: scaleX(-1);
+}
+.earSlot,
+.earLight {
+  position: absolute;
+  left: 6px;
+  top: 24px;
+  width: 6px;
+  height: 12px;
+  border-radius: 3px;
+}
+.earSlot {
+  background: #a7aec2;
+}
+.earLight {
+  background: #38bdf8;
+  opacity: 0;
+}
+.earLight[data-tone="error"] {
+  background: #fb7185;
+}
+.head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200px;
+  height: 172px;
+  border-radius: 74px;
+  background: radial-gradient(140% 120% at 30% 16%, #ffffff 0%, #eef0f6 36%, #d6dae6 78%, #c3c9d9 100%);
+  box-shadow:
+    inset -12px -16px 28px rgba(30, 41, 80, 0.16),
+    inset 10px 12px 20px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.04),
+    0 0 40px rgba(99, 102, 241, 0.25);
+}
+.spec {
+  position: absolute;
+  left: 30px;
+  top: 10px;
+  width: 84px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%);
+  filter: blur(2px);
+}
+.bezel {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  width: 172px;
+  height: 132px;
+  border-radius: 56px;
+  background: linear-gradient(160deg, #262a3a, #0f1220 60%, #1a1e2e);
+}
+.screen {
+  position: absolute;
+  left: 18px;
+  top: 20px;
+  width: 164px;
+  height: 124px;
+  border-radius: 52px;
+  background: radial-gradient(120% 120% at 50% 40%, #111633 0%, #080b18 70%);
+  overflow: hidden;
+}
+.led,
+.ledGlow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 164px;
+  height: 124px;
+}
+.ledGlow {
+  filter: blur(4px);
+  opacity: 0.8;
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 52px;
+  background:
+    radial-gradient(120% 80% at 30% -10%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 30%);
+}
+.arc {
+  position: absolute;
+  left: 22px;
+  top: 8px;
+  width: 96px;
+  height: 30px;
+  border-radius: 50%;
+  border-top: 2px solid rgba(255, 255, 255, 0.18);
+  transform: rotate(-8deg);
+}
+.hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 32px;
+}
+.palm {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: radial-gradient(130% 130% at 30% 18%, #ffffff 0%, #eceff5 45%, #cdd2e0 100%);
+  box-shadow:
+    inset -3px -5px 9px rgba(30, 41, 80, 0.16),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.9);
+}
+.finger {
+  position: absolute;
+  top: 4px;
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+  background: rgba(15, 23, 42, 0.14);
+}
