@@ -6,18 +6,19 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, Menu, Smartphone, User, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ToolsMenu } from "@/components/tools-menu";
 
 const LINKS = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Programs" },
   { href: "/ai-tools", label: "AI Tools" },
+  { href: "/free-tools", label: "Free Tools" },
   { href: "/testimonials", label: "Success Stories" },
   { href: "/admissions", label: "Admissions" },
 ];
 
 // Less-used pages sit under "More" so the bar stays clean.
 const MORE = [
-  { href: "/free-tools", label: "Our Free Tools" },
   { href: "/services", label: "Services" },
   { href: "/about", label: "About Us" },
   { href: "/verify", label: "Verify Status" },
@@ -46,6 +47,7 @@ export function PublicNav() {
         <nav className="hidden items-center gap-1 lg:flex">
           {LINKS.map((l) => {
             const active = pathname === l.href;
+            if (l.href === "/free-tools") return <ToolsMenu key={l.href} active={pathname.startsWith("/free-tools")} />;
             return (
               <Link
                 key={l.href}

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { FREE_TOOLS } from "@/lib/free-tools";
 
 const BASE = "https://theskilltek.com";
 
@@ -10,12 +11,7 @@ const PAGES: [string, number][] = [
   ["/ai-tools", 0.8],
   ["/testimonials", 0.8],
   ["/free-tools", 0.8],
-  ["/free-tools/typing-test", 0.6],
-  ["/free-tools/image-compressor", 0.6],
-  ["/free-tools/image-to-pdf", 0.6],
-  ["/free-tools/word-counter", 0.6],
-  ["/free-tools/password-generator", 0.6],
-  ["/free-tools/percentage-calculator", 0.6],
+  ...FREE_TOOLS.map((t): [string, number] => [`/free-tools/${t.slug}`, 0.6]),
   ["/services", 0.8],
   ["/about", 0.7],
   ["/verify", 0.6],

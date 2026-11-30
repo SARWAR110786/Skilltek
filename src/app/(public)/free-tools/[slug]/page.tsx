@@ -2,21 +2,40 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { FREE_TOOLS, findTool } from "@/lib/free-tools";
-import { TOOL_ICONS } from "@/components/free-tools/icons";
+import { CATEGORY_TILE, TOOL_ICONS } from "@/components/free-tools/icons";
 import { TypingTest } from "@/components/free-tools/TypingTest";
 import { ImageCompressor } from "@/components/free-tools/ImageCompressor";
 import { ImageToPdf } from "@/components/free-tools/ImageToPdf";
 import { WordCounter } from "@/components/free-tools/WordCounter";
 import { PasswordGenerator } from "@/components/free-tools/PasswordGenerator";
 import { PercentageCalculator } from "@/components/free-tools/PercentageCalculator";
+import { AddPageNumbers, CompressPdf, MergePdf, OrganizePdf, PdfToJpg, RotatePdf, SplitPdf, WatermarkPdf } from "@/components/free-tools/PdfTools";
+import { BackgroundRemover } from "@/components/free-tools/BackgroundRemover";
+import { ImageConverter } from "@/components/free-tools/ImageConverter";
+import { QrCodeGenerator } from "@/components/free-tools/QrCodeGenerator";
+import { AgeCalculator } from "@/components/free-tools/AgeCalculator";
+import { TextToSpeech } from "@/components/free-tools/TextToSpeech";
 
 const TOOLS: Record<string, () => React.ReactNode> = {
-  "typing-test": () => <TypingTest />,
-  "image-compressor": () => <ImageCompressor />,
+  "merge-pdf": () => <MergePdf />,
+  "split-pdf": () => <SplitPdf />,
+  "compress-pdf": () => <CompressPdf />,
+  "rotate-pdf": () => <RotatePdf />,
+  "organize-pdf": () => <OrganizePdf />,
   "image-to-pdf": () => <ImageToPdf />,
-  "word-counter": () => <WordCounter />,
-  "password-generator": () => <PasswordGenerator />,
+  "pdf-to-jpg": () => <PdfToJpg />,
+  "add-page-numbers": () => <AddPageNumbers />,
+  "watermark-pdf": () => <WatermarkPdf />,
+  "background-remover": () => <BackgroundRemover />,
+  "image-compressor": () => <ImageCompressor />,
+  "image-converter": () => <ImageConverter />,
+  "qr-code-generator": () => <QrCodeGenerator />,
+  "typing-test": () => <TypingTest />,
   "percentage-calculator": () => <PercentageCalculator />,
+  "age-calculator": () => <AgeCalculator />,
+  "word-counter": () => <WordCounter />,
+  "text-to-speech": () => <TextToSpeech />,
+  "password-generator": () => <PasswordGenerator />,
 };
 
 export function generateStaticParams() {
@@ -39,7 +58,7 @@ export default async function FreeToolPage({ params }: { params: Promise<{ slug:
   const render = TOOLS[slug];
   if (!tool || !render) notFound();
   const Icon = TOOL_ICONS[tool.icon];
-  const others = FREE_TOOLS.filter((t) => t.slug !== slug);
+  const others = FREE_TOOLS.filter((t) => t.slug !== slug && t.category === tool.category).concat(FREE_TOOLS.filter((t) => t.category !== tool.category)).slice(0, 10);
 
   return (
     <div>
@@ -50,7 +69,7 @@ export default async function FreeToolPage({ params }: { params: Promise<{ slug:
             <ArrowLeft className="h-4 w-4" /> All free tools
           </Link>
           <div className="mt-5 flex items-center gap-4">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-sky-500 text-white shadow-lg shadow-brand-600/30">
+            <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${CATEGORY_TILE[tool.category]} text-white shadow-lg`}>
               <Icon className="h-7 w-7" />
             </span>
             <div>

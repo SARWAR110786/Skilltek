@@ -43,7 +43,7 @@ export function PublicFooter() {
             {[
               { href: "/courses", label: "Programs" },
               { href: "/ai-tools", label: "AI Tools" },
-              { href: "/free-tools", label: "Our Free Tools" },
+              { href: "/free-tools", label: "Free Tools" },
               { href: "/testimonials", label: "Success Stories" },
               { href: "/services", label: "Tech Solutions" },
               { href: "/admissions", label: "Admissions" },
