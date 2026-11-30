@@ -31,6 +31,10 @@
   width: 200px;
   height: 190px;
   transform-origin: 100px 190px;
+  /* the layer ignores the pointer; Pip himself can be poked */
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .antenna {
   position: absolute;

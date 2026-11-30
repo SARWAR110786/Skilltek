@@ -14,6 +14,8 @@ export type PipSignal = {
   peek: boolean;
   /** Time (s) of the last input of any kind */
   activeAt: number;
+  /** Times (s) Pip was clicked recently (for "ouch" and, after several quick pokes, getting cross) */
+  pokes: number[];
 };
 
 export const now = () => performance.now() / 1000;
@@ -28,5 +30,6 @@ export function createPipSignal(): PipSignal {
     pending: false,
     peek: false,
     activeAt: now(),
+    pokes: [],
   };
 }

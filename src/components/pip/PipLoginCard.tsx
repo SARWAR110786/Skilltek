@@ -67,12 +67,21 @@ export function PipLoginCard({ signal, children }: { signal: PipSignal; children
         gx = -2 + Math.min(1, sg.emailLength / 22) * 3.4;
         gy = 2;
       }
-      const eu = n - sg.errorAt;
+      // pokes: "ouch" for 0.9 s; three quick pokes in 2 s and he gets cross (red) for a moment
+      sg.pokes = sg.pokes.filter((p) => n - p < 2.5);
+      const pu = sg.pokes.length ? n - sg.pokes[sg.pokes.length - 1] : 99;
+      const annoyed = sg.pokes.length >= 3 && pu < 1.6;
+      const ouch = pu < 0.9;
+      const eu = annoyed ? Math.min(n - sg.errorAt, pu) : n - sg.errorAt;
       const err = eu < 1.8;
       const cover = sg.focus == "password" && !sg.peek;
       const peek = sg.focus == "password" && sg.peek;
       if (n > st.blinkAt + 0.12) st.blinkAt = n + 2.5 + Math.random() * 3.5;
-      const want: Expr = err
+      const want: Expr = annoyed
+        ? "cross"
+        : ouch
+          ? "ouch"
+          : err
         ? "cross"
         : sg.pending
           ? "load"
@@ -118,9 +127,19 @@ export function PipLoginCard({ signal, children }: { signal: PipSignal; children
       if (cover || peek) ty += 8;
       if (!reduced && n - sg.typedAt < 0.12) ty -= 3;
       if (!reduced && eu < 1.2) rot += 9 * Math.sin(eu * TAU * 2.2) * Math.exp(-2.2 * eu);
-      if (pip.current) pip.current.style.transform = `translateY(${ty}px) rotate(${rot}deg)`;
+      // poked: a quick flinch down, a squash and a wobble
+      let sx = 1,
+        sy = 1;
+      if (pu < 0.6) {
+        const k = Math.sin(Math.PI * cl(pu / 0.6));
+        ty += 7 * k;
+        sx = 1 + 0.07 * k;
+        sy = 1 - 0.08 * k;
+        if (!reduced) rot += 7 * Math.sin(pu * TAU * 3) * Math.exp(-4 * pu);
+      }
+      if (pip.current) pip.current.style.transform = `translateY(${ty}px) rotate(${rot}deg) scale(${sx},${sy})`;
       if (antenna.current)
-        antenna.current.style.transform = `rotate(${-rot * 1.4 + (reduced ? 0 : 2.5 * Math.sin((n * TAU) / 2 + 1))}deg)`;
+        antenna.current.style.transform = `rotate(${-rot * 1.4 + (reduced ? 0 : 2.5 * Math.sin((n * TAU) / 2 + 1)) + (pu < 1 && !reduced ? 22 * Math.sin(pu * TAU * 4) * Math.exp(-5 * pu) : 0)}deg)`;
 
       // antenna ball, halo and ear lights: sky blue over the button / while signing in, red on an error
       const g = sg.overButton || sg.pending ? (sg.pending && !reduced ? 0.6 + 0.4 * Math.sin(n * TAU * 2.4) : 1) : 0;
@@ -171,7 +190,15 @@ export function PipLoginCard({ signal, children }: { signal: PipSignal; children
     <div className={s.wrap} style={{ paddingTop: (TOP + CARD_EDGE) * SCALE }}>
       {/* Pip, behind the card */}
       <div className={s.layer} style={layer} aria-hidden="true">
-        <div className={s.pip} ref={pip} style={{ top: TOP }}>
+        <div
+          className={s.pip}
+          ref={pip}
+          style={{ top: TOP }}
+          onPointerDown={() => {
+            signal.pokes.push(now());
+            signal.activeAt = now();
+          }}
+        >
           <div className={`${s.ear} ${s.earLeft}`}>
             <i className={s.earSlot} />
             <b className={s.earLight} ref={earL} />

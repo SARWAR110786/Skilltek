@@ -35,7 +35,7 @@ const GLOW: Record<Tone, (v: number) => string> = {
   success: (v) => `rgba(56,189,248,${v * 0.85})`,
 };
 
-export type Expr = "idle" | "blink" | "read" | "star" | "heart" | "happy" | "sleepy" | "shy" | "cross" | "load" | "off";
+export type Expr = "idle" | "blink" | "read" | "star" | "heart" | "happy" | "sleepy" | "shy" | "cross" | "load" | "off" | "ouch";
 
 const E: Record<Exclude<Expr, "load">, string[]> = {
   idle: ["..###..", ".#####.", "#######", "#######", "#######", "#######", ".#####.", "..###..", "......."],
@@ -48,6 +48,8 @@ const E: Record<Exclude<Expr, "load">, string[]> = {
   shy: [".......", ".......", ".......", ".......", ".#####.", "#######", ".......", ".......", "......."],
   cross: ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#", ".......", "......."],
   off: [".......", ".......", ".......", ".......", ".......", ".......", ".......", ".......", "......."],
+  // squeezed shut, > on the left eye (the right eye mirrors it into <)
+  ouch: [".......", "##.....", "..##...", "....###", "..##...", "##.....", ".......", ".......", "......."],
 };
 const RING: [number, number][] = [
   [3, 1],
@@ -73,9 +75,10 @@ export function bitmap(name: Expr, gx: number, gy: number, t: number, mask?: [nu
       return;
     }
     const b = E[name];
+    const mirror = name == "ouch" && ei == 1;
     for (let r = 0; r < 9; r++)
       for (let c = 0; c < 7; c++)
-        if (b[r][c] == "#") {
+        if (b[r][mirror ? 6 - c : c] == "#") {
           const x = ex + c + gx,
             y = 2 + r + gy;
           if (x >= 0 && x < COLS && y >= 0 && y < ROWS) g[y * COLS + x] = 1;
@@ -124,5 +127,5 @@ export function drawLED(
     }
 }
 
-const FIXED: Expr[] = ["sleepy", "happy", "heart", "star", "load", "shy", "cross"];
+const FIXED: Expr[] = ["sleepy", "happy", "heart", "star", "load", "shy", "cross", "ouch"];
 export const free = (n: Expr) => !FIXED.includes(n);
