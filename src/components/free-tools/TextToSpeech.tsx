@@ -41,7 +41,8 @@ export function TextToSpeech() {
     }
     u.rate = rate;
     u.pitch = pitch;
-    u.onend = u.onerror = () => setState("idle");
+    u.onend = () => setState("idle");
+    u.onerror = () => setState("idle");
     speechSynthesis.speak(u);
     setState("speaking");
   };
