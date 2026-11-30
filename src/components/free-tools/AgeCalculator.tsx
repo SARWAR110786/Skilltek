@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { input, label, panel, stat } from "./ui";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -26,7 +26,9 @@ function diff(a: Date, b: Date) {
 
 export function AgeCalculator() {
   const [dob, setDob] = useState("");
-  const [on, setOn] = useState(() => iso(new Date()));
+  // today's date is filled in on the device (the page itself is prerendered without a clock)
+  const [on, setOn] = useState("");
+  useEffect(() => setOn((v) => v || iso(new Date())), []);
   const a = parse(dob),
     b = parse(on);
   const ok = a && b && a <= b;
