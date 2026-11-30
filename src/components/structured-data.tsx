@@ -7,6 +7,7 @@ const NAV_PAGES = [
   { name: "Admissions", path: "/admissions", description: "Apply online for admission" },
   { name: "AI Tools", path: "/ai-tools", description: "Directory of the best AI tools" },
   { name: "Success Stories", path: "/testimonials", description: "Student video reviews" },
+  { name: "Our Free Tools", path: "/free-tools", description: "Free typing test, image and PDF tools" },
   { name: "Services", path: "/services", description: "Websites, marketing & AI automation" },
   { name: "About Us", path: "/about", description: "About SkillTek Institute & Media Solutions" },
   { name: "Verify Status", path: "/verify", description: "Verify a student or certificate" },

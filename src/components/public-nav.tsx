@@ -17,6 +17,7 @@ const LINKS = [
 
 // Less-used pages sit under "More" so the bar stays clean.
 const MORE = [
+  { href: "/free-tools", label: "Our Free Tools" },
   { href: "/services", label: "Services" },
   { href: "/about", label: "About Us" },
   { href: "/verify", label: "Verify Status" },
@@ -27,7 +28,7 @@ export function PublicNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
-  const moreActive = MORE.some((m) => m.href === pathname);
+  const moreActive = MORE.some((m) => pathname === m.href || pathname.startsWith(m.href + "/"));
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
