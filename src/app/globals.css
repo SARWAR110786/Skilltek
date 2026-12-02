@@ -30,6 +30,28 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Never let a decorative glow or a wide element push the page sideways on phones (the page stays exactly the
+   screen's width). "clip" keeps sticky headers working; older browsers fall back to "hidden". */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+/* Long words, links and emails wrap instead of widening the page */
+p,
+li,
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+}
+
 /* Scrollbars: thin and invisible until the area is hovered, so lists,
    tables and popups don't show heavy grey bars. Scrolling still works. */
 * {

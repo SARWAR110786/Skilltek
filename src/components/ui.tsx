@@ -38,7 +38,7 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-slate-100 px-5 py-4">
       <div>
         <h3 className="font-semibold text-slate-800">{title}</h3>
         {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
