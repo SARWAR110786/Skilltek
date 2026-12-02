@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const securityHeaders = [
-  // Block the portal from being embedded in other sites (clickjacking).
-  { key: "X-Frame-Options", value: "DENY" },
+  // Block the site from being embedded in other sites (clickjacking); same-site frames are fine.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
