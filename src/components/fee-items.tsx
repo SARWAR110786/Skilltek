@@ -42,12 +42,13 @@ export function FeeItems() {
   return (
     <div className="space-y-2">
       {rows.map((row) => (
-        <div key={row.key} className="flex items-center gap-2">
+        <div key={row.key} data-fee className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
           {row.label === OTHER ? (
             <>
               <div className="min-w-0 flex-1">
                 <Input
-                  name="feeLabel"
+                  aria-label="Fee type"
+                name="feeLabel"
                   value={row.custom}
                   onChange={(e) => update(row.key, { custom: e.target.value })}
                   placeholder="Type fee name (e.g. Library Fee)"
@@ -65,6 +66,7 @@ export function FeeItems() {
           ) : (
             <div className="min-w-0 flex-1">
               <Select
+                aria-label="Fee type"
                 name="feeLabel"
                 value={row.label}
                 onChange={(e) => update(row.key, { label: e.target.value, custom: "" })}
@@ -79,7 +81,7 @@ export function FeeItems() {
             </div>
           )}
 
-          <div className="w-24 shrink-0">
+          <div className="w-32 shrink-0">
             <Input
               type="number"
               min={0}
@@ -88,6 +90,7 @@ export function FeeItems() {
               value={row.amount}
               onChange={(e) => update(row.key, { amount: e.target.value })}
               placeholder="Amount"
+              aria-label="Amount"
               className="text-right"
             />
           </div>
@@ -97,7 +100,7 @@ export function FeeItems() {
             onClick={add}
             aria-label="Add another fee"
             title="Add another fee"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-brand-200 text-lg leading-none text-brand-600 transition hover:bg-brand-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-brand-200 text-lg leading-none text-brand-600 transition hover:bg-brand-50"
           >
             +
           </button>
@@ -107,7 +110,7 @@ export function FeeItems() {
             disabled={rows.length === 1}
             aria-label="Remove fee"
             title="Remove"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 text-lg leading-none text-slate-500 transition hover:bg-slate-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 text-lg leading-none text-slate-500 transition hover:bg-slate-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ×
           </button>
@@ -115,11 +118,11 @@ export function FeeItems() {
       ))}
 
       <div className="flex items-center justify-between pt-1">
-        <span className="text-xs text-slate-400">
+        <span className="text-sm text-slate-500">
           Choose a fee type, enter the amount, or use + to add another fee.
         </span>
-        <span className="text-sm font-medium text-slate-600">
-          Total: {total.toLocaleString()}
+        <span className="text-base font-semibold text-slate-900">
+          Total: Rs {total.toLocaleString("en-US")}
         </span>
       </div>
     </div>

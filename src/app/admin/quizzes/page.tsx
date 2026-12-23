@@ -28,9 +28,9 @@ async function getData() {
 
 function filterChip(active: boolean) {
   return cn(
-    "rounded-full px-3 py-1.5 text-sm font-medium transition cursor-pointer",
+    "rounded-lg px-3 py-1.5 text-base font-medium transition cursor-pointer",
     active
-      ? "bg-brand-600 text-white shadow-sm"
+      ? "bg-brand-600 text-white"
       : "border border-slate-300 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700",
   );
 }
@@ -62,10 +62,10 @@ export default async function AdminQuizzesPage({
   return (
     <div>
       <PageHeader
-        title={activeCourse ? `Quizzes · ${activeCourse.title}` : "Quizzes"}
+        title={activeCourse ? `Quizzes, ${activeCourse.title}` : "Quizzes"}
         subtitle={
           activeCourse
-            ? `${visibleQuizzes.length} quiz${visibleQuizzes.length === 1 ? "" : "zes"} · ${activeCourse._count.students} students enrolled`
+            ? `${visibleQuizzes.length} quiz${visibleQuizzes.length === 1 ? "" : "zes"}, ${activeCourse._count.students} students enrolled`
             : "Select a course to view its quizzes one by one"
         }
         action={
@@ -77,14 +77,14 @@ export default async function AdminQuizzesPage({
         }
       />
 
-      <div className="mb-6 grid gap-5 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-3">
         <StatCard label="Courses" value={courses.length} />
         <StatCard label="Quizzes" value={quizzes.length} tone="blue" />
         <StatCard label="Attempts" value={totalAttempts} tone="green" />
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-slate-500">Course wise:</span>
+        <span className="text-base font-medium text-slate-500">Course wise:</span>
         <Link href="/admin/quizzes" className={filterChip(courseFilter === "")}>
           All Courses
         </Link>
@@ -101,7 +101,7 @@ export default async function AdminQuizzesPage({
 
       <Card className="mb-6">
         <CardHeader
-          title={activeCourse ? `Quizzes in ${activeCourse.title}` : "All Quizzes"}
+          title={activeCourse ? `Quizzes in ${activeCourse.title}` : "All quizzes"}
           subtitle="Click a quiz to view attempts with student names and marks"
         />
         <Table head={["Quiz", "Course", "Teacher", "Questions", "Marks", "Attempts", "Status"]}>
@@ -114,7 +114,7 @@ export default async function AdminQuizzesPage({
                 >
                   {q.title}
                 </Link>
-                {sp.quiz === q.id && <span className="ml-2 text-xs text-brand-600">▾ attempts below</span>}
+                {sp.quiz === q.id && <span className="ml-2 text-sm text-brand-600">▾ attempts below</span>}
               </td>
               <td className="px-4 py-3 text-slate-600">{q.course.title}</td>
               <td className="px-4 py-3 text-slate-600">{q.teacher.user.name}</td>
@@ -125,7 +125,7 @@ export default async function AdminQuizzesPage({
             </tr>
           ))}
           {visibleQuizzes.length === 0 && (
-            <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">No quizzes yet.</td></tr>
+            <tr><td colSpan={7} className="px-4 py-10 text-center text-base text-slate-500">No quizzes yet.</td></tr>
           )}
         </Table>
       </Card>
@@ -133,8 +133,8 @@ export default async function AdminQuizzesPage({
       {selectedQuiz && (
         <Card>
           <CardHeader
-            title={`Attempts · ${selectedQuiz.title}`}
-            subtitle={`${attempts.length} student${attempts.length === 1 ? "" : "s"} attempted · ${selectedQuiz.course.title}`}
+            title={`Attempts, ${selectedQuiz.title}`}
+            subtitle={`${attempts.length} student${attempts.length === 1 ? "" : "s"} attempted, ${selectedQuiz.course.title}`}
           />
           <Table head={["Student", "Email", "Marks", "Result", "Submitted"]}>
             {attempts.map((a) => (
@@ -153,11 +153,11 @@ export default async function AdminQuizzesPage({
                     </Badge>
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(a.submittedAt)}</td>
+                <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(a.submittedAt)}</td>
               </tr>
             ))}
             {attempts.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">No attempts yet.</td></tr>
+              <tr><td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">No attempts yet.</td></tr>
             )}
           </Table>
         </Card>

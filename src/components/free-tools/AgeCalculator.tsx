@@ -56,20 +56,20 @@ export function AgeCalculator() {
       {r ? (
         <>
           <div className="rounded-2xl border border-brand-400/25 bg-brand-600/10 p-6 text-center">
-            <p className="text-4xl font-extrabold text-white sm:text-5xl">
-              {r.y} <span className="text-xl font-semibold text-slate-400">years</span> {r.m} <span className="text-xl font-semibold text-slate-400">months</span> {r.d}{" "}
-              <span className="text-xl font-semibold text-slate-400">days</span>
+            <p className="text-4xl font-extrabold text-slate-900 sm:text-5xl">
+              {r.y} <span className="text-xl font-semibold text-slate-600">years</span> {r.m} <span className="text-xl font-semibold text-slate-600">months</span> {r.d}{" "}
+              <span className="text-xl font-semibold text-slate-600">days</span>
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className={stat}><p className="text-2xl font-bold text-white">{(r.y * 12 + r.m).toLocaleString()}</p><p className="text-xs uppercase tracking-wide text-slate-400">Months</p></div>
-            <div className={stat}><p className="text-2xl font-bold text-white">{Math.floor(days / 7).toLocaleString()}</p><p className="text-xs uppercase tracking-wide text-slate-400">Weeks</p></div>
-            <div className={stat}><p className="text-2xl font-bold text-white">{days.toLocaleString()}</p><p className="text-xs uppercase tracking-wide text-slate-400">Days</p></div>
-            <div className={stat}><p className="text-2xl font-bold text-brand-300">{toNext === 0 ? "Today! 🎂" : `${toNext} days`}</p><p className="text-xs uppercase tracking-wide text-slate-400">Next birthday</p></div>
+            <div className={stat}><p className="text-2xl font-bold text-slate-900">{(r.y * 12 + r.m).toLocaleString()}</p><p className="text-base text-slate-600">Months</p></div>
+            <div className={stat}><p className="text-2xl font-bold text-slate-900">{Math.floor(days / 7).toLocaleString()}</p><p className="text-base text-slate-600">Weeks</p></div>
+            <div className={stat}><p className="text-2xl font-bold text-slate-900">{days.toLocaleString()}</p><p className="text-base text-slate-600">Days</p></div>
+            <div className={stat}><p className="text-2xl font-bold text-brand-600">{toNext === 0 ? "Today!" : `${toNext} days`}</p><p className="text-base text-slate-600">Next birthday</p></div>
           </div>
         </>
       ) : (
-        <p className="text-center text-sm text-slate-500">{dob && !ok ? "The date of birth must be before the second date." : "Pick your date of birth to see your exact age."}</p>
+        <p className="text-center text-base text-slate-600">{dob && !ok ? "The date of birth must be before the second date." : "Pick your date of birth to see your exact age."}</p>
       )}
     </div>
   );

@@ -87,37 +87,37 @@ export function ImageToPdf() {
             <label>
               <span className={label}>Page size</span>
               <select className={input} value={size} onChange={(e) => setSize(e.target.value as keyof typeof SIZES)}>
-                <option className="bg-slate-900" value="a4">A4</option>
-                <option className="bg-slate-900" value="letter">Letter</option>
-                <option className="bg-slate-900" value="fit">Same as image</option>
+                <option className="bg-white" value="a4">A4</option>
+                <option className="bg-white" value="letter">Letter</option>
+                <option className="bg-white" value="fit">Same as image</option>
               </select>
             </label>
             <label>
               <span className={label}>Orientation</span>
               <select className={input} value={orient} disabled={size === "fit"} onChange={(e) => setOrient(e.target.value as typeof orient)}>
-                <option className="bg-slate-900" value="auto">Automatic</option>
-                <option className="bg-slate-900" value="portrait">Portrait</option>
-                <option className="bg-slate-900" value="landscape">Landscape</option>
+                <option className="bg-white" value="auto">Automatic</option>
+                <option className="bg-white" value="portrait">Portrait</option>
+                <option className="bg-white" value="landscape">Landscape</option>
               </select>
             </label>
             <label>
               <span className={label}>Margin</span>
               <select className={input} value={margin} onChange={(e) => setMargin(e.target.value as keyof typeof MARGINS)}>
-                <option className="bg-slate-900" value="none">No margin</option>
-                <option className="bg-slate-900" value="small">Small</option>
-                <option className="bg-slate-900" value="big">Big</option>
+                <option className="bg-white" value="none">No margin</option>
+                <option className="bg-white" value="small">Small</option>
+                <option className="bg-white" value="big">Big</option>
               </select>
             </label>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
             {items.map((it, i) => (
-              <div key={it.id} className="relative overflow-hidden rounded-xl border border-white/10 bg-white">
+              <div key={it.id} className="relative overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <img src={it.url} alt="" className="aspect-[1/1.414] w-full object-contain" />
-                <span className="absolute left-2 top-2 rounded-md bg-slate-950/80 px-2 py-0.5 text-xs font-bold text-white">{i + 1}</span>
-                <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1 bg-slate-950/80 p-1.5">
-                  <button type="button" aria-label="Move earlier" className="rounded p-1 text-white hover:bg-white/10" onClick={() => move(i, -1)}><ArrowLeft className="h-4 w-4" /></button>
-                  <button type="button" aria-label="Move later" className="rounded p-1 text-white hover:bg-white/10" onClick={() => move(i, 1)}><ArrowRight className="h-4 w-4" /></button>
-                  <button type="button" aria-label="Remove" className="rounded p-1 text-rose-300 hover:bg-white/10" onClick={() => setItems((v) => v.filter((x) => x.id !== it.id))}><X className="h-4 w-4" /></button>
+                <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-0.5 text-xs font-bold text-slate-900">{i + 1}</span>
+                <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1 bg-white p-1.5">
+                  <button type="button" aria-label="Move earlier" className="rounded p-1 text-slate-900 hover:bg-brand-50" onClick={() => move(i, -1)}><ArrowLeft className="h-4 w-4" /></button>
+                  <button type="button" aria-label="Move later" className="rounded p-1 text-slate-900 hover:bg-brand-50" onClick={() => move(i, 1)}><ArrowRight className="h-4 w-4" /></button>
+                  <button type="button" aria-label="Remove" className="rounded p-1 text-rose-700 hover:bg-brand-50" onClick={() => setItems((v) => v.filter((x) => x.id !== it.id))}><X className="h-4 w-4" /></button>
                 </div>
               </div>
             ))}

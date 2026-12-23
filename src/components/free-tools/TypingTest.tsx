@@ -51,35 +51,35 @@ export function TypingTest() {
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className={stat}>
-          <p className="text-3xl font-bold text-white">{Math.ceil(SECONDS - elapsed)}</p>
-          <p className="text-xs uppercase tracking-wide text-slate-400">Seconds left</p>
+          <p className="font-display text-4xl text-slate-900">{Math.ceil(SECONDS - elapsed)}</p>
+          <p className="text-base text-slate-600">Seconds left</p>
         </div>
         <div className={stat}>
-          <p className="text-3xl font-bold text-brand-300">{wpm}</p>
-          <p className="text-xs uppercase tracking-wide text-slate-400">Words / min</p>
+          <p className="font-display text-4xl text-brand-600">{wpm}</p>
+          <p className="text-base text-slate-600">Words / min</p>
         </div>
         <div className={stat}>
-          <p className="text-3xl font-bold text-white">{accuracy}%</p>
-          <p className="text-xs uppercase tracking-wide text-slate-400">Accuracy</p>
+          <p className="font-display text-4xl text-slate-900">{accuracy}%</p>
+          <p className="text-base text-slate-600">Accuracy</p>
         </div>
         <div className={stat}>
-          <p className="text-3xl font-bold text-rose-300">{errors}</p>
-          <p className="text-xs uppercase tracking-wide text-slate-400">Mistakes</p>
+          <p className="font-display text-4xl text-rose-700">{errors}</p>
+          <p className="text-base text-slate-600">Mistakes</p>
         </div>
       </div>
 
       <div className={panel} onClick={() => area.current?.focus()}>
-        <p className="select-none font-mono text-lg leading-relaxed">
+        <p className="select-none font-mono text-xl leading-relaxed">
           {text.split("").map((ch, i) => {
             const t = typed[i];
             const cls =
               t == null
                 ? i === typed.length
-                  ? "border-b-2 border-brand-400 text-slate-300"
-                  : "text-slate-500"
+                  ? "border-b-2 border-brand-400 text-slate-700"
+                  : "text-slate-600"
                 : t === ch
-                  ? "text-emerald-300"
-                  : "bg-rose-500/30 text-rose-200";
+                  ? "text-emerald-700"
+                  : "bg-rose-500/30 text-rose-700";
             return (
               <span key={i} className={cls}>
                 {ch}
@@ -104,18 +104,18 @@ export function TypingTest() {
           autoCapitalize="off"
           autoCorrect="off"
           aria-label="Type the passage here"
-          placeholder="Start typing here — the timer starts with your first key…"
-          className="mt-4 h-28 w-full resize-none rounded-lg border border-white/15 bg-slate-950/60 p-3 font-mono text-sm text-white outline-none focus:border-brand-500"
+          placeholder="Start typing here, the timer starts with your first key…"
+          className="mt-4 h-28 w-full resize-none rounded-lg border border-slate-300 bg-white p-3 font-mono text-base text-slate-900 outline-none focus:border-brand-500"
         />
       </div>
 
       {done && (
         <div className="rounded-2xl border border-brand-400/30 bg-brand-600/10 p-5 text-center">
-          <p className="text-lg font-semibold text-white">
-            Your speed: <span className="text-brand-300">{wpm} WPM</span> at {accuracy}% accuracy
+          <p className="text-xl font-semibold text-slate-900">
+            Your speed: <span className="text-brand-600">{wpm} WPM</span> at {accuracy}% accuracy
           </p>
-          <p className="mt-1 text-sm text-slate-400">
-            {wpm >= 40 ? "Excellent — that's a professional typing speed!" : wpm >= 25 ? "Good — keep practising to reach 40 WPM." : "Keep practising a few minutes every day."}
+          <p className="mt-1 text-base text-slate-600">
+            {wpm >= 40 ? "Excellent, that's a professional typing speed!" : wpm >= 25 ? "Good, keep practising to reach 40 WPM." : "Keep practising a few minutes every day."}
           </p>
         </div>
       )}

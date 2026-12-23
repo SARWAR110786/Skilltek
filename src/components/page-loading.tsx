@@ -1,7 +1,7 @@
 export function Skeleton({ className }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded bg-slate-200 ${className ?? ""}`}
+      className={`animate-pulse rounded bg-brand-100 ${className ?? ""}`}
       aria-hidden="true"
     />
   );
@@ -17,7 +17,7 @@ export function PageLoading({
   variant?: "table" | "cards" | "form";
 }) {
   return (
-    <div className="p-4 lg:p-8" role="status" aria-label="Loading">
+    <div className="" role="status" aria-label="Loading">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <Skeleton className={title ? "hidden" : "h-8 w-52"} />
@@ -31,7 +31,7 @@ export function PageLoading({
           {Array.from({ length: rows }).map((_, i) => (
             <div
               key={i}
-              className="rounded-2xl border border-slate-200 bg-white p-5"
+              className="rounded-2xl border border-brand-900/10 bg-white p-5"
             >
               <Skeleton className="h-4 w-24" />
               <Skeleton className="mt-3 h-8 w-16" />
@@ -42,7 +42,7 @@ export function PageLoading({
       )}
 
       {variant === "table" && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-brand-900/10 bg-white">
           <div className="flex items-center gap-4 border-b border-slate-100 px-4 py-3">
             <Skeleton className="h-4 w-40" />
             <Skeleton className="ml-auto h-9 w-28" />
@@ -50,7 +50,7 @@ export function PageLoading({
           <div className="divide-y divide-slate-100">
             {Array.from({ length: rows }).map((_, i) => (
               <div key={i} className="flex items-center gap-4 px-4 py-4">
-                <Skeleton className="h-9 w-9 rounded-full" />
+                <Skeleton className="h-9 w-9 rounded-lg" />
                 <Skeleton className="h-4 w-1/4" />
                 <Skeleton className="h-4 w-1/5" />
                 <Skeleton className="ml-auto h-4 w-16" />
@@ -61,7 +61,7 @@ export function PageLoading({
       )}
 
       {variant === "form" && (
-        <div className="max-w-xl space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="max-w-xl space-y-5 rounded-2xl border border-brand-900/10 bg-white p-6">
           {Array.from({ length: rows }).map((_, i) => (
             <div key={i}>
               <Skeleton className="h-4 w-28" />

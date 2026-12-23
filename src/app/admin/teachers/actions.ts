@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, teacherAdded, teacherChanged, teacherDeleted } from "@/lib/activity";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -211,13 +212,13 @@ async function updateTeacher__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createTeacher(...args: Parameters<typeof createTeacher__impl>) {
-  return guard(() => createTeacher__impl(...args));
+  return guard(() => recorded(teacherAdded, args[0], () => createTeacher__impl(...args)));
 }
 
 export async function deleteTeacher(...args: Parameters<typeof deleteTeacher__impl>) {
-  return guard(() => deleteTeacher__impl(...args));
+  return guard(() => recorded(teacherDeleted, args[0], () => deleteTeacher__impl(...args)));
 }
 
 export async function updateTeacher(...args: Parameters<typeof updateTeacher__impl>) {
-  return guard(() => updateTeacher__impl(...args));
+  return guard(() => recorded(teacherChanged, args[0], () => updateTeacher__impl(...args)));
 }

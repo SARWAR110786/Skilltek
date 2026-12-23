@@ -1,3 +1,5 @@
+import { AskButton } from "@/components/ask";
+import { AddPanel } from "@/components/add-panel";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/auth";
@@ -50,24 +52,11 @@ export async function AssessmentsList({
     <div>
       <PageHeader
         title="Assessments"
-        subtitle="Offline tests — paper, verbal, practical and more. Enter marks; students see their results."
-      />
-
-      {sp.error && ERRORS[sp.error] && <Alert tone="error">{ERRORS[sp.error]}</Alert>}
-      {sp.deleted === "1" && <Alert tone="success">Assessment deleted.</Alert>}
-
-      {courses.length === 0 ? (
-        <Card className="mb-6">
-          <p className="p-6 text-sm text-slate-500">
-            {role === "TEACHER"
-              ? "You have no courses assigned yet, so you can't create assessments."
-              : "Create a course first to add assessments."}
-          </p>
-        </Card>
-      ) : (
-        <Card className="mb-6">
-          <CardHeader title="Create Assessment" subtitle="Then enter marks for the students of the course" />
-          <form action={createAssessment} className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
+        subtitle="Offline tests, paper, verbal, practical and more. Enter marks; students see their results."
+        action={
+          courses.length > 0 && (
+            <AddPanel title="Create an assessment" label="Create assessment" subtitle="Next you enter the marks" id="add" open={Boolean(sp.error)} notice={sp.error && ERRORS[sp.error] && <Alert tone="error">{ERRORS[sp.error]}</Alert>}>
+              <form action={createAssessment} className="grid gap-4 sm:grid-cols-2">
             <Field label="Title" required>
               <Input name="title" placeholder="e.g. Mid-term MS Word paper" maxLength={150} required />
             </Field>
@@ -96,31 +85,46 @@ export async function AssessmentsList({
             <Field label="Date" required>
               <Input name="date" type="date" defaultValue={dateInputValue()} required />
             </Field>
-            <div className="md:col-span-2 xl:col-span-3">
+            <div className="sm:col-span-2">
               <Field label="Description">
                 <Textarea
                   name="description"
                   rows={2}
                   maxLength={2000}
-                  placeholder="Optional — topics covered, instructions, etc."
+                  placeholder="Optional: topics covered, instructions, etc."
                 />
               </Field>
             </div>
-            <div className="flex justify-end md:col-span-2 xl:col-span-3">
-              <Button type="submit">Create &amp; enter marks</Button>
+            <div className="form-end">
+              <AskButton ask="Create this assessment?" yes="Yes, create" review>Create &amp; enter marks</AskButton>
             </div>
           </form>
+            </AddPanel>
+          )
+        }
+      />
+
+      {sp.error && ERRORS[sp.error] && <Alert tone="error">{ERRORS[sp.error]}</Alert>}
+      {sp.deleted === "1" && <Alert tone="success">Assessment deleted.</Alert>}
+
+      {courses.length === 0 ? (
+        <Card className="mb-6">
+          <p className="p-6 text-base text-slate-500">
+            {role === "TEACHER"
+              ? "You have no courses assigned yet, so you can't create assessments."
+              : "Create a course first to add assessments."}
+          </p>
         </Card>
-      )}
+      ) : null}
 
       <Card>
         <CardHeader
-          title="All Assessments"
+          title="All assessments"
           subtitle={`${assessments.length} assessment${assessments.length === 1 ? "" : "s"}`}
           action={
             courses.length > 1 ? (
               <form method="get" className="flex items-center gap-2">
-                <Select name="course" defaultValue={course} className="!w-auto !py-1.5 text-xs">
+                <Select aria-label="Course" name="course" defaultValue={course} className="!w-auto !py-1.5 text-sm">
                   <option value="">All courses</option>
                   {courses.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -135,7 +139,7 @@ export async function AssessmentsList({
             ) : undefined
           }
         />
-        <Table head={["Date", "Assessment", "Course", "Total", "Marked", "Average", ""]}>
+        <Table head={["Date", "Assessment", "Course", "Total", "Marked", "Average", "Actions"]}>
           {assessments.map((a) => {
             const marked = a.marks.filter((m) => m.status === "MARKED" && m.marks != null);
             const avg = marked.length
@@ -159,7 +163,7 @@ export async function AssessmentsList({
                 <td className="px-4 py-3 text-right">
                   <Link
                     href={`${base}/${a.id}`}
-                    className="inline-flex whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+                    className="inline-flex whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
                   >
                     Enter / view marks
                   </Link>
@@ -169,7 +173,7 @@ export async function AssessmentsList({
           })}
           {assessments.length === 0 && (
             <tr>
-              <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">
+              <td colSpan={7} className="px-4 py-10 text-center text-base text-slate-500">
                 No assessments yet. Create one above.
               </td>
             </tr>

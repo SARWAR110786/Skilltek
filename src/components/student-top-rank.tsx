@@ -41,9 +41,9 @@ export async function StudentTopRank({
       {me && (
         <div
           className={cn(
-            "relative overflow-hidden rounded-2xl border p-6 shadow-sm",
+            "relative overflow-hidden rounded-2xl border p-6",
             me.rank === 1
-              ? "border-amber-300 bg-gradient-to-r from-amber-100 via-amber-50 to-white"
+              ? "border-brand-300 bg-gradient-to-r from-brand-100 via-brand-50 to-white"
               : "border-brand-200 bg-gradient-to-r from-brand-50 via-white to-white",
           )}
         >
@@ -51,29 +51,29 @@ export async function StudentTopRank({
             <span
               className={cn(
                 "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl",
-                me.rank === 1 ? "bg-amber-400 text-amber-950" : "bg-brand-600 text-white",
+                me.rank === 1 ? "bg-brand-500 text-brand-900" : "bg-brand-600 text-white",
               )}
             >
               {me.rank === 1 ? <Crown className="h-7 w-7" /> : <Trophy className="h-7 w-7" />}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
-                Top Performers · {period}
+              <p className="text-sm font-semibold text-slate-500">
+                Top Performers, {period}
               </p>
-              <h2 className="mt-1 text-xl font-bold text-slate-900">
+              <h2 className="mt-1 text-xl font-medium text-slate-900">
                 {me.rank === 1
                   ? `Congratulations! You are the #1 Student of the Month`
                   : `Congratulations! You are #${me.rank} in your course`}
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                {mine.courseTitle} · Overall score{" "}
+              <p className="mt-1 text-base text-slate-600">
+                {mine.courseTitle}, Overall score{" "}
                 <span className="font-semibold text-slate-900">{me.overall} / 100</span>
-                {me.quiz != null && <> · Quizzes {me.quiz}%</>}
-                {me.assignment != null && <> · Assignments {me.assignment}%</>}
-                {me.assessment != null && <> · Assessments {me.assessment}%</>}
-                {me.attendance != null && <> · Attendance {me.attendance}%</>}
+                {me.quiz != null && <>, Quizzes {me.quiz}%</>}
+                {me.assignment != null && <>, Assignments {me.assignment}%</>}
+                {me.assessment != null && <>, Assessments {me.assessment}%</>}
+                {me.attendance != null && <>, Attendance {me.attendance}%</>}
               </p>
-              <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-brand-700">
+              <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700">
                 <Globe className="h-3.5 w-3.5" /> Your name is shown on the SkillTek website.
               </p>
             </div>
@@ -81,15 +81,15 @@ export async function StudentTopRank({
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="rounded-2xl border border-brand-900/10 bg-white">
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <div>
             <h3 className="font-semibold text-slate-800">Top 5 of your course</h3>
-            <p className="text-sm text-slate-500">
-              {mine.courseTitle} · {period}
+            <p className="text-base text-slate-500">
+              {mine.courseTitle}, {period}
             </p>
           </div>
-          <Award className="h-5 w-5 text-amber-500" />
+          <Award className="h-5 w-5 text-brand-500" />
         </div>
         <ol className="divide-y divide-slate-100">
           {mine.students.map((s) => {
@@ -101,15 +101,15 @@ export async function StudentTopRank({
               >
                 <span
                   className={cn(
-                    "w-8 text-sm font-bold",
-                    s.rank === 1 ? "text-amber-600" : "text-slate-400",
+                    "w-8 text-base font-bold",
+                    s.rank === 1 ? "text-brand-800" : "text-slate-500",
                   )}
                 >
                   #{s.rank}
                 </span>
                 <span className="min-w-0 flex-1 truncate font-medium text-slate-800">
                   {s.name}
-                  {isMe && <span className="ml-2 text-xs font-semibold text-brand-600">(You)</span>}
+                  {isMe && <span className="ml-2 text-sm font-semibold text-brand-600">(You)</span>}
                 </span>
                 <span className="font-semibold text-slate-900">{s.overall}</span>
               </li>

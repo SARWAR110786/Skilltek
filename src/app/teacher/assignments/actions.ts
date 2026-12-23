@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, workAdded, workChanged, workToggled, workDeleted, fileDeleted } from "@/lib/activity";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -158,21 +159,21 @@ async function deleteAssignment__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createAssignment(...args: Parameters<typeof createAssignment__impl>) {
-  return guard(() => createAssignment__impl(...args));
+  return guard(() => recorded(workAdded, args[0], () => createAssignment__impl(...args)));
 }
 
 export async function updateAssignment(...args: Parameters<typeof updateAssignment__impl>) {
-  return guard(() => updateAssignment__impl(...args));
+  return guard(() => recorded(workChanged, args[0], () => updateAssignment__impl(...args)));
 }
 
 export async function deleteAssignmentAttachment(...args: Parameters<typeof deleteAssignmentAttachment__impl>) {
-  return guard(() => deleteAssignmentAttachment__impl(...args));
+  return guard(() => recorded(fileDeleted, args[0], () => deleteAssignmentAttachment__impl(...args)));
 }
 
 export async function toggleAssignmentStatus(...args: Parameters<typeof toggleAssignmentStatus__impl>) {
-  return guard(() => toggleAssignmentStatus__impl(...args));
+  return guard(() => recorded(workToggled, args[0], () => toggleAssignmentStatus__impl(...args)));
 }
 
 export async function deleteAssignment(...args: Parameters<typeof deleteAssignment__impl>) {
-  return guard(() => deleteAssignment__impl(...args));
+  return guard(() => recorded(workDeleted, args[0], () => deleteAssignment__impl(...args)));
 }

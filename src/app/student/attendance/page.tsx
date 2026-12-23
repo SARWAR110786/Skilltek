@@ -34,7 +34,7 @@ export default async function StudentAttendancePage({
   const offset = (page - 1) * take;
 
   if (!student) {
-    return <Card><p className="p-10 text-center text-sm text-slate-500">Your student profile is not set up yet. Please contact the administration.</p></Card>;
+    return <Card><p className="p-10 text-center text-base text-slate-500">Your student profile is not set up yet. Please contact the administration.</p></Card>;
   }
 
   const [records, total, all] = await Promise.all([
@@ -52,7 +52,7 @@ export default async function StudentAttendancePage({
     <div>
       <PageHeader title="Attendance" subtitle={`${total} record${total === 1 ? "" : "s"}`} />
 
-      <div className="mb-6 grid gap-5 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-3">
         <StatCard label="Attendance" value={`${pct}%`} icon={<CalendarCheck className="h-5 w-5" />} tone="green" />
         <StatCard label="Present" value={present} icon={<CalendarCheck className="h-5 w-5" />} tone="brand" />
         <StatCard label="Absent" value={all.length - present} icon={<CalendarCheck className="h-5 w-5" />} tone="red" />
@@ -70,7 +70,7 @@ export default async function StudentAttendancePage({
             </tr>
           ))}
           {records.length === 0 && (
-            <tr><td colSpan={2} className="px-4 py-10 text-center text-sm text-slate-400">No attendance records yet.</td></tr>
+            <tr><td colSpan={2} className="px-4 py-10 text-center text-base text-slate-500">No attendance records yet.</td></tr>
           )}
         </Table>
         {total > take && (

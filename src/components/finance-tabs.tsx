@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { key: "challans", href: "/admin/challans", label: "Challans", icon: FileText },
   { key: "expenses", href: "/admin/expenses", label: "Expenses", icon: Receipt },
-  { key: "reports", href: "/admin/reports", label: "Monthly Report", icon: BarChart3 },
+  { key: "reports", href: "/admin/reports", label: "Monthly report", icon: BarChart3 },
 ] as const;
 
 export function FinanceTabs({ active }: { active: (typeof TABS)[number]["key"] }) {
   return (
-    <nav className="no-scrollbar mb-6 flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+    <nav className="no-scrollbar mb-5 flex gap-6 overflow-x-auto border-b border-slate-300">
       {TABS.map((t) => {
         const Icon = t.icon;
         return (
@@ -18,13 +18,13 @@ export function FinanceTabs({ active }: { active: (typeof TABS)[number]["key"] }
             key={t.key}
             href={t.href}
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+              "-mb-px flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 font-semibold transition-colors",
               t.key === active
-                ? "bg-brand-600 text-white"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                ? "border-brand-600 text-brand-700"
+                : "border-transparent text-slate-600 hover:text-slate-900",
             )}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-4 w-4 max-sm:hidden" />
             {t.label}
           </Link>
         );

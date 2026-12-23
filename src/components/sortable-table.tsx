@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, isValidElement, useMemo, useState, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -73,7 +73,20 @@ function cellText(row: ReactNode, col: number): string {
   return textOf(cells[col] as ReactNode).replace(/\s+/g, " ").trim();
 }
 
-export function SortableTable({ head, children }: { head: ReactNode[]; children: ReactNode }) {
+/** Gives each cell the name of its column, so a phone can show the row as a card. */
+function labelled(row: ReactNode, labels: string[]): ReactNode {
+  if (!isValidElement(row) || row.type !== "tr") return row;
+  let col = 0;
+  const cells = Children.map((row.props as { children?: ReactNode }).children, (cell) => {
+    if (!isValidElement(cell)) return cell;
+    const span = Number((cell.props as { colSpan?: number }).colSpan ?? 1), label = labels[col] ?? "";
+    col += span;
+    return cloneElement(cell as ReactElement<Record<string, unknown>>, { "data-label": span > 1 ? undefined : NOT_SORTABLE.has(label.toLowerCase()) ? "" : label });
+  });
+  return cloneElement(row as ReactElement<{ children?: ReactNode }>, {}, cells);
+}
+
+export function SortableTable({ head, children, wide }: { head: ReactNode[]; children: ReactNode; wide?: boolean }) {
   const [sort, setSort] = useState<{ col: number; dir: Dir } | null>(null);
 
   const rows = useMemo(() => {
@@ -112,11 +125,31 @@ export function SortableTable({ head, children }: { head: ReactNode[]; children:
     );
   }
 
+  const labels = head.map(headingText);
+  const sortable = labels.map((l, i) => ({ l, i })).filter(({ l }) => !NOT_SORTABLE.has(l.toLowerCase()));
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
+    <div className="table-box">
+      <div className={cn("overflow-x-auto", wide || head.length > 5 ? "stack-l" : head.length > 4 ? "stack-m" : "stack-s")}>
+      {rows.length > 2 && (
+        <label className="table-sort items-center gap-3 px-5 pb-3 pt-1 text-slate-600">
+          <span className="shrink-0">Sort by</span>
+          <select
+            className="min-h-11 w-full rounded-lg border border-slate-400/70 bg-white px-3 text-base text-slate-900"
+            value={sort ? `${sort.col} ${sort.dir}` : ""}
+            onChange={(e) => { const [c, d] = e.target.value.split(" "); setSort(d ? { col: Number(c), dir: d as Dir } : null); }}
+          >
+            <option value="">Usual order</option>
+            {sortable.map(({ l, i }) => [
+              <option key={`${i}a`} value={`${i} asc`}>{l}, low to high</option>,
+              <option key={`${i}d`} value={`${i} desc`}>{l}, high to low</option>,
+            ])}
+          </select>
+        </label>
+      )}
+      <table className="stack-table w-full border-collapse text-[15px]">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-slate-200 bg-slate-50 text-left text-[15px] text-slate-600">
             {head.map((h, i) => {
               const label = headingText(h);
               const sortable = !NOT_SORTABLE.has(label.toLowerCase());
@@ -124,7 +157,7 @@ export function SortableTable({ head, children }: { head: ReactNode[]; children:
               return (
                 <th
                   key={i}
-                  className="px-4 py-3 font-medium"
+                  className="whitespace-nowrap px-4 py-3 font-semibold"
                   aria-sort={active ? (sort?.dir === "asc" ? "ascending" : "descending") : undefined}
                 >
                   {sortable ? (
@@ -133,7 +166,7 @@ export function SortableTable({ head, children }: { head: ReactNode[]; children:
                       onClick={() => toggle(i)}
                       title="Sort ascending / descending"
                       className={cn(
-                        "group inline-flex cursor-pointer items-center gap-1 uppercase tracking-wide transition-colors hover:text-slate-800",
+                        "group inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-slate-800",
                         active && "text-brand-700",
                       )}
                     >
@@ -145,7 +178,7 @@ export function SortableTable({ head, children }: { head: ReactNode[]; children:
                           <ArrowDown className="h-3.5 w-3.5" />
                         )
                       ) : (
-                        <ArrowUpDown className="h-3.5 w-3.5 opacity-30 group-hover:opacity-70" />
+                        <ArrowUpDown className="h-3.5 w-3.5 opacity-0 group-hover:opacity-80 group-focus-visible:opacity-80" />
                       )}
                     </button>
                   ) : (
@@ -156,8 +189,9 @@ export function SortableTable({ head, children }: { head: ReactNode[]; children:
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">{rows}</tbody>
+        <tbody className="divide-y divide-slate-200/70">{rows.map((r) => labelled(r, labels))}</tbody>
       </table>
+      </div>
     </div>
   );
 }

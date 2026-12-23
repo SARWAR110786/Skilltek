@@ -29,9 +29,9 @@ async function getData() {
 
 function filterChip(active: boolean) {
   return cn(
-    "rounded-full px-3 py-1.5 text-sm font-medium transition cursor-pointer",
+    "rounded-lg px-3 py-1.5 text-base font-medium transition cursor-pointer",
     active
-      ? "bg-brand-600 text-white shadow-sm"
+      ? "bg-brand-600 text-white"
       : "border border-slate-300 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700",
   );
 }
@@ -77,10 +77,10 @@ export default async function AdminAssignmentsPage({
   return (
     <div>
       <PageHeader
-        title={activeCourse ? `Assignments · ${activeCourse.title}` : "Assignments"}
+        title={activeCourse ? `Assignments, ${activeCourse.title}` : "Assignments"}
         subtitle={
           activeCourse
-            ? `${visible.length} assignment${visible.length === 1 ? "" : "s"} · ${activeCourse._count.students} students enrolled`
+            ? `${visible.length} assignment${visible.length === 1 ? "" : "s"}, ${activeCourse._count.students} students enrolled`
             : "Select a course to view its assignments one by one"
         }
         action={
@@ -92,14 +92,14 @@ export default async function AdminAssignmentsPage({
         }
       />
 
-      <div className="mb-6 grid gap-5 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-3">
         <StatCard label="Courses" value={courses.length} />
         <StatCard label="Assignments" value={assignments.length} tone="blue" />
         <StatCard label="Submissions" value={totalSubmissions} tone="green" />
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-slate-500">Course wise:</span>
+        <span className="text-base font-medium text-slate-500">Course wise:</span>
         <Link href="/admin/assignments" className={filterChip(courseFilter === "")}>
           All Courses
         </Link>
@@ -116,7 +116,7 @@ export default async function AdminAssignmentsPage({
 
       <Card className="mb-6">
         <CardHeader
-          title={activeCourse ? `Assignments in ${activeCourse.title}` : "All Assignments"}
+          title={activeCourse ? `Assignments in ${activeCourse.title}` : "All assignments"}
           subtitle="Click an assignment to view instructions and submissions"
         />
         <Table head={["Assignment", "Course", "Teacher", "Marks", "Deadline", "Submissions", "Status"]}>
@@ -129,7 +129,7 @@ export default async function AdminAssignmentsPage({
                 >
                   {a.title}
                 </Link>
-                {sp.assignment === a.id && <span className="ml-2 text-xs text-brand-600">▾ details below</span>}
+                {sp.assignment === a.id && <span className="ml-2 text-sm text-brand-600">▾ details below</span>}
               </td>
               <td className="px-4 py-3 text-slate-600">{a.course.title}</td>
               <td className="px-4 py-3 text-slate-600">{a.teacher.user.name}</td>
@@ -140,7 +140,7 @@ export default async function AdminAssignmentsPage({
             </tr>
           ))}
           {visible.length === 0 && (
-            <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">No assignments yet.</td></tr>
+            <tr><td colSpan={7} className="px-4 py-10 text-center text-base text-slate-500">No assignments yet.</td></tr>
           )}
         </Table>
       </Card>
@@ -150,24 +150,24 @@ export default async function AdminAssignmentsPage({
           <Card>
             <CardHeader
               title={selected.title}
-              subtitle={`${selected.course.title} · ${selected.marks} marks${selected.dueDate ? ` · due ${formatDate(selected.dueDate)}` : ""}`}
+              subtitle={`${selected.course.title}, ${selected.marks} marks${selected.dueDate ? `, due ${formatDate(selected.dueDate)}` : ""}`}
             />
             <div className="space-y-4 p-5">
               <div>
-                <p className="mb-1 text-sm font-medium text-slate-700">Instructions</p>
-                <p className="whitespace-pre-line rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+                <p className="mb-1 text-base font-medium text-slate-700">Instructions</p>
+                <p className="whitespace-pre-line rounded-lg bg-slate-50 p-4 text-base text-slate-600">
                   {selected.description ?? "No instructions provided."}
                 </p>
               </div>
               <div>
-                <p className="mb-1 text-sm font-medium text-slate-700">Reference files ({attachments.length})</p>
+                <p className="mb-1 text-base font-medium text-slate-700">Reference files ({attachments.length})</p>
                 {attachments.length ? (
                   <ul className="space-y-1">
                     {attachments.map((f) => (
                       <li key={f.id}>
                         <a
                           href={`/api/files/${f.id}?kind=attachment`}
-                          className="inline-flex items-center gap-1 text-sm text-brand-600 hover:underline"
+                          className="inline-flex items-center gap-1 text-base text-brand-600 hover:underline"
                         >
                           <Download className="h-3.5 w-3.5" /> {f.fileName} ({(f.size / 1024).toFixed(1)} KB)
                         </a>
@@ -175,7 +175,7 @@ export default async function AdminAssignmentsPage({
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-400">No files attached.</p>
+                  <p className="text-base text-slate-500">No files attached.</p>
                 )}
               </div>
             </div>
@@ -191,7 +191,7 @@ export default async function AdminAssignmentsPage({
                 <tr key={s.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{s.student.user.name}</p>
-                    <p className="text-xs text-slate-400">{s.student.user.email}</p>
+                    <p className="text-sm text-slate-500">{s.student.user.email}</p>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-col gap-1">
@@ -199,22 +199,22 @@ export default async function AdminAssignmentsPage({
                         <a
                           key={f.id}
                           href={`/api/files/${f.id}?kind=submission`}
-                          className="inline-flex items-center gap-1 text-xs text-brand-600 hover:underline"
+                          className="inline-flex items-center gap-1 text-sm text-brand-600 hover:underline"
                         >
                           <Download className="h-3.5 w-3.5" /> {f.fileName}
                         </a>
                       ))}
-                      {s.files.length === 0 && <span className="text-xs text-slate-400">No files</span>}
+                      {s.files.length === 0 && <span className="text-sm text-slate-500">No files</span>}
                     </div>
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-800">
-                    {s.marksObtained != null ? `${s.marksObtained}/${selected.marks}` : <span className="font-normal text-slate-400">Not graded</span>}
+                    {s.marksObtained != null ? `${s.marksObtained}/${selected.marks}` : <span className="font-normal text-slate-500">Not graded</span>}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(s.submittedAt)}</td>
+                  <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(s.submittedAt)}</td>
                 </tr>
               ))}
               {submissions.length === 0 && (
-                <tr><td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-400">No submissions yet.</td></tr>
+                <tr><td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">No submissions yet.</td></tr>
               )}
             </Table>
           </Card>

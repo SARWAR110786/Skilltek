@@ -44,10 +44,10 @@ export function TrendChart({
             </linearGradient>
           ))}
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey={xKey} tick={{ fontSize: 12, fill: "#64748b" }} />
-        <YAxis width={48} tickFormatter={compact} tick={{ fontSize: 12, fill: "#64748b" }} />
-        <Tooltip />
+        <CartesianGrid vertical={false} stroke="#e6e8ee" />
+        <XAxis dataKey={xKey} tickLine={false} axisLine={false} tick={{ fontSize: 14, fill: "#555b6b" }} />
+        <YAxis width={48} tickFormatter={compact} tickLine={false} axisLine={false} tick={{ fontSize: 14, fill: "#555b6b" }} />
+        <Tooltip cursor={{ fill: "#0a5fe00d" }} contentStyle={{ borderRadius: 14, border: "1px solid #dcdfe6", boxShadow: "none" }} />
         {series.map((s) => (
           <Area
             key={s.key}
@@ -76,12 +76,12 @@ export function BarsChart({
   return (
     <ResponsiveContainer width="100%" height={280}>
       <BarChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey={xKey} tick={{ fontSize: 12, fill: "#64748b" }} />
-        <YAxis width={48} tickFormatter={compact} tick={{ fontSize: 12, fill: "#64748b" }} />
-        <Tooltip />
+        <CartesianGrid vertical={false} stroke="#e6e8ee" />
+        <XAxis dataKey={xKey} tickLine={false} axisLine={false} tick={{ fontSize: 14, fill: "#555b6b" }} />
+        <YAxis width={48} tickFormatter={compact} tickLine={false} axisLine={false} tick={{ fontSize: 14, fill: "#555b6b" }} />
+        <Tooltip cursor={{ fill: "#0a5fe00d" }} contentStyle={{ borderRadius: 14, border: "1px solid #dcdfe6", boxShadow: "none" }} />
         {series.map((s) => (
-          <Bar key={s.key} dataKey={s.key} name={s.label ?? s.key} fill={s.color} radius={[6, 6, 0, 0]} />
+          <Bar key={s.key} dataKey={s.key} name={s.label ?? s.key} fill={s.color} radius={[8, 8, 0, 0]} maxBarSize={36} />
         ))}
       </BarChart>
     </ResponsiveContainer>
@@ -108,8 +108,8 @@ export function DonutChart({
             <Cell key={d.name} fill={d.color} />
           ))}
         </Pie>
-        <Tooltip />
-        <Legend />
+        <Tooltip cursor={{ fill: "#0a5fe00d" }} contentStyle={{ borderRadius: 14, border: "1px solid #dcdfe6", boxShadow: "none" }} />
+        <Legend iconType="circle" />
       </PieChart>
     </ResponsiveContainer>
   );

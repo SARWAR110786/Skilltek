@@ -125,10 +125,10 @@ export function BackgroundRemover() {
   if (!file)
     return (
       <div className="space-y-4">
-        <FileDrop accept="image/*" title="Choose a photo" hint="Works best on photos of people · stays on your device" onFiles={(f) => setFile(f[0])} />
+        <FileDrop accept="image/*" title="Choose a photo" hint="Works best on photos of people. Stays on your device" onFiles={(f) => setFile(f[0])} />
         <Note>
-          <Sparkles className="mr-1 inline h-4 w-4 text-brand-300" />
-          AI runs right in your browser — your photo is never uploaded. Then pick a white or blue background for passport, CNIC and job-form photos.
+          <Sparkles className="mr-1 inline h-4 w-4 text-brand-600" />
+          AI runs right in your browser, your photo is never uploaded. Then pick a white or blue background for passport, CNIC and job-form photos.
         </Note>
       </div>
     );
@@ -137,20 +137,20 @@ export function BackgroundRemover() {
     <div className="space-y-5">
       <div className="grid gap-5 lg:grid-cols-2">
         <div className={panel}>
-          <p className="mb-3 text-sm font-semibold text-slate-300">Original</p>
+          <p className="mb-3 text-base font-semibold text-slate-700">Original</p>
           <img src={src} alt="Original" className="mx-auto max-h-[420px] rounded-lg object-contain" />
         </div>
         <div className={panel}>
-          <p className="mb-3 text-sm font-semibold text-slate-300">Background removed</p>
+          <p className="mb-3 text-base font-semibold text-slate-700">Background removed</p>
           <div className="grid min-h-[260px] place-items-center overflow-hidden rounded-lg" style={color === "none" ? checker : undefined}>
             {cut ? (
               <canvas ref={preview} className="max-h-[420px] max-w-full object-contain" />
             ) : status ? (
-              <span className="flex flex-col items-center gap-3 p-8 text-center text-sm text-slate-500">
+              <span className="flex flex-col items-center gap-3 p-8 text-center text-base text-slate-600">
                 <Loader2 className="h-8 w-8 animate-spin text-brand-500" /> {status}
               </span>
             ) : (
-              <span className="p-8 text-sm text-slate-500">—</span>
+              <span className="p-8 text-base text-slate-600">—</span>
             )}
           </div>
         </div>
@@ -160,20 +160,20 @@ export function BackgroundRemover() {
 
       {cut && (
         <div className={`${panel} space-y-4`}>
-          <p className="text-sm font-semibold text-slate-300">Background</p>
+          <p className="text-base font-semibold text-slate-700">Background</p>
           <div className="flex flex-wrap items-center gap-2">
             {BACKGROUNDS.map((b) => (
               <button
                 key={b.id}
                 type="button"
                 onClick={() => setBg(b.id)}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm text-white transition ${bg === b.id ? "border-brand-400 bg-brand-600/20" : "border-white/15 bg-white/5 hover:border-white/30"}`}
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-base text-slate-900 transition ${bg === b.id ? "border-brand-400 bg-brand-600/20" : "border-slate-300 bg-white hover:border-slate-300"}`}
               >
-                <span className="h-5 w-5 rounded border border-white/30" style={b.css ? { background: b.css } : checker} />
+                <span className="h-5 w-5 rounded border border-slate-300" style={b.css ? { background: b.css } : checker} />
                 {b.name}
               </button>
             ))}
-            <label className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm text-white ${bg === "custom" ? "border-brand-400 bg-brand-600/20" : "border-white/15 bg-white/5"}`}>
+            <label className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-base text-slate-900 ${bg === "custom" ? "border-brand-400 bg-brand-600/20" : "border-slate-300 bg-white"}`}>
               <input type="color" value={custom} onChange={(e) => { setCustom(e.target.value); setBg("custom"); }} className="h-5 w-5 cursor-pointer rounded border-0 bg-transparent p-0" />
               Custom
             </label>

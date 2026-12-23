@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ClipboardList, ListChecks, Plus, Users } from "lucide-react";
+import { CalendarCheck, Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
-import { Badge, Button, Card, CardHeader, PageHeader, StatCard, Table } from "@/components/ui";
+import { Badge, Card, CardHeader, StatCard, Table } from "@/components/ui";
+import { PortalCover, coverMain, coverSide } from "@/components/portal-cover";
 import { formatDate, percent } from "@/lib/utils";
 
 async function getData(teacherId: string, courseIds: string[]) {
@@ -68,25 +69,23 @@ export default async function TeacherDashboard() {
 
   return (
     <div>
-      <PageHeader
-        title={`Welcome, ${user.name.split(" ")[0]}`}
-        subtitle="Your teaching overview"
-        action={
-          <Link href="/teacher/quizzes">
-            <Button><Plus className="h-4 w-4" /> Create Quiz</Button>
-          </Link>
-        }
-      />
+      <PortalCover
+        title={`Hello, ${user.name.split(" ")[0]}`}
+        line={`${courseIds.length} ${courseIds.length === 1 ? "course" : "courses"} and ${data.studentCount} ${data.studentCount === 1 ? "student" : "students"} with you.`}
+      >
+        <Link href="/teacher/attendance" className={coverMain}><CalendarCheck className="h-5 w-5" /> Mark attendance</Link>
+        <Link href="/teacher/quizzes#add" className={coverSide}><Plus className="h-5 w-5" /> Create quiz</Link>
+      </PortalCover>
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Students" value={data.studentCount} icon={<Users className="h-5 w-5" />} tone="brand" />
-        <StatCard label="Quizzes" value={data.quizzes} icon={<ListChecks className="h-5 w-5" />} tone="blue" />
-        <StatCard label="Assignments" value={data.assignments} icon={<ClipboardList className="h-5 w-5" />} tone="green" />
-        <StatCard label="Courses" value={courseIds.length} icon={<Users className="h-5 w-5" />} tone="amber" />
+      <div className="mt-4 grid grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Students" value={data.studentCount} />
+        <StatCard label="Courses" value={courseIds.length} />
+        <StatCard label="Quizzes" value={data.quizzes} />
+        <StatCard label="Assignments" value={data.assignments} />
       </div>
 
-      <Card className="mt-6">
-        <CardHeader title="Course Analytics" subtitle="Course-wise students, attendance, quizzes and assignments" />
+      <Card className="mt-4 overflow-hidden">
+        <CardHeader title="Your courses" />
         <Table head={["Course", "Students", "Attendance", "Quizzes", "Assignments"]}>
           {data.courses.map((c) => (
             <tr key={c.id} className="hover:bg-slate-50">
@@ -100,43 +99,43 @@ export default async function TeacherDashboard() {
             </tr>
           ))}
           {data.courses.length === 0 && (
-            <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">No courses assigned yet.</td></tr>
+            <tr><td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">No courses assigned yet.</td></tr>
           )}
         </Table>
       </Card>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Recent Quizzes" action={<Link href="/teacher/quizzes" className="text-xs font-medium text-brand-600">View all</Link>} />
+          <CardHeader title="Latest quizzes" action={<Link href="/teacher/quizzes" className="shrink-0 font-semibold text-brand-600 hover:underline">View all</Link>} />
           <ul className="divide-y divide-slate-100">
             {data.recentQuizzes.map((q) => (
-              <li key={q.id} className="flex items-center justify-between gap-4 p-4">
+              <li key={q.id} className="flex items-center justify-between gap-4 px-5 py-3">
                 <div>
                   <p className="font-medium text-slate-800">{q.title}</p>
-                  <p className="text-xs text-slate-400">{q.course.title} · {q._count.questions} questions · {q.totalMarks} marks</p>
+                  <p className="text-sm text-slate-500">{q.course.title}, {q._count.questions} questions, {q.totalMarks} marks</p>
                 </div>
-                <Badge tone={q.status === "ASSIGNED" ? "green" : "gray"}>{q.status}</Badge>
+                <Badge tone={q.status === "ASSIGNED" ? "green" : "gray"}>{q.status === "ASSIGNED" ? "Assigned" : "Draft"}</Badge>
               </li>
             ))}
-            {data.recentQuizzes.length === 0 && <li className="p-8 text-center text-sm text-slate-400">No quizzes yet.</li>}
+            {data.recentQuizzes.length === 0 && <li className="p-8 text-center text-base text-slate-500">No quizzes yet.</li>}
           </ul>
         </Card>
 
         <Card>
-          <CardHeader title="Recent Assignments" action={<Link href="/teacher/assignments" className="text-xs font-medium text-brand-600">View all</Link>} />
+          <CardHeader title="Latest assignments" action={<Link href="/teacher/assignments" className="shrink-0 font-semibold text-brand-600 hover:underline">View all</Link>} />
           <ul className="divide-y divide-slate-100">
             {data.recentAssignments.map((a) => (
-              <li key={a.id} className="flex items-center justify-between gap-4 p-4">
+              <li key={a.id} className="flex items-center justify-between gap-4 px-5 py-3">
                 <div>
                   <p className="font-medium text-slate-800">{a.title}</p>
-                  <p className="text-xs text-slate-400">
-                    {a.course.title} · {a._count.submissions} submission(s){a.dueDate ? ` · due ${formatDate(a.dueDate)}` : ""}
+                  <p className="text-sm text-slate-500">
+                    {a.course.title}, {a._count.submissions} {a._count.submissions === 1 ? "submission" : "submissions"}{a.dueDate ? `, due ${formatDate(a.dueDate)}` : ""}
                   </p>
                 </div>
-                <Badge tone={a.status === "ASSIGNED" ? "green" : "gray"}>{a.status}</Badge>
+                <Badge tone={a.status === "ASSIGNED" ? "green" : "gray"}>{a.status === "ASSIGNED" ? "Assigned" : "Draft"}</Badge>
               </li>
             ))}
-            {data.recentAssignments.length === 0 && <li className="p-8 text-center text-sm text-slate-400">No assignments yet.</li>}
+            {data.recentAssignments.length === 0 && <li className="p-8 text-center text-base text-slate-500">No assignments yet.</li>}
           </ul>
         </Card>
       </div>
@@ -145,7 +144,7 @@ export default async function TeacherDashboard() {
 }
 
 function AttendanceBadge({ pct, has }: { pct: number; has: boolean }) {
-  if (!has) return <span className="text-slate-400">—</span>;
+  if (!has) return <span className="text-slate-500">—</span>;
   const tone = pct >= 75 ? "green" : pct >= 50 ? "amber" : "red";
   return <Badge tone={tone}>{pct}%</Badge>;
 }

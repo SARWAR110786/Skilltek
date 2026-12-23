@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, expenseAdded, expenseDeleted } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -75,9 +76,9 @@ async function deleteExpense__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createExpense(...args: Parameters<typeof createExpense__impl>) {
-  return guard(() => createExpense__impl(...args));
+  return guard(() => recorded(expenseAdded, args[0], () => createExpense__impl(...args)));
 }
 
 export async function deleteExpense(...args: Parameters<typeof deleteExpense__impl>) {
-  return guard(() => deleteExpense__impl(...args));
+  return guard(() => recorded(expenseDeleted, args[0], () => deleteExpense__impl(...args)));
 }

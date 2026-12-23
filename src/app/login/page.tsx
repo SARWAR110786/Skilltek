@@ -1,76 +1,45 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Logo } from "@/components/logo";
+import { SocialIcons } from "@/components/social-links";
+import { INSTITUTE } from "@/lib/institute";
+import { FitScreen } from "./FitScreen";
 import { LoginForm } from "./LoginForm";
 
-export const metadata = { title: "Sign in · SkillTek" };
+export const metadata = { title: "Sign in | SkillTek Institute" };
 
-const YEAR = new Date().getFullYear();
+const link = "font-semibold underline decoration-2 underline-offset-4";
 
 export default function LoginPage() {
   return (
-    <div className="relative grid min-h-screen bg-slate-950 lg:grid-cols-2">
-      <div
-        aria-hidden="true"
-        className="grid-lines grid-drift grid-page pointer-events-none fixed inset-0 opacity-40"
-      />
-
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-white/10 bg-slate-900/60 p-10 text-white lg:flex">
-        <div className="pointer-events-none absolute -top-24 -left-16 h-[360px] w-[520px] rounded-full bg-brand-600/25 blur-[120px]" />
-        <Link href="/" className="relative flex items-center">
-          <Image
-            src="/logos/main-logo.png"
-            alt="SkillTek"
-            width={2172}
-            height={724}
-            className="h-14 w-auto object-contain"
-          />
-        </Link>
-        <div className="relative">
-          <Image
-            src="/logos/main-logo.png"
-            alt="SkillTek"
-            width={2172}
-            height={724}
-            className="mb-6 h-24 w-auto object-contain"
-          />
-          <h1 className="text-3xl font-bold">Institute Management Portal</h1>
-          <p className="mt-3 max-w-md text-slate-300">
-            A single platform for administrators, teachers and students —
-            attendance, results, fees & challans, materials and more.
-          </p>
-        </div>
-        <p className="relative text-sm text-slate-500">
-          © {YEAR} SkillTek Institute
-        </p>
+    <main className="site sky-band on-dark relative h-dvh [@media(max-height:480px)]:h-auto overflow-clip text-lg text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="drift absolute -left-[10vw] top-[30%] h-[44vw] w-[44vw] rounded-full bg-[radial-gradient(closest-side,rgb(120_205_255/0.45),transparent)]" />
+        <div className="drift-back absolute -right-[8vw] -top-[10vw] h-[46vw] w-[46vw] rounded-full bg-[radial-gradient(closest-side,rgb(8_40_140/0.6),transparent)]" />
       </div>
-
-      <div className="relative flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
-          <div className="mb-8 flex justify-center lg:hidden">
-            <Link href="/" className="flex items-center">
-              <Image
-                src="/logos/main-logo.png"
-                alt="SkillTek"
-                width={2172}
-                height={724}
-                className="h-14 w-auto object-contain"
-              />
-            </Link>
-          </div>
-
-          <LoginForm />
-
-          <p className="mt-6 text-center text-sm text-slate-400">
-            New student?{" "}
-            <Link
-              href="/admissions"
-              className="font-medium text-brand-300 hover:text-brand-200"
-            >
-              Apply for admission
-            </Link>
-          </p>
+      <div className="relative mx-auto flex h-dvh [@media(max-height:480px)]:h-auto max-w-[1500px] flex-col px-4 sm:px-8 lg:px-12">
+        <header className="flex shrink-0 items-center justify-between gap-4 py-2.5 lg:py-3.5">
+          <Link href="/" aria-label={`${INSTITUTE.name} home`} className="flex items-center gap-3 py-2"><Logo onBlue className="h-6 w-auto lg:h-7" /><span className="font-display text-xl leading-none max-sm:hidden lg:text-2xl">Institute</span></Link>
+          <div className="flex items-center gap-4 lg:gap-6"><SocialIcons /><Link href="/" className={`${link} whitespace-nowrap max-sm:hidden`}>Back to the website</Link></div>
+        </header>
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16">
+            <div className="hidden lg:block">
+              <p className="font-display text-[clamp(34px,min(4.4vw,8.4vh),84px)] leading-[1.02] tracking-[-0.03em]">Your class on one page</p>
+              <p className="mt-[1.6vh] text-[clamp(18px,1.5vw,26px)]">Attendance, assignments, quizzes, fees and results.</p>
+              <div className="mt-[3.4vh] w-[min(100%,calc((100dvh-17.5rem)*1.62))] [perspective:1600px]">
+                <div className="origin-left rounded-2xl bg-slate-900 p-2.5 shadow-[0_50px_80px_-30px_rgb(4_20_70/0.9)] [transform:rotateY(10deg)_rotateX(3deg)]"><Image src="/portal/student-home.webp" alt="The first page of the student portal, with sample data" width={1200} height={750} priority className="h-auto w-full rounded-lg" /></div>
+              </div>
+            </div>
+            <div className="flex h-full min-h-0 items-center">
+              <FitScreen className="login-fit mx-auto w-full max-w-[520px]">
+              <div id="login-form" className="text-slate-900"><Suspense fallback={null}><LoginForm /></Suspense></div>
+              <p className="relative z-20 mt-4 text-center">New student? <Link href="/admissions" className={link}>Apply for admission</Link></p>
+              <p className="relative z-20 mt-1 text-center">Forgot your password? <a href={INSTITUTE.whatsapp} className={link}>Ask the office</a></p>
+              </FitScreen>
+            </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

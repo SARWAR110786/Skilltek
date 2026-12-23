@@ -1,4 +1,6 @@
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
+import { AddPanel } from "@/components/add-panel";
 import { SmartFileInput } from "@/components/smart-file-input";
 import { connection } from "next/server";
 import { Plus, Trash2, Eye } from "lucide-react";
@@ -49,15 +51,10 @@ export default async function TeacherAssignmentsPage({
 
   return (
     <div>
-      <PageHeader title="Assignments" subtitle="Create assignments and share resources with your courses" />
-
-          {sp.error === "required" && <Alert tone="error">Please provide a title, a valid course, and marks greater than 0.</Alert>}
-          {sp.error && UPLOAD_ERROR_TEXT[sp.error] && <Alert tone="error">{UPLOAD_ERROR_TEXT[sp.error]}</Alert>}
-      {sp.deleted && <Alert tone="success">Assignment deleted.</Alert>}
-
-      <Card className="mb-6">
-        <CardHeader title="Create Assignment" subtitle="Students upload their work; you can attach reference files too" />
-        <form action={createAssignment} className="grid gap-4 p-5 md:grid-cols-2">
+      <PageHeader title="Assignments" subtitle="Create assignments and share resources with your courses" 
+        action={
+          <AddPanel title="Create an assignment" subtitle="You can attach files for students" label="Create assignment" id="add" notice={sp.error && <Alert tone="error">{UPLOAD_ERROR_TEXT[sp.error] ?? "Please provide a title, a valid course, and marks greater than 0."}</Alert>} open={Boolean(sp.error)}>
+        <form action={createAssignment} className="grid gap-4 sm:grid-cols-2">
           <Field label="Title"><Input name="title" placeholder="e.g. Build a landing page" required /></Field>
           <Field label="Course">
             <Select name="courseId" required defaultValue="">
@@ -69,30 +66,36 @@ export default async function TeacherAssignmentsPage({
           </Field>
           <Field label="Marks" required><Input name="marks" type="number" min={1} defaultValue={10} required /></Field>
           <Field label="Deadline (days after creation)"><Input name="days" type="number" min={1} defaultValue={7} /></Field>
-          <div className="md:col-span-2">
-            <Field label="Description / Instructions">
+          <div className="sm:col-span-2">
+            <Field label="Description / instructions">
               <textarea
                 name="description"
                 rows={3}
                 placeholder="What should students do?"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100"
+                className="w-full rounded-lg border border-slate-400/70 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-brand-500 focus:ring-3 focus:ring-brand-200"
               />
             </Field>
           </div>
-          <div className="md:col-span-2">
-            <Field label="Reference files" hint="Optional — attach one or more files for students">
+          <div className="sm:col-span-2">
+            <Field label="Reference files" hint="Optional. One or more files for students.">
               <SmartFileInput />
             </Field>
           </div>
-          <div className="md:col-span-2">
-            <Button type="submit" disabled={courses.length === 0}><Plus className="h-4 w-4" /> Create Assignment</Button>
+          <div className="form-end">
+            <AskButton disabled={courses.length === 0} ask="Create this assignment?" yes="Yes, create assignment" review note="Students see it only after you assign it."><Plus className="h-4 w-4" /> Create assignment</AskButton>
           </div>
         </form>
-      </Card>
+      </AddPanel>
+        }
+      />
+
+          {sp.error === "required" && <Alert tone="error">Please provide a title, a valid course, and marks greater than 0.</Alert>}
+          {sp.error && UPLOAD_ERROR_TEXT[sp.error] && <Alert tone="error">{UPLOAD_ERROR_TEXT[sp.error]}</Alert>}
+      {sp.deleted && <Alert tone="success">Assignment deleted.</Alert>}
 
       <Card>
-        <CardHeader title="All Assignments" subtitle={`${assignments.length} assignment${assignments.length === 1 ? "" : "s"}`} />
-        <Table head={["Title", "Course", "Marks", "Deadline", "Files", "Submissions", "Status", ""]}>
+        <CardHeader title="All assignments" subtitle={`${assignments.length} assignment${assignments.length === 1 ? "" : "s"}`} />
+        <Table head={["Title", "Course", "Marks", "Deadline", "Files", "Submissions", "Status", "Actions"]}>
           {assignments.map((a) => (
             <tr key={a.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
@@ -116,9 +119,9 @@ export default async function TeacherAssignmentsPage({
                   {a._count.submissions > 0 && (
                     <Link
                       href={`/teacher/assignments/${a.id}/submissions`}
-                      className="inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
+                      className="btn-row"
                     >
-                      <Eye className="h-3.5 w-3.5" /> View Submissions
+                      <Eye className="h-3.5 w-3.5" /> View submissions
                     </Link>
                   )}
                 </div>
@@ -126,7 +129,7 @@ export default async function TeacherAssignmentsPage({
             </tr>
           ))}
           {assignments.length === 0 && (
-            <tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-slate-400">No assignments yet.</td></tr>
+            <tr><td colSpan={8} className="px-4 py-10 text-center text-base text-slate-500">No assignments yet.</td></tr>
           )}
         </Table>
       </Card>

@@ -19,7 +19,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-slate-200 bg-white shadow-sm",
+        "rounded-xl border border-slate-200 bg-white",
         className,
       )}
     >
@@ -38,10 +38,10 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-slate-100 px-5 py-4">
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pb-3 pt-4">
       <div>
-        <h3 className="font-semibold text-slate-800">{title}</h3>
-        {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+        <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-slate-500">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -58,24 +58,24 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-        {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.015em] text-slate-900 sm:text-[32px]">{title}</h1>
+        {subtitle && <p className="mt-0.5 text-slate-600">{subtitle}</p>}
       </div>
-      {action}
+      {action && <div className="page-action flex flex-wrap items-center gap-2">{action}</div>}
     </div>
   );
 }
 
 type BadgeTone = "gray" | "green" | "red" | "amber" | "blue" | "brand";
 const badgeTones: Record<BadgeTone, string> = {
-  gray: "bg-slate-100 text-slate-700",
-  green: "bg-emerald-100 text-emerald-700",
-  red: "bg-rose-100 text-rose-700",
-  amber: "bg-amber-100 text-amber-700",
-  blue: "bg-sky-100 text-sky-700",
-  brand: "bg-brand-100 text-brand-700",
+  gray: "text-slate-600",
+  green: "text-emerald-800",
+  red: "text-rose-700",
+  amber: "text-brand-700",
+  blue: "text-sky-800",
+  brand: "rounded-md border border-slate-300 bg-white px-2 text-slate-700",
 };
 
 export function Badge({
@@ -88,11 +88,12 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-2 text-[15px] font-semibold sm:whitespace-nowrap",
         badgeTones[tone],
       )}
     >
-      {children}
+      {tone !== "brand" && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-current" />}
+      {typeof children === "string" && /^[A-Z][A-Z_]{2,}$/.test(children) ? children.charAt(0) + children.slice(1).toLowerCase().replace(/_/g, " ") : children}
     </span>
   );
 }
@@ -114,7 +115,7 @@ export function Alert({
   return (
     <div
       className={cn(
-        "mb-4 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium",
+        "mb-4 flex items-center gap-2 rounded-xl border px-4 py-3 font-medium",
         alertTones[tone],
       )}
     >
@@ -134,7 +135,7 @@ export function Alert({
           <path d="m9 11 3 3L22 4" />
         </svg>
       )}
-      {children}
+      <div>{children}</div>
     </div>
   );
 }
@@ -143,8 +144,6 @@ export function StatCard({
   label,
   value,
   hint,
-  icon,
-  tone = "brand",
 }: {
   label: string;
   value: ReactNode;
@@ -153,22 +152,10 @@ export function StatCard({
   tone?: BadgeTone;
 }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
-        {icon && (
-          <span
-            className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-xl",
-              badgeTones[tone],
-            )}
-          >
-            {icon}
-          </span>
-        )}
-      </div>
-      <p className="mt-3 text-3xl font-bold text-slate-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+    <Card className="stat flex flex-col px-5 py-4">
+      <p className="text-[15px] text-slate-600">{label}</p>
+      <p className="mt-1 break-words text-[clamp(22px,2vw,28px)] font-semibold leading-tight tracking-[-0.01em] text-slate-900 tabular-nums">{value}</p>
+      {hint && <p className="mt-0.5 text-[15px] text-slate-500">{hint}</p>}
     </Card>
   );
 }
@@ -187,16 +174,16 @@ export function Button({
 }: ButtonProps) {
   const variants = {
     primary: "bg-brand-600 text-white hover:bg-brand-700",
-    secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50",
+    secondary: "bg-white text-slate-700 border border-slate-300 hover:border-brand-400 hover:text-brand-700",
     danger: "bg-rose-600 text-white hover:bg-rose-700",
     ghost: "text-slate-600 hover:bg-slate-100",
   };
   const sizes = {
-    sm: "px-3 py-1.5 text-sm",
-    md: "px-4 py-2 text-sm",
+    sm: "min-h-10 px-3.5 py-1.5 text-[15px]",
+    md: "min-h-11 px-4 py-2 text-base",
   };
   const classes = cn(
-    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none disabled:active:scale-100",
+    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg text-center font-semibold leading-tight sm:whitespace-nowrap transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
     variants[variant],
     sizes[size],
     className,
@@ -223,7 +210,7 @@ export function Input({
   return (
     <input
       className={cn(
-        "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 placeholder:text-slate-400",
+        "min-h-11 w-full rounded-lg border border-slate-400/70 bg-white px-3.5 py-2 text-base text-slate-900 outline-none transition focus:border-brand-500 focus:ring-3 focus:ring-brand-200 placeholder:text-slate-400",
         className,
       )}
       {...props}
@@ -238,7 +225,7 @@ export function Textarea({
   return (
     <textarea
       className={cn(
-        "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 placeholder:text-slate-400",
+        "min-h-11 w-full rounded-lg border border-slate-400/70 bg-white px-3.5 py-2 text-base text-slate-900 outline-none transition focus:border-brand-500 focus:ring-3 focus:ring-brand-200 placeholder:text-slate-400",
         className,
       )}
       {...props}
@@ -254,7 +241,7 @@ export function Select({
   return (
     <select
       className={cn(
-        "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100",
+        "min-h-11 w-full rounded-lg border border-slate-400/70 bg-white px-3.5 py-2 text-base text-slate-900 outline-none transition focus:border-brand-500 focus:ring-3 focus:ring-brand-200",
         className,
       )}
       {...props}
@@ -277,7 +264,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">
+      <span className="mb-1.5 block font-semibold text-slate-800">
         {label}
         {required && (
           <span className="ml-0.5 text-rose-600" aria-hidden="true">
@@ -286,7 +273,7 @@ export function Field({
         )}
       </span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-slate-400">{hint}</span>}
+      {hint && <span className="mt-1 block text-sm text-slate-500">{hint}</span>}
     </label>
   );
 }
@@ -299,10 +286,10 @@ export function EmptyState({
   description?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/50 px-6 py-14 text-center">
-      <p className="font-medium text-slate-600">{title}</p>
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-brand-300 bg-white px-6 py-14 text-center">
+      <p className="font-display text-xl text-slate-900">{title}</p>
       {description && (
-        <p className="mt-1 text-sm text-slate-400">{description}</p>
+        <p className="mt-1 text-slate-500">{description}</p>
       )}
     </div>
   );
@@ -312,9 +299,12 @@ export function EmptyState({
 export function Table({
   head,
   children,
+  wide,
 }: {
   head: ReactNode[];
   children: ReactNode;
+  /** The cells are wide (buttons, long names): change to cards earlier. */
+  wide?: boolean;
 }) {
-  return <SortableTable head={head}>{children}</SortableTable>;
+  return <SortableTable head={head} wide={wide}>{children}</SortableTable>;
 }

@@ -3,13 +3,13 @@ import { requireUser } from "@/lib/guard";
 
 const NAV: NavItem[] = [
   { href: "/teacher", label: "Overview", icon: "dashboard" },
-  { href: "/teacher/attendance", label: "Attendance", icon: "attendance" },
-  { href: "/teacher/students", label: "My Students", icon: "students" },
-  { href: "/teacher/courses", label: "My Courses", icon: "courses" },
-  { href: "/teacher/quizzes", label: "Quizzes", icon: "quiz" },
+  { href: "/teacher/attendance", label: "Attendance", icon: "attendance", group: "My classes" },
+  { href: "/teacher/students", label: "Students", icon: "students" },
+  { href: "/teacher/courses", label: "Courses", icon: "courses" },
+  { href: "/teacher/quizzes", label: "Quizzes", icon: "quiz", group: "Tests and work" },
   { href: "/teacher/assignments", label: "Assignments", icon: "assignments" },
   { href: "/teacher/assessments", label: "Assessments", icon: "assessment" },
-  { href: "/teacher/quiz-bank", label: "Quiz Bank", icon: "quizbank" },
+  { href: "/teacher/quiz-bank", label: "Quiz bank", icon: "quizbank" },
   { href: "/teacher/notices", label: "Notices", icon: "notices" },
 ];
 

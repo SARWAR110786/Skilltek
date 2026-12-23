@@ -60,7 +60,7 @@ export function ReportFilter({
           aria-label="Course"
           value={course}
           onChange={(e) => go({ course: e.target.value })}
-          className="!w-auto !py-1.5 text-xs"
+          className="!w-auto !py-1.5 text-sm"
         >
           <option value="">All courses</option>
           {courses.map((c) => (
@@ -71,14 +71,14 @@ export function ReportFilter({
         </Select>
       )}
       {showViewToggle && (
-      <div className="flex rounded-lg border border-slate-200 bg-white p-0.5">
+      <div className="flex rounded-lg border border-brand-900/10 bg-white p-0.5">
         {(["month", "year"] as const).map((v) => (
           <button
             key={v}
             type="button"
             onClick={() => go({ view: v })}
             className={cn(
-              "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+              "rounded-md px-3 py-1 text-sm font-medium transition-colors",
               view === v ? "bg-brand-600 text-white" : "text-slate-600 hover:bg-slate-100",
             )}
           >
@@ -92,7 +92,7 @@ export function ReportFilter({
           aria-label="Month"
           value={String(month)}
           onChange={(e) => go({ month: Number(e.target.value) })}
-          className="!w-auto !py-1.5 text-xs"
+          className="!w-auto !py-1.5 text-sm"
         >
           {MONTHS.map((m, i) => (
             <option key={m} value={i + 1}>
@@ -105,7 +105,7 @@ export function ReportFilter({
         aria-label="Year"
         value={String(year)}
         onChange={(e) => go({ year: Number(e.target.value) })}
-        className="!w-auto !py-1.5 text-xs"
+        className="!w-auto !py-1.5 text-sm"
       >
         {years.map((y) => (
           <option key={y} value={y}>

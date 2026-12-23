@@ -1,3 +1,4 @@
+import { AskButton } from "@/components/ask";
 import { connection } from "next/server";
 import { Globe, Trophy } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -16,14 +17,14 @@ import {
 } from "@/lib/performance";
 import { publishTopStudents, unpublishTopStudents } from "./actions";
 
-const MEDAL = ["bg-amber-400 text-amber-950", "bg-slate-300 text-slate-800", "bg-orange-300 text-orange-950"];
+const MEDAL = ["bg-brand-500 text-brand-900", "bg-slate-300 text-slate-800", "bg-brand-300 text-brand-900"];
 
 function Part({ value, hint }: { value: number | null; hint: string }) {
-  if (value == null) return <span className="text-xs text-slate-300">—</span>;
+  if (value == null) return <span className="text-sm text-slate-300">—</span>;
   return (
     <div>
       <span className="font-medium text-slate-700">{value}%</span>
-      <p className="text-xs text-slate-400">{hint}</p>
+      <p className="text-sm text-slate-500">{hint}</p>
     </div>
   );
 }
@@ -41,16 +42,16 @@ function CourseTable({
   return (
     <Card>
       <CardHeader
-        title={`${title} — Top 10`}
-        subtitle={`${label} · ${rows.length} student${rows.length === 1 ? "" : "s"} ranked · the first ${PUBLISH_COUNT} are published`}
+        title={`${title}, Top 10`}
+        subtitle={`${label}, ${rows.length} student${rows.length === 1 ? "" : "s"} ranked, the first ${PUBLISH_COUNT} are published`}
       />
       <Table head={["Rank", "Student", "Quizzes", "Assignments", "Assessments", "Attendance", "Overall"]}>
         {top.map((r, i) => (
-          <tr key={r.studentId} className={cn("hover:bg-slate-50", i === 0 && "bg-amber-50/60")}>
+          <tr key={r.studentId} className={cn("hover:bg-slate-50", i === 0 && "bg-brand-50/60")}>
             <td className="px-4 py-3">
               <span
                 className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold",
+                  "flex h-8 w-8 items-center justify-center rounded-full text-base font-bold",
                   MEDAL[i] ?? "bg-slate-100 text-slate-600",
                 )}
               >
@@ -66,7 +67,7 @@ function CourseTable({
                   </span>
                 )}
               </p>
-              <p className="text-xs text-slate-400">{r.admissionNo}</p>
+              <p className="text-sm text-slate-500">{r.admissionNo}</p>
             </td>
             <td className="px-4 py-3">
               <Part value={r.quiz} hint={`${r.quizCount} quiz${r.quizCount === 1 ? "" : "zes"}`} />
@@ -133,7 +134,7 @@ export default async function PerformancePage({
   return (
     <div>
       <PageHeader
-        title="Student Performance"
+        title="Student performance"
         subtitle={`Top 10 students of each course in ${label}, by quizzes, assignments, assessments and attendance`}
         action={
           <ReportFilter
@@ -162,20 +163,18 @@ export default async function PerformancePage({
         <Alert tone="error">There is no quiz, assignment, assessment or attendance data for {label} yet.</Alert>
       )}
 
-      <Card className="mb-6">
+      <Card className="mb-5">
         <div className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-              <Globe className="h-5 w-5" />
-            </span>
+            <Globe className="h-6 w-6 shrink-0 text-brand-600" />
             <div>
               {course ? (
                 <>
-                  <p className="text-sm font-semibold text-slate-800">
+                  <p className="text-base font-semibold text-slate-800">
                     {courseName}:{" "}
                     {liveForCourse ? (
                       <>
-                        on the website now ·{" "}
+                        on the website now,{" "}
                         <span className="text-brand-700">
                           {MONTHS[liveForCourse.month - 1]} {liveForCourse.year}
                         </span>
@@ -184,22 +183,22 @@ export default async function PerformancePage({
                       <span className="text-slate-500">not published</span>
                     )}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm text-slate-500">
                     Publishing here only changes {courseName}. Other courses stay as they are.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-semibold text-slate-800">
+                  <p className="text-base font-semibold text-slate-800">
                     {published.length === 0
                       ? "Nothing is published on the website"
                       : `${published.length} course${published.length === 1 ? "" : "s"} on the website`}
                   </p>
                   {published.length > 0 ? (
-                    <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                    <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
                       {published.map((c) => (
                         <li key={c.courseId ?? c.courseTitle}>
-                          {c.courseTitle} ·{" "}
+                          {c.courseTitle},{" "}
                           <span className="font-medium text-brand-700">
                             {MONTHS[c.month - 1]} {c.year}
                           </span>
@@ -207,7 +206,7 @@ export default async function PerformancePage({
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm text-slate-500">
                       Pick a course to publish it alone, or publish every course at once.
                     </p>
                   )}
@@ -221,23 +220,23 @@ export default async function PerformancePage({
                 <input type="hidden" name="year" value={year} />
                 <input type="hidden" name="month" value={month} />
                 <input type="hidden" name="course" value={course} />
-                <Button type="submit" variant="secondary">
+                <AskButton variant="secondary" ask={course ? `Remove ${courseName} from the website?` : "Remove all top students from the website?"} yes="Yes, remove">
                   {course ? "Remove this course from website" : "Remove all from website"}
-                </Button>
+                </AskButton>
               </form>
             )}
             <form action={publishTopStudents}>
               <input type="hidden" name="year" value={year} />
               <input type="hidden" name="month" value={month} />
               <input type="hidden" name="course" value={course} />
-              <Button type="submit" disabled={groups.length === 0}>
+              <AskButton disabled={groups.length === 0} ask={`Show the top ${PUBLISH_COUNT} of ${courseName ?? "every course"} for ${label} on the website?`} note="The names of these students become public." yes="Yes, publish">
                 <Trophy className="h-4 w-4" />
                 {course
                   ? liveForCourse?.month === month && liveForCourse.year === year
                     ? `Update ${label} on website`
-                    : `Publish top ${PUBLISH_COUNT} · ${label}`
-                  : `Publish top ${PUBLISH_COUNT} of every course · ${label}`}
-              </Button>
+                    : `Publish top ${PUBLISH_COUNT}, ${label}`
+                  : `Publish top ${PUBLISH_COUNT} of every course, ${label}`}
+              </AskButton>
             </form>
           </div>
         </div>
@@ -245,20 +244,21 @@ export default async function PerformancePage({
 
       {groups.length === 0 && (
         <Card>
-          <p className="px-5 py-10 text-center text-sm text-slate-400">
+          <p className="px-5 py-10 text-center text-base text-slate-500">
             No quizzes, graded assignments, assessments or attendance found
             {courseName ? ` for ${courseName}` : ""} in {label}.
           </p>
         </Card>
       )}
-      <div className="space-y-6">
+      <div className="space-y-5">
         {groups.map((g) => (
           <CourseTable key={g.courseId} title={g.courseTitle} label={label} rows={g.rows} />
         ))}
       </div>
 
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 text-xs leading-relaxed text-slate-500">
-        <p className="mb-1 font-semibold text-slate-700">How the overall score (out of 100) is calculated</p>
+      <details className="mt-5 rounded-xl border border-slate-200 bg-white px-5 py-4 leading-relaxed text-slate-600">
+        <summary className="cursor-pointer font-semibold text-slate-800">How the overall score is worked out</summary>
+        <div className="mt-3 max-w-[75ch]">
         <p>
           Quizzes {WEIGHTS.quiz}% + Assignments {WEIGHTS.assignment}% + Assessments{" "}
           {WEIGHTS.assessment}% + Attendance {WEIGHTS.attendance}%. Each course is ranked separately;
@@ -275,7 +275,8 @@ export default async function PerformancePage({
           With a course selected, Publish and Remove only change that course. With &quot;All courses&quot;,
           Publish replaces every course with the chosen month.
         </p>
-      </div>
+        </div>
+      </details>
     </div>
   );
 }

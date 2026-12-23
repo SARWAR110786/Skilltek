@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +11,7 @@ import {
   ClipboardList,
   FileText,
   GraduationCap,
+  History,
   LayoutDashboard,
   Library,
   ListChecks,
@@ -25,6 +25,8 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { SignOut } from "@/components/ask";
+import { Logo } from "@/components/logo";
 import { cn, initials } from "@/lib/utils";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -44,6 +46,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   performance: Trophy,
   assessment: ClipboardCheck,
   stories: Video,
+  activity: History,
 };
 
 export type NavItem = {
@@ -52,6 +55,8 @@ export type NavItem = {
   icon: string;
   /** Extra path prefixes that should also highlight this item. */
   match?: string[];
+  /** Small heading shown above this item, where a new group of pages starts. */
+  group?: string;
 };
 
 export function DashboardShell({
@@ -68,109 +73,119 @@ export function DashboardShell({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // A portal's root link ("/admin", "/teacher", "/student") is only
+  // active on that exact page; deeper links also match their sub-pages.
+  const isActive = (item: NavItem) =>
+    [item.href, ...(item.match ?? [])].some(
+      (p) => pathname === p || (p.split("/").length > 2 && pathname.startsWith(p + "/")),
+    );
+
+  const signOut = (
+    <SignOut className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+      <LogOut className="h-5 w-5" />
+    </SignOut>
+  );
+
   const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="flex h-20 items-center border-b border-slate-800 px-5">
-          <Image
-            src="/logos/main-logo.png"
-            alt="SkillTek"
-            width={2172}
-            height={724}
-            className="h-12 w-auto object-contain"
-          />
-      </div>
-      <nav className="no-scrollbar flex-1 space-y-1 overflow-y-auto p-3">
+    <div className="on-dark side flex h-full flex-col text-white">
+      <Link href="/" className="flex h-18 shrink-0 items-center px-6" aria-label="Institute website">
+        <Logo className="h-7 w-auto" />
+      </Link>
+      <nav aria-label={`${roleLabel} portal`} className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4">
         {nav.map((item) => {
           const Icon = ICONS[item.icon] ?? LayoutDashboard;
-          // A portal's root link ("/admin", "/teacher", "/student") is only
-          // active on that exact page; deeper links also match their sub-pages.
-          const active = [item.href, ...(item.match ?? [])].some(
-            (p) =>
-              pathname === p ||
-              (p.split("/").length > 2 && pathname.startsWith(p + "/")),
-          );
+          const active = isActive(item);
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                active
-                  ? "bg-brand-600 text-white"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white",
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {item.label}
-            </Link>
+            <div key={item.href}>
+              {item.group && <p className="px-3 pb-1 pt-4 text-sm text-white/60">{item.group}</p>}
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setOpen(false)}
+                className={cn(
+                  "mb-px flex min-h-11 items-center gap-3 rounded-lg px-3 text-base lg:min-h-10 transition-colors",
+                  active ? "bg-brand-600 font-semibold text-white" : "text-white/85 hover:bg-white/10 hover:text-white",
+                )}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+                {item.label}
+              </Link>
+            </div>
           );
         })}
       </nav>
-      <div className="border-t border-slate-800 p-3">
-        <div className="flex items-center gap-3 px-2 py-1">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-700 text-xs font-semibold text-white">
-            {initials(user.name)}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-white">{user.name}</p>
-            <p className="truncate text-xs text-slate-400">{roleLabel}</p>
-          </div>
+      <div className="flex items-center gap-3 border-t border-white/15 px-4 py-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 font-semibold text-white">
+          {initials(user.name)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">{user.name}</p>
+          <p className="truncate text-sm text-white/70">{roleLabel}</p>
         </div>
+        {signOut}
       </div>
     </div>
   );
 
+  // On a phone the first four pages are one tap away; the rest are under Menu.
+  const quick = nav.slice(0, 4);
+  const tab = (active: boolean) =>
+    cn("flex min-h-17 flex-col items-center justify-center gap-1 text-xs", active ? "font-semibold text-brand-700" : "text-slate-600");
+  const tabIcon = (active: boolean) =>
+    cn("flex h-8 w-14 items-center justify-center rounded-full transition-colors", active && "bg-brand-600 text-white");
+
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <aside className="hidden w-64 shrink-0 bg-slate-900 lg:block">
+    <div className="portal flex min-h-screen">
+      <aside className="hidden w-62 shrink-0 lg:block">
         <div className="sticky top-0 h-screen">{sidebar}</div>
       </aside>
 
       {open && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div
-            className="absolute inset-0 bg-slate-900/50"
-            onClick={() => setOpen(false)}
-          />
-          <aside className="absolute left-0 top-0 h-full w-64 bg-slate-900">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+          <div className="absolute inset-0 bg-slate-950/60" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-[86vw] max-w-80">
+            <button
+              autoFocus
+              className="absolute right-3 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10"
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+            >
+              <X className="h-6 w-6" />
+            </button>
             {sidebar}
           </aside>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur lg:px-8">
-          <button
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle menu"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-          <div className="hidden text-sm text-slate-500 lg:block">
-            {roleLabel} Portal
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm font-medium text-slate-700 sm:block">
-              {user.name}
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
-              {initials(user.name)}
-            </span>
-            <form action="/api/auth/logout" method="post">
-              <button
-                type="submit"
-                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Sign out</span>
-              </button>
-            </form>
-          </div>
+        <header className="on-dark sticky top-0 z-30 flex h-16 items-center justify-between bg-slate-950 pl-5 pr-2 text-white lg:hidden">
+          <Link href={nav[0].href} aria-label="Overview" className="py-3">
+            <Logo className="h-6 w-auto" />
+          </Link>
+          {signOut}
         </header>
-        <main className="flex-1 p-4 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-30 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">{children}</main>
       </div>
+
+      <nav
+        aria-label="Quick links"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        {quick.map((item) => {
+          const Icon = ICONS[item.icon] ?? LayoutDashboard;
+          const active = isActive(item);
+          return (
+            <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={tab(active)}>
+              <span className={tabIcon(active)}><Icon className="h-5 w-5" /></span>
+              <span className="max-w-full truncate px-0.5">{item.label}</span>
+            </Link>
+          );
+        })}
+        <button onClick={() => setOpen(true)} aria-expanded={open} className={tab(!quick.some(isActive))}>
+          <span className={tabIcon(!quick.some(isActive))}><Menu className="h-5 w-5" /></span>
+          Menu
+        </button>
+      </nav>
     </div>
   );
 }

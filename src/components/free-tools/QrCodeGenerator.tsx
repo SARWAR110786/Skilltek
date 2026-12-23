@@ -133,9 +133,9 @@ export function QrCodeGenerator() {
             <label>
               <span className={label}>Security</span>
               <select className={input} value={wifi.sec} onChange={(e) => setWifi({ ...wifi, sec: e.target.value })}>
-                <option className="bg-slate-900" value="WPA">WPA / WPA2</option>
-                <option className="bg-slate-900" value="WEP">WEP</option>
-                <option className="bg-slate-900" value="nopass">No password</option>
+                <option className="bg-white" value="WPA">WPA / WPA2</option>
+                <option className="bg-white" value="WEP">WEP</option>
+                <option className="bg-white" value="nopass">No password</option>
               </select>
             </label>
           </div>
@@ -155,23 +155,23 @@ export function QrCodeGenerator() {
         <div className="grid grid-cols-2 gap-4">
           <label>
             <span className={label}>Code colour</span>
-            <input type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="h-[42px] w-full cursor-pointer rounded-lg border border-white/15 bg-white/5 p-1" />
+            <input type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="h-[42px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-1" />
           </label>
           <label>
             <span className={label}>Background</span>
-            <input type="color" value={bgc} onChange={(e) => setBgc(e.target.value)} className="h-[42px] w-full cursor-pointer rounded-lg border border-white/15 bg-white/5 p-1" />
+            <input type="color" value={bgc} onChange={(e) => setBgc(e.target.value)} className="h-[42px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-1" />
           </label>
         </div>
-        {error && <p className="text-sm text-rose-300">{error}</p>}
+        {error && <p className="text-base text-rose-700">{error}</p>}
       </div>
 
       <div className={`${panel} flex flex-col items-center justify-center gap-5`}>
         {qr ? (
           <canvas ref={canvas} className="w-full max-w-[300px] rounded-xl" />
         ) : data ? (
-          <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         ) : (
-          <p className="text-sm text-slate-500">Fill in the details to make your QR code.</p>
+          <p className="text-base text-slate-600">Fill in the details to make your QR code.</p>
         )}
         <div className="flex flex-wrap justify-center gap-3">
           <button type="button" className={btn} disabled={!qr} onClick={() => canvas.current?.toBlob((b) => b && download(b, "skilltek-qr.png"))}>

@@ -1,39 +1,25 @@
 import { Suspense } from "react";
 import { ProblemBanner } from "@/components/problem-banner";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import "@fontsource-variable/source-sans-3/wght.css";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-});
-
-const SITE_URL = "https://theskilltek.com";
-const SITE_TITLE = "SkillTek Institute & Media Solutions";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://theskilltek.com";
+const SITE_TITLE = "SkillTek Institute | IT and AI Courses in Thatta";
 const SITE_DESCRIPTION =
-  "IT & AI courses in Thatta. Apply online, verify a student's status and access the student portal — plus websites, digital marketing and AI automation for businesses.";
+  "SkillTek Institute teaches computer, IT and AI courses in Thatta, Sindh. Apply for admission online, check a certificate, use free student tools and sign in to the student portal.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "SkillTek Institute & Media Solutions · IT & AI Courses in Thatta",
+  title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   // Link previews on WhatsApp, Facebook, LinkedIn, X and others.
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: "SkillTek",
+    siteName: "TheSkillTek.com",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: "en_PK",
@@ -42,7 +28,7 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "SkillTek Institute — Learn today, lead tomorrow. Admissions open.",
+        alt: "SkillTek Institute: learn IT and AI skills under one umbrella",
       },
     ],
   },
@@ -52,13 +38,15 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: ["/og-image.jpg"],
   },
+  keywords: ["SkillTek", "TheSkillTek", "SkillTek Institute", "computer courses in Thatta", "IT courses in Thatta", "AI courses in Sindh", "Certificate in Information Technology", "CIT course", "computer institute Thatta", "IT institute Sindh", "student portal"],
   applicationName: "SkillTek",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     title: "SkillTek",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   formatDetection: { telephone: false },
   icons: {
     icon: [
@@ -71,7 +59,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#020617",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -83,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />

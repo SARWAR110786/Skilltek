@@ -1,33 +1,84 @@
 @import "tailwindcss";
 
+/* SkillTek Institute: blue, light blue, black and white, the colours of the logo. */
 :root {
-  --background: #f6f7fb;
-  --foreground: #0f172a;
+  --background: #f7f8fa;
+  --foreground: #111318;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-jetbrains-mono), var(--font-geist-mono), ui-monospace,
-    SFMono-Regular, Menlo, monospace;
+}
 
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
+@theme {
+  --font-sans: "Source Sans 3 Variable", "Segoe UI", Arial, sans-serif;
+  --font-display: "Archivo Variable", Arial, sans-serif;
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ebff;
+  --color-brand-200: #b5d8ff;
+  --color-brand-300: #85bdfb;
+  --color-brand-400: #4a9af5;
+  --color-brand-500: #2079ee;
+  --color-brand-600: #0a5fe0;
+  --color-brand-700: #084bb3;
+  --color-brand-800: #0b3a82;
+  --color-brand-900: #0b2a5b;
+  --color-slate-50: #f7f8fa;
+  --color-slate-100: #f1f3f6;
+  --color-slate-200: #e1e5ea;
+  --color-slate-300: #c3c9d2;
+  --color-slate-400: #6b7280;
+  --color-slate-500: #5a616d;
+  --color-slate-600: #474d58;
+  --color-slate-700: #333842;
+  --color-slate-800: #1f232b;
+  --color-slate-900: #111318;
+  --color-slate-950: #0a0b0e;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.75rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  /* The website's headings are wide and strong, like the letters of the logo. The portal keeps plain ones. */
+  .site :is(h1, h2, h3),
+  .font-display {
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+}
+/* First and last columns line up with the card heading */
+:is(th, td):first-child {
+  padding-left: 1.25rem;
+}
+:is(th, td):last-child {
+  padding-right: 1.25rem;
+}
+:focus-visible {
+  outline: 3px solid #0a5fe0;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+.on-dark :focus-visible {
+  outline-color: #85bdfb;
+  box-shadow: none;
 }
 
 /* Never let a decorative glow or a wide element push the page sideways on phones (the page stays exactly the
@@ -52,94 +103,12 @@ h3 {
   overflow-wrap: break-word;
 }
 
-/* Scrollbars: thin and invisible until the area is hovered, so lists,
-   tables and popups don't show heavy grey bars. Scrolling still works. */
+/* No scroll bars anywhere on the site. Wheel, touch and keyboard scrolling still work. */
 * {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-*:hover {
-  scrollbar-color: rgb(148 163 184 / 0.45) transparent;
-}
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-*::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 9999px;
-}
-*:hover::-webkit-scrollbar-thumb {
-  background: rgb(148 163 184 / 0.45);
-}
-
-/* Strips that scroll sideways (tabs) or the sidebar: no bar at all. */
-.no-scrollbar {
   scrollbar-width: none;
 }
-.no-scrollbar:hover {
-  scrollbar-color: transparent transparent;
-}
-.no-scrollbar::-webkit-scrollbar {
+*::-webkit-scrollbar {
   display: none;
-}
-
-/* ------------------------------------------------------------------ */
-/* Subtle institutional backdrop                                       */
-/* ------------------------------------------------------------------ */
-
-.grid-lines {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-.grid-fade {
-  -webkit-mask-image: radial-gradient(
-    ellipse 85% 65% at 50% 0%,
-    black 35%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 85% 65% at 50% 0%,
-    black 35%,
-    transparent 100%
-  );
-}
-
-/* Slow drifting grid across the whole page background */
-.grid-drift {
-  animation: grid-drift 40s linear infinite;
-}
-
-@keyframes grid-drift {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 64px 64px;
-  }
-}
-
-.grid-page {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    black 7%,
-    black 93%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    black 7%,
-    black 93%,
-    transparent 100%
-  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -165,9 +134,6 @@ h3 {
     transform: none !important;
     transition: none !important;
   }
-  .grid-drift {
-    animation: none !important;
-  }
 }
 
 @media (scripting: none) {
@@ -177,199 +143,477 @@ h3 {
   }
 }
 
-
-@keyframes float-soft {
-  0%,
-  100% {
-    transform: translateY(0);
+/* Phones: tighter table cells, so more of each row is visible */
+@media (max-width: 480px) {
+  table :is(th, td) {
+    padding-inline: 0.55rem;
   }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-.animate-float-soft {
-  animation: float-soft 7s ease-in-out infinite;
 }
 
-/* Error page animations */
-@keyframes pop-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.5) translateY(20px);
-  }
-  70% {
-    transform: scale(1.08) translateY(-4px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+/* ---- Website: sky, light and moving parts ---- */
+.sky {
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgb(74 178 255 / 0.75), transparent 60%),
+    radial-gradient(60% 55% at 100% 0%, rgb(6 36 120 / 0.9), transparent 65%),
+    linear-gradient(180deg, #0a4fd0 0%, #0a5fe0 38%, #3f97f8 66%, #b9dbff 88%, #ffffff 100%);
+}
+.sky-band {
+  background:
+    radial-gradient(60% 120% at 0% 0%, rgb(74 178 255 / 0.6), transparent 60%),
+    radial-gradient(60% 140% at 100% 100%, rgb(5 24 84 / 0.95), transparent 70%),
+    linear-gradient(120deg, #0a5fe0, #0a49bd);
+}
+.night {
+  background:
+    radial-gradient(70% 46% at 50% 0%, rgb(16 98 232 / 0.85), transparent 75%),
+    #0a0b0e;
+}
+/* Soft light under the cursor. --mx and --my are set by the component that owns it. */
+.cursor-light {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgb(160 214 255 / 0.3), transparent 70%);
+}
+.spot {
+  position: relative;
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--spot, rgb(32 121 238 / 0.18)), transparent 70%);
+  transition: opacity 0.3s;
+}
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #2079ee, #85bdfb 45%, transparent 75%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition: opacity 0.3s;
+}
+.spot:hover::before,
+.spot:hover::after {
+  opacity: 1;
+}
+.course-panel {
+  transition: flex-grow 0.6s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+@keyframes drift {
+  to {
+    transform: translate(9vw, 5vh) scale(1.18);
   }
 }
-.animate-pop-in {
-  animation: pop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-@keyframes fade-in-up {
+@keyframes word-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0.5em) rotate(2deg);
+    filter: blur(8px);
   }
 }
-.animate-fade-in-up {
-  animation: fade-in-up 0.5s ease-out both;
-}
-
-@keyframes fade-in-up-delay {
+@keyframes open-up {
   from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: scale(0.08, 1.2);
   }
 }
-.animate-fade-in-up-delay {
-  animation: fade-in-up-delay 0.5s ease-out 0.15s both;
-}
-
-@keyframes fade-in-up-delay-2 {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
+@media (prefers-reduced-motion: no-preference) {
+  .drift {
+    animation: drift 14s ease-in-out infinite alternate;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .drift-back {
+    animation: drift 18s ease-in-out infinite alternate-reverse;
   }
-}
-.animate-fade-in-up-delay-2 {
-  animation: fade-in-up-delay-2 0.5s ease-out 0.3s both;
-}
-
-@keyframes gentle-wobble {
-  0%,
-  100% {
-    transform: rotate(-4deg);
+  .word {
+    display: inline-block;
+    animation: word-in 0.7s calc(0.1s + var(--i) * 0.07s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
-  50% {
-    transform: rotate(4deg);
+  .open-up {
+    transform-origin: 50% 0;
+    animation: open-up 1s 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.08) backwards;
   }
 }
-.animate-wobble {
-  animation: gentle-wobble 3s ease-in-out infinite;
-  transform-origin: center;
-}
-
-@keyframes orbit {
-  from {
-    transform: rotate(0deg) translateX(10px) rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg) translateX(10px) rotate(-360deg);
-  }
-}
-.animate-orbit {
-  animation: orbit 8s linear infinite;
-}
-
-@keyframes orbit-reverse {
-  from {
-    transform: rotate(0deg) translateX(16px) rotate(0deg);
-  }
-  to {
-    transform: rotate(-360deg) translateX(16px) rotate(360deg);
-  }
-}
-.animate-orbit-reverse {
-  animation: orbit-reverse 10s linear infinite;
-}
-
-/* ------------------------------------------------------------------ */
-/* Floating 3D tech icons                                              */
-/* ------------------------------------------------------------------ */
-
-@keyframes float-tile {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-14px);
-  }
-}
-.float-tile {
-  animation: float-tile 7s ease-in-out infinite;
-}
-
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.animate-spin-slow {
-  animation: spin-slow 30s linear infinite;
-}
-
-@keyframes spin-slow-reverse {
-  to {
-    transform: rotate(-360deg);
-  }
-}
-.animate-spin-slow-reverse {
-  animation: spin-slow-reverse 42s linear infinite;
-}
-
-@keyframes pulse-glow {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.6;
-    transform: scale(1.08);
-  }
-}
-.animate-pulse-glow {
-  animation: pulse-glow 6s ease-in-out infinite;
-}
-
-/* ------------------------------------------------------------------ */
-/* Hero typing caret                                                   */
-/* ------------------------------------------------------------------ */
-
-@keyframes caret-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-.caret-blink {
-  animation: caret-blink 1s step-end infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-pop-in,
-  .animate-fade-in-up,
-  .animate-fade-in-up-delay,
-  .animate-fade-in-up-delay-2,
-  .animate-wobble,
-  .animate-orbit,
-  .animate-orbit-reverse,
-  .float-tile,
-  .animate-spin-slow,
-  .animate-spin-slow-reverse,
-  .animate-pulse-glow,
-  .caret-blink {
-    animation: none !important;
+  .course-panel {
+    transition: none;
+  }
+}
+/* A free tool that is not already one card gets a white card around it, so it reads on the blue band. */
+.tool-body > * {
+  border-radius: 1.75rem;
+  background: #fff;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  box-shadow: 0 40px 80px -44px rgb(6 32 96 / 0.6);
+}
+.tool-body [class*="rounded-3xl"] {
+  box-shadow: none;
+}
+.tool-body input[type="range"],
+.tool-body input[type="checkbox"] {
+  accent-color: #0a5fe0;
+}
+.tool-body input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.no-copy {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.no-copy :is(input, textarea, select, address, .tool-body, .tool-body *, .can-copy) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---- Portal: black and blue menu, light blue page, white cards ---- */
+.portal {
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.625rem;
+  background: #f4f5f7;
+}
+.side {
+  background: #0a0b0e;
+}
+/* Small buttons inside table rows and card headings: one height, one shape */
+.btn-row {
+  display: inline-flex;
+  min-height: 2.5rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border: 1px solid var(--color-slate-300);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding-inline: 0.8rem;
+  color: var(--color-slate-700);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-row:hover {
+  border-color: var(--color-brand-600);
+  color: var(--color-brand-700);
+}
+.btn-bin {
+  width: 2.5rem;
+  padding-inline: 0;
+  color: var(--color-slate-500);
+}
+.btn-bin:hover {
+  border-color: #e11d48;
+  color: #be123c;
+}
+/* Numbers that belong together sit in one ruled strip, like a line in a ledger */
+.portal main .grid:has(> .stat) {
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid #e1e5ea;
+  border-radius: 0.625rem;
+  background: #e1e5ea;
+}
+.stat {
+  border: 0;
+  border-radius: 0;
+}
+/* Question box and side panel */
+dialog::backdrop {
+  background: rgb(10 11 14 / 0.55);
+}
+.ask,
+.drawer {
+  border: 0;
+}
+.ask[open] {
+  animation: ask-in 0.16s ease-out;
+}
+.drawer[open] {
+  animation: drawer-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask[open],
+  .drawer[open] {
+    animation: none;
+  }
+}
+.drawer form.grid {
+  padding: 1.25rem 1.25rem 0;
+}
+/* The save button is always in view at the bottom of the panel */
+.drawer form.grid > .form-end {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 0.5rem -1.25rem 0;
+  border-top: 1px solid #e1e5ea;
+  background: #fff;
+  padding: 1rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .drawer form.grid {
+    padding-inline: 1.75rem;
+  }
+  .drawer form.grid > .form-end {
+    margin-inline: -1.75rem;
+    padding-inline: 1.75rem;
+  }
+}
+@media (max-width: 639px) {
+  .page-action > * {
+    flex: 1 1 auto;
+  }
+}
+.portal table :is(td, th) {
+  font-variant-numeric: tabular-nums;
+}
+/* When a table has no room for its columns, each row becomes a card with the column names inside. The limit depends on how many columns there are. */
+.table-box {
+  container-type: inline-size;
+}
+.table-sort {
+  display: none;
+}
+@container (max-width: 400px) {
+  .stack-s .table-sort {
+    display: flex;
+  }
+  .stack-s .stack-table,
+  .stack-s .stack-table tbody,
+  .stack-s .stack-table tr,
+  .stack-s .stack-table td {
+    display: block;
+    width: 100%;
+  }
+  .stack-s .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack-s .stack-table tr {
+    padding: 0.85rem 1.25rem;
+  }
+  .stack-s .stack-table td {
+    position: relative;
+    max-width: none;
+    padding: 0.3rem 0 !important;
+    text-align: left !important;
+  }
+  .stack-s .stack-table td:first-child {
+    font-size: 1.125rem;
+  }
+  .stack-s .stack-table td[data-label]:not([data-label=""], :first-child) {
+    min-height: 2.1rem;
+    padding-left: 8rem !important;
+  }
+  .stack-s .stack-table td[data-label]:not([data-label=""], :first-child)::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    width: 7.5rem;
+    color: #5a616d;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+@container (max-width: 600px) {
+  .stack-m .table-sort {
+    display: flex;
+  }
+  .stack-m .stack-table,
+  .stack-m .stack-table tbody,
+  .stack-m .stack-table tr,
+  .stack-m .stack-table td {
+    display: block;
+    width: 100%;
+  }
+  .stack-m .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack-m .stack-table tr {
+    padding: 0.85rem 1.25rem;
+  }
+  .stack-m .stack-table td {
+    position: relative;
+    max-width: none;
+    padding: 0.3rem 0 !important;
+    text-align: left !important;
+  }
+  .stack-m .stack-table td:first-child {
+    font-size: 1.125rem;
+  }
+  .stack-m .stack-table td[data-label]:not([data-label=""], :first-child) {
+    min-height: 2.1rem;
+    padding-left: 8rem !important;
+  }
+  .stack-m .stack-table td[data-label]:not([data-label=""], :first-child)::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    width: 7.5rem;
+    color: #5a616d;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+@container (max-width: 900px) {
+  .stack-l .table-sort {
+    display: flex;
+  }
+  .stack-l .stack-table,
+  .stack-l .stack-table tbody,
+  .stack-l .stack-table tr,
+  .stack-l .stack-table td {
+    display: block;
+    width: 100%;
+  }
+  .stack-l .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack-l .stack-table tr {
+    padding: 0.85rem 1.25rem;
+  }
+  .stack-l .stack-table td {
+    position: relative;
+    max-width: none;
+    padding: 0.3rem 0 !important;
+    text-align: left !important;
+  }
+  .stack-l .stack-table td:first-child {
+    font-size: 1.125rem;
+  }
+  .stack-l .stack-table td[data-label]:not([data-label=""], :first-child) {
+    min-height: 2.1rem;
+    padding-left: 8rem !important;
+  }
+  .stack-l .stack-table td[data-label]:not([data-label=""], :first-child)::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    width: 7.5rem;
+    color: #5a616d;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+/* Two cards side by side on a tablet */
+@container (min-width: 620px) and (max-width: 900px) {
+  .stack-l .stack-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .stack-l .stack-table td {
+    overflow-wrap: anywhere;
+  }
+  .stack-l .stack-table tr:has(> td[colspan]) {
+    grid-column: 1 / -1;
+  }
+}
+.portal :is(input, select, textarea) {
+  max-width: 100%;
+}
+.portal form {
+  min-width: 0;
+}
+@media (max-width: 639px) {
+  .portal form {
+    flex-wrap: wrap;
+  }
+  .portal select[class*="w-auto"] {
+    max-width: 17rem;
+  }
+  /* A lone last card takes the full row */
+  .portal main .grid.grid-cols-2 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Sign in: a first guess of the size, until FitScreen has measured the screen */
+@media (max-height: 760px) {
+  .login-fit {
+    zoom: 0.95;
+  }
+}
+@media (max-height: 680px) {
+  .login-fit {
+    zoom: 0.85;
+  }
+}
+@media (max-height: 600px) {
+  .login-fit {
+    zoom: 0.72;
+  }
+}
+@media (max-height: 520px) {
+  .login-fit {
+    zoom: 0.6;
+  }
+}
+
+.form-part {
+  grid-column: 1 / -1;
+  margin-top: 0.75rem;
+  border-bottom: 1px solid #e1e5ea;
+  padding-bottom: 0.4rem;
+  color: #111318;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.form-part:first-of-type {
+  margin-top: 0;
+}
+/* Month after month, the same columns stand under each other */
+@container (min-width: 601px) {
+  .same-cols .stack-table {
+    table-layout: fixed;
+  }
+  .same-cols .stack-table :is(th, td):last-child {
+    width: 34%;
+  }
+}
+.drawer-body {
+  scroll-padding-block: 1rem 6rem;
+}
+@media (max-width: 639px) {
+  .page-action > a > button,
+  .portal main .page-action select {
+    width: 100%;
+  }
+  .portal main input[aria-label="Search students"] {
+    width: 100%;
   }
 }

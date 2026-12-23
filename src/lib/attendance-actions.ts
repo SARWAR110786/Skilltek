@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, attendanceSaved } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -108,5 +109,5 @@ async function saveAttendance__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function saveAttendance(...args: Parameters<typeof saveAttendance__impl>) {
-  return guard(() => saveAttendance__impl(...args));
+  return guard(() => recorded(attendanceSaved, args[0], () => saveAttendance__impl(...args)));
 }

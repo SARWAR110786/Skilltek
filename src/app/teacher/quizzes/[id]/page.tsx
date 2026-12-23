@@ -1,3 +1,5 @@
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -67,24 +69,23 @@ export default async function TeacherQuizDetailPage({
 
   return (
     <div>
-      <Link href="/teacher/quizzes" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600">
+      <Link href="/teacher/quizzes" className="mb-3 inline-flex items-center gap-1 text-base text-slate-500 hover:text-brand-600">
         <ArrowLeft className="h-4 w-4" /> Back to quizzes
       </Link>
       <PageHeader
         title={quiz.title}
-        subtitle={`${quiz.course.title} · ${quiz.totalMarks} marks · ${quiz.durationMinutes} min`}
+        subtitle={`${quiz.course.title}, ${quiz.totalMarks} marks, ${quiz.durationMinutes} min`}
         action={
           <div className="flex items-center gap-2">
             <form action={toggleQuizStatus}>
               <input type="hidden" name="id" value={quiz.id} />
-              <Button type="submit" variant={quiz.status === "ASSIGNED" ? "secondary" : "primary"}>
-                {quiz.status === "ASSIGNED" ? "Unassign" : "Assign to Students"}
-              </Button>
+              <AskButton variant={quiz.status === "ASSIGNED" ? "secondary" : "primary"} ask={quiz.status === "ASSIGNED" ? "Take this quiz back from students?" : "Give this quiz to students?"} note={quiz.course.title} yes={quiz.status === "ASSIGNED" ? "Yes, take it back" : "Yes, assign"}>
+                {quiz.status === "ASSIGNED" ? "Unassign" : "Assign to students"}
+              </AskButton>
             </form>
-            <form action={deleteQuiz}>
-              <input type="hidden" name="id" value={quiz.id} />
-              <Button type="submit" variant="danger"><Trash2 className="h-4 w-4" /> Delete</Button>
-            </form>
+            <ConfirmDelete action={deleteQuiz} message={`Delete quiz "${quiz.title}"? This cannot be undone.`} triggerClassName="btn-row min-h-11" fields={<input type="hidden" name="id" value={quiz.id} />}>
+              <Trash2 className="h-4 w-4" /> Delete
+            </ConfirmDelete>
           </div>
         }
       />
@@ -101,13 +102,13 @@ export default async function TeacherQuizDetailPage({
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Badge tone={quiz.status === "ASSIGNED" ? "green" : "gray"}>{quiz.status}</Badge>
-        <span className="text-sm text-slate-500">{quiz.attempts.length} attempt{quiz.attempts.length === 1 ? "" : "s"}</span>
-        {quiz.attempts.length > 0 && <span className="text-sm text-slate-500">Average score: {avgScore}/{quiz.totalMarks}</span>}
+        <span className="text-base text-slate-500">{quiz.attempts.length} attempt{quiz.attempts.length === 1 ? "" : "s"}</span>
+        {quiz.attempts.length > 0 && <span className="text-base text-slate-500">Average score: {avgScore}/{quiz.totalMarks}</span>}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Edit Quiz" />
+          <CardHeader title="Edit quiz" />
           <form action={updateQuiz} className="grid gap-4 p-5">
             <input type="hidden" name="id" value={quiz.id} />
             <Field label="Title"><Input name="title" defaultValue={quiz.title} required /></Field>
@@ -125,13 +126,13 @@ export default async function TeacherQuizDetailPage({
               <AiAssistTextarea name="description" kind="quiz" rows={2} defaultValue={quiz.description ?? ""} />
             </Field>
             <div>
-              <span className="mb-1 block text-sm font-medium text-slate-700">Questions</span>
+              <span className="mb-1.5 block font-semibold text-slate-800">Questions</span>
               <QuestionPicker
                 groups={groups.map((g) => ({ key: g.key, label: g.label, items: g.items.map((q) => ({ id: q.id, text: q.text, marks: q.marks })) }))}
                 initialSelected={Array.from(selected)}
               />
             </div>
-            <Button type="submit"><CheckCircle2 className="h-4 w-4" /> Save Changes</Button>
+            <AskButton ask="Save these changes?" yes="Yes, save" review><CheckCircle2 className="h-4 w-4" /> Save changes</AskButton>
           </form>
         </Card>
 
@@ -147,11 +148,11 @@ export default async function TeacherQuizDetailPage({
                     ? <Badge tone="red">Violated</Badge>
                     : <Badge tone={a.score >= a.total / 2 ? "green" : "amber"}>{a.score >= a.total / 2 ? "Passed" : "Low"}</Badge>}
                 </td>
-                <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(a.submittedAt)}</td>
+                <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(a.submittedAt)}</td>
               </tr>
             ))}
             {quiz.attempts.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-400">No attempts yet.</td></tr>
+              <tr><td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">No attempts yet.</td></tr>
             )}
           </Table>
         </Card>

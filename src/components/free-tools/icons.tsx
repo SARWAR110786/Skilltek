@@ -42,10 +42,3 @@ export const TOOL_ICONS: Record<ToolIcon, React.ComponentType<{ className?: stri
   cake: Cake,
   speaker: Volume2,
 };
-
-/** Accent colours per category for the icon tiles */
-export const CATEGORY_TILE: Record<string, string> = {
-  pdf: "from-rose-500 to-orange-400",
-  image: "from-sky-500 to-cyan-400",
-  student: "from-brand-500 to-violet-500",
-};

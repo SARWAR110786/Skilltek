@@ -78,23 +78,23 @@ export function QuizRunner({
 
   if (!started) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+      <div className="rounded-2xl border border-brand-900/10 bg-white p-8 text-center">
+        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
           <ShieldCheck className="h-6 w-6" />
         </span>
-        <h2 className="text-lg font-semibold text-slate-800">Quiz Mode</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+        <h2 className="text-lg font-semibold text-slate-800">Quiz mode</h2>
+        <p className="mx-auto mt-2 max-w-md text-base text-slate-500">
           This quiz runs in a protected full-screen mode. Once you start, leaving full-screen
           or switching tabs/windows will <strong>end and submit</strong> your quiz immediately.
           Make sure you are ready before you begin.
         </p>
-        <ul className="mx-auto mt-4 max-w-sm space-y-1 text-left text-sm text-slate-600">
+        <ul className="mx-auto mt-4 max-w-sm space-y-1 text-left text-base text-slate-600">
           <li>• Duration: {durationMinutes} minute{durationMinutes === 1 ? "" : "s"}</li>
           <li>• Stay in full-screen until you submit.</li>
           <li>• Do not switch tabs or windows.</li>
         </ul>
         <Button type="button" onClick={start} className="mt-6">
-          <Maximize className="h-4 w-4" /> Start Quiz
+          <Maximize className="h-4 w-4" /> Start quiz
         </Button>
       </div>
     );
@@ -109,10 +109,10 @@ export function QuizRunner({
       <input ref={violatedRef} type="hidden" name="violated" defaultValue="0" />
 
       <div className="sticky top-0 z-30 flex items-center justify-between rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-white shadow-lg">
-        <span className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex items-center gap-2 text-base font-medium">
           <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" /> Quiz in progress
         </span>
-        <span className="font-mono text-lg font-semibold tabular-nums">
+        <span className="  text-lg font-semibold tabular-nums">
           {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:{String(secondsLeft % 60).padStart(2, "0")}
         </span>
       </div>
@@ -122,7 +122,7 @@ export function QuizRunner({
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <p className="font-semibold">Quiz ended</p>
-            <p className="text-sm">{blocked} The quiz was submitted and marked as a violation.</p>
+            <p className="text-base">{blocked} The quiz was submitted and marked as a violation.</p>
           </div>
         </div>
       )}
@@ -131,7 +131,7 @@ export function QuizRunner({
         {children}
         <div className="mt-5">
           <Button type="submit" className="w-full sm:w-auto">
-            <Maximize className="h-4 w-4" /> Submit Quiz
+            <Maximize className="h-4 w-4" /> Submit quiz
           </Button>
         </div>
       </div>

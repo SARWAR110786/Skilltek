@@ -12,14 +12,16 @@ const PAGES: [string, number][] = [
   ["/testimonials", 0.8],
   ["/free-tools", 0.8],
   ...FREE_TOOLS.map((t): [string, number] => [`/free-tools/${t.slug}`, 0.6]),
-  ["/services", 0.8],
   ["/about", 0.7],
   ["/verify", 0.6],
   ["/download", 0.5],
+  ["/privacy", 0.2],
+  ["/terms", 0.2],
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  // The day the pages last really changed. Google ignores dates that always say "now".
+  const lastModified = new Date("2026-12-23");
   return PAGES.map(([path, priority]) => ({
     url: `${BASE}${path}`,
     lastModified,

@@ -67,10 +67,10 @@ export function ImageConverter() {
       {files.length > 0 && (
         <div className="grid gap-2 sm:grid-cols-2">
           {files.map((f, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm">
-              <span className="min-w-0 flex-1 truncate text-white">{f.name}</span>
-              <span className="text-xs text-slate-400">{formatBytes(f.size)}</span>
-              <button type="button" aria-label="Remove" className="rounded p-1 text-rose-300 hover:bg-white/10" onClick={() => setFiles((v) => v.filter((_, j) => j !== i))}><X className="h-4 w-4" /></button>
+            <div key={i} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-base">
+              <span className="min-w-0 flex-1 truncate text-slate-900">{f.name}</span>
+              <span className="text-xs text-slate-600">{formatBytes(f.size)}</span>
+              <button type="button" aria-label="Remove" className="rounded p-1 text-rose-700 hover:bg-brand-50" onClick={() => setFiles((v) => v.filter((_, j) => j !== i))}><X className="h-4 w-4" /></button>
             </div>
           ))}
         </div>
@@ -79,14 +79,14 @@ export function ImageConverter() {
         <label>
           <span className={label}>Convert to</span>
           <select className={input} value={fmt} onChange={(e) => setFmt(e.target.value as Fmt)}>
-            <option className="bg-slate-900" value="image/jpeg">JPG</option>
-            <option className="bg-slate-900" value="image/png">PNG (keeps transparency)</option>
-            <option className="bg-slate-900" value="image/webp">WebP (smallest)</option>
+            <option className="bg-white" value="image/jpeg">JPG</option>
+            <option className="bg-white" value="image/png">PNG (keeps transparency)</option>
+            <option className="bg-white" value="image/webp">WebP (smallest)</option>
           </select>
         </label>
         <label>
           <span className={label}>Quality: {q}%</span>
-          <input type="range" min={40} max={100} value={q} disabled={fmt === "image/png"} onChange={(e) => setQ(+e.target.value)} className="mt-3 w-full accent-indigo-500" />
+          <input type="range" min={40} max={100} value={q} disabled={fmt === "image/png"} onChange={(e) => setQ(+e.target.value)} className="mt-3 w-full accent-slate-900" />
         </label>
       </div>
       {error && <Note error>{error}</Note>}

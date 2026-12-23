@@ -16,7 +16,7 @@ import {
 function Money({ value, tone }: { value: number; tone?: "green" | "red" | "net" }) {
   const color =
     tone === "green"
-      ? "text-emerald-600"
+      ? "text-emerald-700"
       : tone === "red"
         ? "text-rose-600"
         : tone === "net"
@@ -62,13 +62,13 @@ export default async function ReportsPage({
     <>
       <a
         href={`/api/export/finance-report?${exportQs}&format=csv`}
-        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+        className="btn-row"
       >
         Export CSV
       </a>
       <a
         href={`/api/export/finance-report?${exportQs}&format=pdf`}
-        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+        className="btn-row"
       >
         Export PDF
       </a>
@@ -76,11 +76,11 @@ export default async function ReportsPage({
   );
   const header = (
     <PageHeader
-      title={view === "month" ? "Monthly Finance Report" : "Yearly Finance Report"}
+      title={view === "month" ? "Monthly finance report" : "Yearly finance report"}
       subtitle={
         view === "month"
-          ? `Fees received vs. expenses in ${selected.label} ${year}`
-          : `Fees received vs. expenses for every month of ${year}`
+          ? `Fees received and expenses in ${selected.label} ${year}`
+          : `Fees received and expenses for every month of ${year}`
       }
       action={
         <div className="flex flex-wrap items-center gap-2">
@@ -97,9 +97,9 @@ export default async function ReportsPage({
         <FinanceTabs active="reports" />
         {header}
 
-        <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Fees Collected"
+            label="Fees collected"
             value={formatCurrency(selected.collected)}
             hint={`${selected.paidCount} payment${selected.paidCount === 1 ? "" : "s"} received`}
             tone="green"
@@ -111,13 +111,13 @@ export default async function ReportsPage({
             tone="red"
           />
           <StatCard
-            label={selected.net < 0 ? "Net Loss" : "Net Profit"}
+            label={selected.net < 0 ? "Net loss" : "Net profit"}
             value={formatCurrency(selected.net)}
             hint="Collected minus expenses"
             tone={selected.net < 0 ? "red" : "brand"}
           />
           <StatCard
-            label="Still Outstanding"
+            label="Still outstanding"
             value={formatCurrency(selected.outstanding)}
             hint={`Billed ${formatCurrency(selected.billed)} on ${selected.challanCount} challan${selected.challanCount === 1 ? "" : "s"}`}
             tone="amber"
@@ -127,8 +127,8 @@ export default async function ReportsPage({
         <div className="grid gap-6 xl:grid-cols-2">
           <Card>
             <CardHeader
-              title="Fees Received"
-              subtitle={`${detail.payments.length} payment${detail.payments.length === 1 ? "" : "s"} · ${formatCurrency(selected.collected)}`}
+              title="Fees received"
+              subtitle={`${detail.payments.length} payment${detail.payments.length === 1 ? "" : "s"}, ${formatCurrency(selected.collected)}`}
             />
             <Table head={["Date", "Student", "Challan", "Amount"]}>
               {detail.payments.map((c) => (
@@ -138,15 +138,15 @@ export default async function ReportsPage({
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{c.student.user.name}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-sm text-slate-500">
                       {c.student.admissionNo}
-                      {c.student.course ? ` · ${c.student.course.title}` : ""}
+                      {c.student.course ? `, ${c.student.course.title}` : ""}
                     </p>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-mono text-xs text-slate-600">{c.challanNo}</p>
+                    <p className="  text-sm text-slate-600">{c.challanNo}</p>
                     {c.paymentMethod && (
-                      <p className="text-xs text-slate-400">{c.paymentMethod}</p>
+                      <p className="text-sm text-slate-500">{c.paymentMethod}</p>
                     )}
                   </td>
                   <td className="px-4 py-3 font-medium">
@@ -156,7 +156,7 @@ export default async function ReportsPage({
               ))}
               {detail.payments.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-400">
+                  <td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">
                     No fee payments received in {selected.label} {year}.
                   </td>
                 </tr>
@@ -167,13 +167,13 @@ export default async function ReportsPage({
           <Card>
             <CardHeader
               title="Expenses"
-              subtitle={`${detail.expenses.length} entr${detail.expenses.length === 1 ? "y" : "ies"} · ${formatCurrency(selected.expenses)}`}
+              subtitle={`${detail.expenses.length} entr${detail.expenses.length === 1 ? "y" : "ies"}, ${formatCurrency(selected.expenses)}`}
               action={
                 <Link
                   href={`/admin/expenses?year=${year}&month=${month}`}
-                  className="text-xs font-medium text-brand-600 hover:text-brand-700"
+                  className="text-sm font-medium text-brand-600 hover:text-brand-700"
                 >
-                  Add / manage →
+                  Add / manage
                 </Link>
               }
             />
@@ -186,11 +186,11 @@ export default async function ReportsPage({
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{e.title}</p>
                     {e.paymentMethod && (
-                      <p className="text-xs text-slate-400">{e.paymentMethod}</p>
+                      <p className="text-sm text-slate-500">{e.paymentMethod}</p>
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge tone="gray">{e.category}</Badge>
+                    {e.category}
                   </td>
                   <td className="px-4 py-3 font-medium">
                     <Money value={e.amount} tone="red" />
@@ -199,7 +199,7 @@ export default async function ReportsPage({
               ))}
               {detail.expenses.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-400">
+                  <td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">
                     No expenses recorded in {selected.label} {year}.
                   </td>
                 </tr>
@@ -207,8 +207,8 @@ export default async function ReportsPage({
             </Table>
             {categories.length > 0 && (
               <div className="border-t border-slate-100 p-5">
-                <h4 className="mb-3 text-sm font-semibold text-slate-700">By category</h4>
-                <ul className="space-y-2 text-sm">
+                <h3 className="mb-3 text-base font-semibold text-slate-700">By category</h3>
+                <ul className="space-y-2 text-base">
                   {categories.map(([name, amount]) => (
                     <li key={name} className="flex justify-between">
                       <span className="text-slate-600">{name}</span>
@@ -221,7 +221,7 @@ export default async function ReportsPage({
           </Card>
         </div>
 
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-sm text-slate-500">
           Fees received = money recorded as paid during this month. Outstanding = unpaid amount on
           challans issued for {selected.label} {year}. Net = received − expenses.
         </p>
@@ -234,9 +234,9 @@ export default async function ReportsPage({
       <FinanceTabs active="reports" />
       {header}
 
-      <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label={`Fees Collected ${year}`}
+          label={`Fees collected ${year}`}
           value={formatCurrency(report.totals.collected)}
           hint={`${report.totals.paidCount} payments received`}
           tone="green"
@@ -248,13 +248,13 @@ export default async function ReportsPage({
           tone="red"
         />
         <StatCard
-          label={report.totals.net < 0 ? "Net Loss" : "Net Profit"}
+          label={report.totals.net < 0 ? "Net loss" : "Net profit"}
           value={formatCurrency(report.totals.net)}
           hint="Collected minus expenses"
           tone={report.totals.net < 0 ? "red" : "brand"}
         />
         <StatCard
-          label="Still Outstanding"
+          label="Still outstanding"
           value={formatCurrency(report.totals.outstanding)}
           hint={`Unpaid on ${year} challans`}
           tone="amber"
@@ -262,14 +262,14 @@ export default async function ReportsPage({
       </div>
 
       <Card className="mb-6">
-        <CardHeader title="Collected vs. Expenses" subtitle={`Month by month, ${year}`} />
+        <CardHeader title="Collected and spent" subtitle={`Month by month, ${year}`} />
         <div className="p-5">
           <BarsChart
             data={chartData}
             xKey="month"
             series={[
-              { key: "Collected", color: "#10b981" },
-              { key: "Expenses", color: "#f43f5e" },
+              { key: "Collected", color: "#0a5fe0" },
+              { key: "Expenses", color: "#85bdfb" },
             ]}
           />
         </div>
@@ -278,11 +278,11 @@ export default async function ReportsPage({
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader
-            title={`All Months — ${year}`}
+            title={`All months, ${year}`}
             subtitle="Click a month to open its monthly report"
           />
           <Table
-            head={["Month", "Fees Billed", "Collected", "Outstanding", "Expenses", "Net"]}
+            head={["Month", "Fees billed", "Collected", "Outstanding", "Expenses", "Net"]}
           >
             {report.months.map((m) => (
               <tr
@@ -337,7 +337,7 @@ export default async function ReportsPage({
 
         <Card>
           <CardHeader title={`${selected.label} ${year}`} subtitle="Month summary" />
-          <dl className="divide-y divide-slate-100 text-sm">
+          <dl className="divide-y divide-slate-100 text-base">
             {[
               ["Fees billed", <Money key="b" value={selected.billed} />, `${selected.challanCount} challans`],
               ["Fees collected", <Money key="c" value={selected.collected} tone="green" />, `${selected.paidCount} payments`],
@@ -347,7 +347,7 @@ export default async function ReportsPage({
               <div key={String(label)} className="flex items-center justify-between px-5 py-3">
                 <div>
                   <dt className="font-medium text-slate-700">{label}</dt>
-                  <p className="text-xs text-slate-400">{hint}</p>
+                  <p className="text-sm text-slate-500">{hint}</p>
                 </div>
                 <dd className="font-semibold">{value}</dd>
               </div>
@@ -362,11 +362,11 @@ export default async function ReportsPage({
             </div>
           </dl>
           <div className="border-t border-slate-100 p-5">
-            <h4 className="mb-3 text-sm font-semibold text-slate-700">Expenses by category</h4>
+            <h3 className="mb-3 text-base font-semibold text-slate-700">Expenses by category</h3>
             {categories.length === 0 ? (
-              <p className="text-sm text-slate-400">No expenses recorded this month.</p>
+              <p className="text-base text-slate-500">No expenses recorded this month.</p>
             ) : (
-              <ul className="space-y-2 text-sm">
+              <ul className="space-y-2 text-base">
                 {categories.map(([name, amount]) => (
                   <li key={name} className="flex justify-between">
                     <span className="text-slate-600">{name}</span>
@@ -377,15 +377,15 @@ export default async function ReportsPage({
             )}
             <Link
               href={`/admin/expenses?year=${year}&month=${month}`}
-              className="mt-4 inline-block text-xs font-medium text-brand-600 hover:text-brand-700"
+              className="mt-4 inline-block text-sm font-medium text-brand-600 hover:text-brand-700"
             >
-              View {selected.label} expenses →
+              View {selected.label} expenses
             </Link>
           </div>
         </Card>
       </div>
 
-      <p className="mt-3 text-xs text-slate-400">
+      <p className="mt-3 text-sm text-slate-500">
         Collected = money received in that month (by payment date). Fees billed and outstanding
         follow each challan&apos;s fee month. Net = collected − expenses.
       </p>

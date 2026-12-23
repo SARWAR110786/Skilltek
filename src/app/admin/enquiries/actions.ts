@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, enquiryChanged, enquiryDeleted } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guard";
@@ -29,9 +30,9 @@ async function deleteEnquiry__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function updateEnquiryStatus(...args: Parameters<typeof updateEnquiryStatus__impl>) {
-  return guard(() => updateEnquiryStatus__impl(...args));
+  return guard(() => recorded(enquiryChanged, args[0], () => updateEnquiryStatus__impl(...args)));
 }
 
 export async function deleteEnquiry(...args: Parameters<typeof deleteEnquiry__impl>) {
-  return guard(() => deleteEnquiry__impl(...args));
+  return guard(() => recorded(enquiryDeleted, args[0], () => deleteEnquiry__impl(...args)));
 }

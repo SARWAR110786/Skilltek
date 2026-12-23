@@ -99,14 +99,14 @@ export function SmartFileInput({ name = "files" }: { name?: string }) {
         name={name}
         multiple
         onChange={onChange}
-        className="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-white"
+        className="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-2 text-base text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-white"
       />
       <p
-        className={`mt-1.5 text-xs ${
+        className={`mt-1.5 text-sm ${
           status?.tone === "error"
             ? "font-medium text-rose-600"
             : status?.tone === "ok"
-              ? "text-emerald-600"
+              ? "text-emerald-700"
               : "text-slate-500"
         }`}
         aria-live="polite"

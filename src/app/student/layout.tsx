@@ -3,11 +3,11 @@ import { requireUser } from "@/lib/guard";
 
 const NAV: NavItem[] = [
   { href: "/student", label: "Overview", icon: "dashboard" },
-  { href: "/student/attendance", label: "Attendance", icon: "attendance" },
+  { href: "/student/assignments", label: "Assignments", icon: "assignments", group: "My work" },
   { href: "/student/quizzes", label: "Quizzes", icon: "quiz" },
-  { href: "/student/assignments", label: "Assignments", icon: "assignments" },
-  { href: "/student/assessments", label: "Assessments", icon: "assessment" },
-  { href: "/student/challans", label: "Challans", icon: "challans" },
+  { href: "/student/challans", label: "Fees", icon: "challans", group: "My record" },
+  { href: "/student/attendance", label: "Attendance", icon: "attendance" },
+  { href: "/student/assessments", label: "Results", icon: "assessment" },
   { href: "/student/notices", label: "Notices", icon: "notices" },
 ];
 

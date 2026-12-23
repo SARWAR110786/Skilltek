@@ -1,3 +1,4 @@
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download, Trash2 } from "lucide-react";
@@ -81,12 +82,12 @@ export async function AssessmentDetail({
 
   return (
     <div>
-      <Link href={base} className="mb-3 inline-block text-xs font-medium text-brand-600 hover:text-brand-700">
+      <Link href={base} className="mb-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700">
         ← All assessments
       </Link>
       <PageHeader
         title={assessment.title}
-        subtitle={`${assessment.course.title} · ${assessment.type} · ${formatDate(assessment.date)} · Total ${assessment.totalMarks} marks`}
+        subtitle={`${assessment.course.title}, ${assessment.type}, ${formatDate(assessment.date)}, Total ${assessment.totalMarks} marks`}
       />
 
       {sp.error && ERRORS[sp.error] && <Alert tone="error">{ERRORS[sp.error]}</Alert>}
@@ -100,7 +101,7 @@ export async function AssessmentDetail({
       )}
       {sp.updated === "1" && <Alert tone="success">Assessment details updated.</Alert>}
 
-      <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Marked" value={`${marked.length} / ${students.length}`} hint="Students with marks" />
         <StatCard label="Average" value={avg == null ? "—" : `${avg}%`} hint="Of marked students" tone="green" />
         <StatCard
@@ -108,24 +109,24 @@ export async function AssessmentDetail({
           value={highest == null ? "—" : `${highest} / ${assessment.totalMarks}`}
           tone="amber"
         />
-        <StatCard label="Absent / Not submitted" value={`${absent} / ${notSubmitted}`} tone="red" />
+        <StatCard label="Absent / not submitted" value={`${absent} / ${notSubmitted}`} tone="red" />
       </div>
 
       <Card className="mb-6">
         <CardHeader
-          title="Marks Sheet"
-          subtitle="Type the marks, or choose Absent / Not submitted. Leave a row empty to skip that student."
+          title="Marks sheet"
+          subtitle="Type the marks, or choose absent / not submitted. Leave a row empty to skip that student."
           action={
             <div className="flex shrink-0 gap-2">
               <a
                 href={`/api/export/assessment/${assessment.id}?format=csv`}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-900/10 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
               >
                 <Download className="h-3.5 w-3.5" /> CSV
               </a>
               <a
                 href={`/api/export/assessment/${assessment.id}?format=pdf`}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-900/10 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
               >
                 <Download className="h-3.5 w-3.5" /> PDF
               </a>
@@ -133,7 +134,7 @@ export async function AssessmentDetail({
           }
         />
         {students.length === 0 ? (
-          <p className="px-5 py-10 text-center text-sm text-slate-400">
+          <p className="px-5 py-10 text-center text-base text-slate-500">
             No students are enrolled in {assessment.course.title}.
           </p>
         ) : (
@@ -147,9 +148,9 @@ export async function AssessmentDetail({
                     <td className="px-4 py-3">
                       <input type="hidden" name="studentId" value={s.id} />
                       <p className="font-medium text-slate-800">{s.user.name}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-sm text-slate-500">
                         {s.admissionNo}
-                        {s.exitReason ? ` · ${s.exitReason === "DROPOUT" ? "Dropout" : "Passout"}` : ""}
+                        {s.exitReason ? `, ${s.exitReason === "DROPOUT" ? "Dropout" : "Passout"}` : ""}
                       </p>
                     </td>
                     <td className="px-4 py-3">
@@ -192,10 +193,10 @@ export async function AssessmentDetail({
               })}
             </Table>
             <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
-              <p className="text-xs text-slate-400">
+              <p className="text-sm text-slate-500">
                 Absent / Not submitted are saved without marks. Marks can include decimals (e.g. 7.5).
               </p>
-              <Button type="submit">Save marks</Button>
+              <AskButton ask="Save these marks?" yes="Yes, save marks" note="Students can see their marks after you save.">Save marks</AskButton>
             </div>
           </form>
         )}
@@ -242,9 +243,9 @@ export async function AssessmentDetail({
               </Field>
             </div>
             <div className="flex justify-end md:col-span-2">
-              <Button type="submit" variant="secondary">
+              <AskButton variant="secondary" ask="Save these details?" yes="Yes, save" review>
                 Save details
-              </Button>
+              </AskButton>
             </div>
           </form>
         </Card>
@@ -255,7 +256,7 @@ export async function AssessmentDetail({
             <ConfirmDelete
               action={deleteAssessment}
               message={`Delete "${assessment.title}" and all its marks? Students will no longer see it. This cannot be undone.`}
-              triggerClassName="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50"
+              triggerClassName="btn-row min-h-11"
               fields={<input type="hidden" name="id" value={assessment.id} />}
             >
               <Trash2 className="h-4 w-4" />

@@ -1,42 +1,18 @@
-# SkillTek Institute
+# Skilltek LMS
 
-Management portal for a single institute: public website + role-based
-dashboards (Admin, Teacher, Student) for courses, students, teachers,
-attendance, fee challans, assignments, quizzes, notices and enquiries.
+The student, teacher and admin portal, and the institute's own website. Separate from the Skilltek company site.
 
-## Stack
+- Planned address: https://lms.theskilltek.com
+- Database: PostgreSQL (Prisma), the same structure as the current live system. No table was changed by the new design
+- Look and institute details: `src/lib/institute.ts` (name, colour, contact)
 
-- **Next.js 16** (App Router, Server Actions) + **React 19**
-- **Prisma 7** (`@prisma/adapter-pg`) on **PostgreSQL** (Supabase)
-- **Tailwind CSS 4**, `lucide-react`, `recharts`, `pdf-lib`
-- Auth: signed session JWT (`jose`) + `bcryptjs` password hashing
+## Settings
 
-## Getting started (local)
+`DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET` as in the live system, plus:
 
-1. `npm install` (also runs `prisma generate`)
-2. Copy `.env.example` to `.env` and fill in `DATABASE_URL`, `DIRECT_URL`,
-   `AUTH_SECRET`.
-3. Create the tables and the first admin:
+- `NEXT_PUBLIC_SITE_URL`: the address of this site
+- `NEXT_PUBLIC_MAIN_SITE_URL`: the company site. The footer links to it once set
 
-   ```bash
-   npm run db:deploy
-   ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="a-strong-password" npm run db:seed
-   ```
+## Not built yet
 
-4. `npm run dev` → http://localhost:3000
-
-## Scripts
-
-| Command              | Purpose |
-| -------------------- | ------- |
-| `npm run dev`        | Dev server. |
-| `npm run build`      | Production build. |
-| `npm run typecheck`  | TypeScript check. |
-| `npm run db:migrate` | Create/apply a dev migration. |
-| `npm run db:deploy`  | Apply committed migrations (production). |
-| `npm run db:seed`    | Create settings + first admin (non-destructive). |
-| `npm run db:studio`  | Prisma Studio. |
-
-## Deployment
-
-See [DEPLOY.md](./DEPLOY.md) — Vercel + Supabase walkthrough.
+Several institutes in one system. Today every table belongs to one institute; each needs an institute column and every query a filter before a second institute is added.

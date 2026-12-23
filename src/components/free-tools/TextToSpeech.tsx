@@ -5,7 +5,7 @@ import { Pause, Play, Square } from "lucide-react";
 import { btn, btnGhost, input, label, panel } from "./ui";
 
 export function TextToSpeech() {
-  const [text, setText] = useState("Welcome to SkillTek Institute and Media Solutions, Thatta. Learn IT and AI skills for a better future.");
+  const [text, setText] = useState("Welcome to SkillTek Institute and Media Solutions. Learn IT and AI skills for a better future.");
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voice, setVoice] = useState("");
   const [rate, setRate] = useState(1);
@@ -48,7 +48,7 @@ export function TextToSpeech() {
   };
 
   if (supported === null) return null;
-  if (!supported) return <p className="text-slate-400">Your browser doesn&apos;t support speech. Please try Chrome or Edge.</p>;
+  if (!supported) return <p className="text-slate-600">Your browser doesn&apos;t support speech. Please try Chrome or Edge.</p>;
 
   const sorted = [...voices].sort((a, b) => Number(b.lang.startsWith("ur")) - Number(a.lang.startsWith("ur")) || a.lang.localeCompare(b.lang));
 
@@ -60,7 +60,7 @@ export function TextToSpeech() {
           <span className={label}>Voice ({voices.length} on this device{voices.some((v) => v.lang.startsWith("ur")) ? ", including Urdu" : ""})</span>
           <select className={input} value={voice} onChange={(e) => setVoice(e.target.value)}>
             {sorted.map((v) => (
-              <option key={v.name} value={v.name} className="bg-slate-900">
+              <option key={v.name} value={v.name} className="bg-white">
                 {v.name} — {v.lang}
               </option>
             ))}
@@ -68,11 +68,11 @@ export function TextToSpeech() {
         </label>
         <label>
           <span className={label}>Speed: {rate.toFixed(1)}×</span>
-          <input type="range" min={0.5} max={2} step={0.1} value={rate} onChange={(e) => setRate(+e.target.value)} className="w-full accent-indigo-500" />
+          <input type="range" min={0.5} max={2} step={0.1} value={rate} onChange={(e) => setRate(+e.target.value)} className="w-full accent-slate-900" />
         </label>
         <label>
           <span className={label}>Pitch: {pitch.toFixed(1)}</span>
-          <input type="range" min={0.5} max={2} step={0.1} value={pitch} onChange={(e) => setPitch(+e.target.value)} className="w-full accent-indigo-500" />
+          <input type="range" min={0.5} max={2} step={0.1} value={pitch} onChange={(e) => setPitch(+e.target.value)} className="w-full accent-slate-900" />
         </label>
       </div>
       <div className="flex flex-wrap gap-3">
@@ -87,7 +87,7 @@ export function TextToSpeech() {
         )}
         <button type="button" className={btnGhost} disabled={state === "idle"} onClick={() => { speechSynthesis.cancel(); setState("idle"); }}><Square className="h-4 w-4" /> Stop</button>
       </div>
-      <p className="text-xs text-slate-500">Voices come from your phone or computer, so the list differs between devices. For Urdu, Chrome on Android and Windows usually include an Urdu voice.</p>
+      <p className="text-base text-slate-600">Voices come from your phone or computer, so the list differs between devices. For Urdu, Chrome on Android and Windows usually include an Urdu voice.</p>
     </div>
   );
 }

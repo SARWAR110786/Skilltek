@@ -1,6 +1,7 @@
 "use server";
 
 import { guard } from "@/lib/safe-action";
+import { recorded, storyAdded, storyShown, storyDeleted } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -64,14 +65,14 @@ async function deleteTestimonial__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createTestimonial(...args: Parameters<typeof createTestimonial__impl>) {
-  return guard(() => createTestimonial__impl(...args));
+  return guard(() => recorded(storyAdded, args[0], () => createTestimonial__impl(...args)));
 }
 export async function setPublished(...args: Parameters<typeof setPublished__impl>) {
-  return guard(() => setPublished__impl(...args));
+  return guard(() => recorded(storyShown, args[0], () => setPublished__impl(...args)));
 }
 export async function setFeatured(...args: Parameters<typeof setFeatured__impl>) {
   return guard(() => setFeatured__impl(...args));
 }
 export async function deleteTestimonial(...args: Parameters<typeof deleteTestimonial__impl>) {
-  return guard(() => deleteTestimonial__impl(...args));
+  return guard(() => recorded(storyDeleted, args[0], () => deleteTestimonial__impl(...args)));
 }

@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, noticeAdded, noticeDeleted } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -56,9 +57,9 @@ async function deleteNotice__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createNotice(...args: Parameters<typeof createNotice__impl>) {
-  return guard(() => createNotice__impl(...args));
+  return guard(() => recorded(noticeAdded, args[0], () => createNotice__impl(...args)));
 }
 
 export async function deleteNotice(...args: Parameters<typeof deleteNotice__impl>) {
-  return guard(() => deleteNotice__impl(...args));
+  return guard(() => recorded(noticeDeleted, args[0], () => deleteNotice__impl(...args)));
 }

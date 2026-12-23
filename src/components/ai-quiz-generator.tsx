@@ -109,7 +109,7 @@ export function AiQuizGenerator({
                 <h3 className="text-lg font-semibold text-slate-900">
                   AI Quiz Generator
                 </h3>
-                <p className="text-sm text-slate-500">
+                <p className="text-base text-slate-500">
                   Ask AI to create MCQs and save them to your question bank
                 </p>
               </div>
@@ -119,7 +119,7 @@ export function AiQuizGenerator({
                   setOpen(false);
                   reset();
                 }}
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -173,10 +173,10 @@ export function AiQuizGenerator({
               </div>
             </div>
             {error && (
-              <div className="px-6 pb-4 text-sm text-rose-600">{error}</div>
+              <div className="px-6 pb-4 text-base text-rose-600">{error}</div>
             )}
             {saved && (
-              <div className="px-6 pb-4 text-sm text-emerald-600">
+              <div className="px-6 pb-4 text-base text-emerald-700">
                 Questions saved to your question bank.
               </div>
             )}
@@ -203,7 +203,7 @@ export function AiQuizGenerator({
                       <p className="font-medium text-slate-800">
                         {idx + 1}. {q.text}
                       </p>
-                      <div className="mt-3 grid gap-2 text-sm text-slate-600">
+                      <div className="mt-3 grid gap-2 text-base text-slate-600">
                         {(["A", "B", "C", "D"] as const).map((key) => (
                           <div
                             key={key}
@@ -216,7 +216,7 @@ export function AiQuizGenerator({
                             <span className="font-medium">{key}.</span>{" "}
                             {q[`option${key}` as keyof Mcq] as string}
                             {q.correctOption === key && (
-                              <span className="ml-2 text-xs font-semibold">
+                              <span className="ml-2 text-sm font-semibold">
                                 (Correct)
                               </span>
                             )}

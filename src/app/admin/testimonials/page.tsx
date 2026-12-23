@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
+import { AskButton } from "@/components/ask";
+import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
 import { ExternalLink, Eye, EyeOff, Star, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -44,16 +46,57 @@ export default async function TestimonialsAdminPage({
   return (
     <div>
       <PageHeader
-        title="Success Stories"
-        subtitle={`Student video reviews shown on the website · ${live} live, ${items.length - live} hidden`}
+        title="Student stories"
+        subtitle={`Student video reviews shown on the website, ${live} live, ${items.length - live} hidden`}
         action={
-          <a
-            href="/testimonials"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline"
-          >
-            View on website <ExternalLink className="h-3.5 w-3.5" />
+          <>
+          <a href="/testimonials" target="_blank" className="btn-row min-h-11">
+            View on website <ExternalLink className="h-4 w-4" />
           </a>
+            <AddPanel title="Add a story" label="Add story" id="add" notice={sp.error && ERRORS[sp.error] && <Alert tone="error">{ERRORS[sp.error]}</Alert>} open={Boolean(sp.error)}>
+        <div className="px-5 pt-4 text-base text-slate-500">
+          1. Upload the student&apos;s video to the SkillTek YouTube channel (Public or Unlisted).
+          &nbsp;2. Copy the link from YouTube&apos;s <b>Share</b> button and paste it below.
+          &nbsp;3. Publish. Only add students who agreed to be shown.
+        </div>
+        <form action={createTestimonial} className="grid gap-4 sm:grid-cols-2">
+          <Field label="Student name">
+            <Input name="name" required maxLength={80} placeholder="e.g. Ali Raza" />
+          </Field>
+          <Field label="Course / role (optional)">
+            <Input name="role" maxLength={120} placeholder="e.g. CIT Student, now Freelancer" />
+          </Field>
+          <div className="sm:col-span-2">
+            <Field label="YouTube video link">
+              <Input
+                name="youtube"
+                placeholder="https://youtu.be/… or https://youtube.com/shorts/…"
+              />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label="Written review (optional, shown under the video)">
+              <textarea
+                name="quote"
+                rows={3}
+                maxLength={1000}
+                placeholder="What the student says about SkillTek…"
+                className="w-full rounded-lg border border-slate-400/70 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-brand-500 focus:ring-3 focus:ring-brand-200"
+              />
+            </Field>
+          </div>
+          <div className="flex flex-wrap gap-6 text-base text-slate-600">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="publish" defaultChecked className="h-4 w-4 rounded" /> Publish now
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="featured" className="h-4 w-4 rounded" /> Featured (shown first and on the home page)
+            </label>
+          </div>
+          <div className="form-end"><AskButton ask="Save this story?" yes="Yes, save" review>Save story</AskButton></div>
+        </form>
+      </AddPanel>
+          </>
         }
       />
 
@@ -64,54 +107,9 @@ export default async function TestimonialsAdminPage({
       {sp.hidden && <Alert tone="success">Hidden from the website.</Alert>}
       {sp.deleted && <Alert tone="success">Story deleted.</Alert>}
 
-      <Card className="mb-6">
-        <CardHeader title="Add a story" />
-        <div className="px-5 pt-4 text-sm text-slate-500">
-          1. Upload the student&apos;s video to the SkillTek YouTube channel (Public or Unlisted).
-          &nbsp;2. Copy the link from YouTube&apos;s <b>Share</b> button and paste it below.
-          &nbsp;3. Publish. Only add students who agreed to be shown.
-        </div>
-        <form action={createTestimonial} className="grid gap-4 p-5 md:grid-cols-2">
-          <Field label="Student name">
-            <Input name="name" required maxLength={80} placeholder="e.g. Ali Raza" />
-          </Field>
-          <Field label="Course / role (optional)">
-            <Input name="role" maxLength={120} placeholder="e.g. CIT Student · now Freelancer" />
-          </Field>
-          <div className="md:col-span-2">
-            <Field label="YouTube video link">
-              <Input
-                name="youtube"
-                placeholder="https://youtu.be/… or https://youtube.com/shorts/…"
-              />
-            </Field>
-          </div>
-          <div className="md:col-span-2">
-            <Field label="Written review (optional, shown under the video)">
-              <textarea
-                name="quote"
-                rows={3}
-                maxLength={1000}
-                placeholder="What the student says about SkillTek…"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100"
-              />
-            </Field>
-          </div>
-          <div className="flex flex-wrap gap-6 text-sm text-slate-600">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="publish" defaultChecked className="h-4 w-4 rounded" /> Publish now
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="featured" className="h-4 w-4 rounded" /> Featured (shown first and on the home page)
-            </label>
-          </div>
-          <div className="md:col-span-2"><Button type="submit">Save story</Button></div>
-        </form>
-      </Card>
-
       <Card>
         <CardHeader title="All stories" />
-        <Table head={["Video", "Student", "Status", "Added", ""]}>
+        <Table head={["Video", "Student", "Status", "Added", "Actions"]}>
           {items.map((t) => (
             <tr key={t.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
@@ -120,13 +118,13 @@ export default async function TestimonialsAdminPage({
                     <img src={ytThumb(t.youtubeId)} alt="" className="h-14 w-24 rounded object-cover" />
                   </a>
                 ) : (
-                  <span className="text-xs text-slate-400">Text only</span>
+                  <span className="text-sm text-slate-500">Text only</span>
                 )}
               </td>
               <td className="px-4 py-3">
                 <p className="font-medium text-slate-800">{t.name}</p>
-                {t.role && <p className="text-xs text-slate-500">{t.role}</p>}
-                {t.quote && <p className="line-clamp-1 max-w-md text-xs text-slate-400">{t.quote}</p>}
+                {t.role && <p className="text-sm text-slate-500">{t.role}</p>}
+                {t.quote && <p className="line-clamp-1 max-w-md text-sm text-slate-500">{t.quote}</p>}
               </td>
               <td className="px-4 py-3">
                 <div className="flex flex-wrap gap-1">
@@ -134,22 +132,22 @@ export default async function TestimonialsAdminPage({
                   {t.featured && <Badge tone="amber">Featured</Badge>}
                 </div>
               </td>
-              <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(t.createdAt)}</td>
+              <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(t.createdAt)}</td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-1">
                   <form action={setPublished}>
                     <input type="hidden" name="id" value={t.id} />
                     <input type="hidden" name="published" value={t.published ? "0" : "1"} />
-                    <Button type="submit" variant="ghost" size="sm" title={t.published ? "Hide from website" : "Publish on website"}>
+                    <AskButton ask={t.published ? "Hide this story from website?" : "Publish this story on website?"} yes="Yes" variant="secondary" aria-label={t.published ? "Hide from website" : "Publish on website"} size="sm" title={t.published ? "Hide from website" : "Publish on website"}>
                       {t.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </Button>
+                    </AskButton>
                   </form>
                   <form action={setFeatured}>
                     <input type="hidden" name="id" value={t.id} />
                     <input type="hidden" name="featured" value={t.featured ? "0" : "1"} />
-                    <Button type="submit" variant="ghost" size="sm" title={t.featured ? "Remove featured" : "Make featured"}>
-                      <Star className={t.featured ? "h-4 w-4 fill-amber-400 text-amber-500" : "h-4 w-4"} />
-                    </Button>
+                    <AskButton ask={t.featured ? "Stop featuring this story?" : "Show this story first and on the home page?"} yes="Yes" variant="secondary" aria-label={t.featured ? "Remove featured" : "Make featured"} size="sm" title={t.featured ? "Remove featured" : "Make featured"}>
+                      <Star className={t.featured ? "h-4 w-4 fill-brand-500 text-brand-500" : "h-4 w-4"} />
+                    </AskButton>
                   </form>
                   <ConfirmDelete
                     action={deleteTestimonial}
@@ -163,7 +161,7 @@ export default async function TestimonialsAdminPage({
             </tr>
           ))}
           {items.length === 0 && (
-            <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">No stories yet. Add the first one above.</td></tr>
+            <tr><td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">No stories yet. Press Add story to begin.</td></tr>
           )}
         </Table>
       </Card>

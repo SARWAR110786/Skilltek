@@ -1,15 +1,16 @@
+import Link from "next/link";
 import { connection } from "next/server";
-import { CheckCircle2, Mail, MapPin, Phone } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { PageHero } from "@/components/page-hero";
-import { Reveal } from "@/components/reveal";
+import { SocialButtons } from "@/components/social-links";
+import { INSTITUTE } from "@/lib/institute";
 import { EnquiryForm } from "./EnquiryForm";
 
 export const metadata = {
-  title: "Admissions Open · SkillTek Institute Thatta",
+  title: "Admission Form for IT Courses in Thatta | SkillTek Institute",
   description:
-    "Apply online for IT and AI courses at SkillTek Institute, Thatta. Fill the admission form in a minute and our team will call you. Visit us on Doctor Street, Thatta.",
+    "Apply for a computer, IT or AI course at SkillTek Institute, Thatta. Fill in the form in one minute and talk to us on WhatsApp.",
   alternates: { canonical: "/admissions" },
+  openGraph: { title: "Admission Form for IT Courses in Thatta | SkillTek Institute", description: "Apply for a computer, IT or AI course at SkillTek Institute, Thatta. Fill in the form in one minute and talk to us on WhatsApp.", url: "/admissions", siteName: "TheSkillTek.com", type: "website" as const, images: ["/og-image.jpg"] },
 };
 
 // Reads live data through connection(); allow this segment to block.
@@ -28,27 +29,10 @@ async function getCourses() {
   }
 }
 
-const STEPS = [
-  "Fill in the online admission form.",
-  "Our team calls you to discuss the course and details.",
-  "Visit the institute with documents and complete enrollment.",
-  "Get your student portal login and start learning!",
-];
-
-const CONTACT = [
-  {
-    icon: MapPin,
-    title: "Visit our campus",
-    value: "Near Dargah Shah Mubeen, Beside Dr Luchman Clinic, Doctor Street, Thatta",
-  },
-  { icon: Phone, title: "Call us", value: "0312 2098894", href: "tel:+923122098894" },
-  { icon: Mail, title: "Email us", value: "theskilltek@gmail.com", href: "mailto:theskilltek@gmail.com" },
-];
-
-const DOCS = [
-  "CNIC / B-Form copy",
-  "Recent photographs",
-  "Last qualification certificate",
+const NEXT = [
+  ["WhatsApp opens", "Your details are already written. Press send."],
+  ["We reply", "We tell you about the course and the class time."],
+  ["You start", "You get a roll number and a student login."],
 ];
 
 export default async function AdmissionsPage() {
@@ -56,97 +40,38 @@ export default async function AdmissionsPage() {
 
   return (
     <div>
-      <PageHero
-        eyebrow="Admissions"
-        title="Admissions"
-        subtitle="Take the first step towards a brighter future. Apply online in minutes."
-      />
-
-      <section className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
-          <div>
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">
-              How it works
-            </h2>
-            <ol className="mt-6 space-y-4">
-              {STEPS.map((s, i) => (
-                <Reveal key={i} delay={i * 90}>
-                  <li className="flex gap-4">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white">
-                      {i + 1}
-                    </span>
-                    <p className="pt-1 text-slate-400">{s}</p>
-                  </li>
-                </Reveal>
-              ))}
-            </ol>
-
-            <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-              <h3 className="font-semibold text-white">What you&apos;ll need</h3>
-              <ul className="mt-3 space-y-2 text-sm text-slate-400">
-                {DOCS.map((d) => (
-                  <li key={d} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                    {d}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <Reveal delay={150}>
-            <div
-              id="apply"
-              className="scroll-mt-28 rounded-2xl border border-white/10 bg-white/[0.03] p-6 shadow-2xl backdrop-blur sm:p-8"
-            >
-              <h2 className="text-xl font-bold text-white">Admission Form</h2>
-              <p className="mt-1 text-sm text-slate-400">
-                Fill in your details and we will get back to you.
-              </p>
-              <div className="mt-6">
-                <EnquiryForm courses={courses} />
-              </div>
-            </div>
-          </Reveal>
+      <section className="sky-band on-dark text-white">
+        <div className="mx-auto max-w-[1280px] px-5 pb-44 pt-6 sm:px-8 lg:pb-56 lg:pt-8">
+          <nav aria-label="You are here" className="mb-8 lg:mb-12"><Link href="/" className="underline underline-offset-4">Home</Link> <span aria-hidden="true">/</span> Admission</nav>
+          <h1 className="text-[clamp(40px,5.4vw,76px)] leading-[1.02]">Admission</h1>
+          <p className="mt-4 max-w-2xl text-xl leading-relaxed">Fill in the form and send it on WhatsApp. It takes one minute.</p>
         </div>
       </section>
 
-      {/* -------- Contact details (the old Contact page) -------- */}
-      <section id="contact" className="scroll-mt-24 border-t border-white/10 bg-slate-950/40">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-brand-400">Contact</p>
-            <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">Get in touch</h2>
-            <p className="mt-3 text-slate-400">
-              Questions about a program or your admission? Visit, call or email us.
-            </p>
+      <section className="mx-auto -mt-32 max-w-[1280px] px-3 pb-16 sm:px-8 lg:-mt-40 lg:pb-28" aria-labelledby="apply-h">
+        <div className="grid overflow-hidden rounded-3xl bg-white shadow-[0_50px_100px_-40px_rgb(6_32_96/0.6)] ring-1 ring-slate-200 lg:grid-cols-[1.6fr_1fr]">
+          <div id="apply" className="scroll-mt-28 p-5 sm:p-10 lg:p-12">
+            <h2 id="apply-h" className="mb-7 text-[clamp(30px,3.2vw,42px)] text-slate-900">Your details</h2>
+            <div id="enquiry"><EnquiryForm courses={courses} /></div>
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {CONTACT.map((c, i) => {
-              const inner = (
-                <div className="flex h-full items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-brand-500/40 hover:bg-white/[0.05]">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-500/10 text-brand-300">
-                    <c.icon className="h-5 w-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-400">{c.title}</p>
-                    <p className="break-words font-medium text-white">{c.value}</p>
-                  </div>
-                </div>
-              );
-              return (
-                <Reveal key={c.title} delay={i * 90} className="h-full">
-                  {c.href ? (
-                    <a href={c.href} className="block h-full">
-                      {inner}
-                    </a>
-                  ) : (
-                    inner
-                  )}
-                </Reveal>
-              );
-            })}
-          </div>
+          <aside id="contact" className="night on-dark scroll-mt-28 p-7 text-white sm:p-10 lg:p-12">
+            <h2 className="text-3xl">What happens next</h2>
+            <ol className="mt-7 grid gap-6">
+              {NEXT.map(([name, text], i) => (
+                <li key={name} className="flex gap-5">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white font-display text-xl text-brand-700">{i + 1}</span>
+                  <span className="text-lg leading-snug"><b className="block text-xl font-semibold">{name}</b>{text}</span>
+                </li>
+              ))}
+            </ol>
+            <h2 className="mt-12 text-3xl">Or talk to us</h2>
+            <address className="mt-4 grid gap-1.5 text-xl not-italic leading-relaxed">
+              <a href={INSTITUTE.whatsapp} className="self-start font-semibold underline decoration-2 underline-offset-4">{INSTITUTE.phone}</a>
+              <a href={`mailto:${INSTITUTE.email}`} className="font-semibold underline decoration-2 underline-offset-4">{INSTITUTE.email}</a>
+              <span>{INSTITUTE.address}</span>
+            </address>
+            <SocialButtons className="mt-7" />
+          </aside>
         </div>
       </section>
     </div>

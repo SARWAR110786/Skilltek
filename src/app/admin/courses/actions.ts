@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, courseAdded, courseChanged, courseDeleted } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -146,13 +147,13 @@ async function deleteCourse__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createCourse(...args: Parameters<typeof createCourse__impl>) {
-  return guard(() => createCourse__impl(...args));
+  return guard(() => recorded(courseAdded, args[0], () => createCourse__impl(...args)));
 }
 
 export async function updateCourse(...args: Parameters<typeof updateCourse__impl>) {
-  return guard(() => updateCourse__impl(...args));
+  return guard(() => recorded(courseChanged, args[0], () => updateCourse__impl(...args)));
 }
 
 export async function deleteCourse(...args: Parameters<typeof deleteCourse__impl>) {
-  return guard(() => deleteCourse__impl(...args));
+  return guard(() => recorded(courseDeleted, args[0], () => deleteCourse__impl(...args)));
 }

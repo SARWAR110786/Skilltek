@@ -40,7 +40,7 @@ function strength(o: Opts) {
   const bits = pool ? o.length * Math.log2(pool) : 0;
   if (bits >= 90) return { text: "Very strong", cls: "bg-emerald-400", w: "100%" };
   if (bits >= 65) return { text: "Strong", cls: "bg-emerald-400", w: "78%" };
-  if (bits >= 45) return { text: "Okay", cls: "bg-amber-400", w: "52%" };
+  if (bits >= 45) return { text: "Okay", cls: "bg-brand-500", w: "52%" };
   return { text: "Weak", cls: "bg-rose-400", w: "25%" };
 }
 
@@ -56,17 +56,17 @@ export function PasswordGenerator() {
 
   return (
     <div className={`${panel} mx-auto max-w-2xl space-y-6`}>
-      <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-slate-950/60 p-4">
-        <code className="flex-1 break-all font-mono text-lg text-white sm:text-xl">{pw || "Pick at least one option"}</code>
+      <div className="flex items-center gap-3 rounded-xl border border-slate-300 bg-white p-4">
+        <code className="flex-1 break-all font-mono text-xl text-slate-900 sm:text-xl">{pw || "Pick at least one option"}</code>
         <button type="button" aria-label="New password" className={btnGhost} onClick={regen}>
           <RefreshCw className="h-4 w-4" />
         </button>
       </div>
       <div>
-        <div className="h-2 overflow-hidden rounded-full bg-white/10">
-          <div className={`h-full ${st.cls} transition-all`} style={{ width: st.w }} />
+        <div className="h-2 overflow-hidden rounded-full bg-brand-50">
+          <div className={`h-full ${st.cls} transition-[width]`} style={{ width: st.w }} />
         </div>
-        <p className="mt-1.5 text-sm text-slate-400">Strength: <b className="text-white">{st.text}</b></p>
+        <p className="mt-1.5 text-base text-slate-600">Strength: <b className="text-slate-900">{st.text}</b></p>
       </div>
       <div>
         <span className={label}>Length: {o.length}</span>
@@ -76,7 +76,7 @@ export function PasswordGenerator() {
           max={40}
           value={o.length}
           onChange={(e) => setO({ ...o, length: +e.target.value })}
-          className="w-full accent-indigo-500"
+          className="w-full accent-slate-900"
         />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -88,8 +88,8 @@ export function PasswordGenerator() {
             ["symbols", "Symbols (!@#$…)"],
           ] as const
         ).map(([k, name]) => (
-          <label key={k} className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-slate-200">
-            <input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.target.checked })} className="h-4 w-4 accent-indigo-500" />
+          <label key={k} className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-800">
+            <input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.target.checked })} className="h-4 w-4 accent-slate-900" />
             {name}
           </label>
         ))}
@@ -107,7 +107,7 @@ export function PasswordGenerator() {
       >
         <Copy className="h-4 w-4" /> {copied ? "Copied!" : "Copy password"}
       </button>
-      <p className="text-center text-xs text-slate-500">Made on your device with secure randomness. Nothing is sent or saved.</p>
+      <p className="text-center text-base text-slate-600">Made on your device with secure randomness. Nothing is sent or saved.</p>
     </div>
   );
 }

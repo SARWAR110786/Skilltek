@@ -26,7 +26,7 @@ export default async function StudentQuizzesPage() {
     return (
       <div>
         <PageHeader title="Quizzes" />
-        <Card><p className="p-10 text-center text-sm text-slate-500">You are not enrolled in a course yet.</p></Card>
+        <Card><p className="p-10 text-center text-base text-slate-500">You are not enrolled in a course yet.</p></Card>
       </div>
     );
   }
@@ -44,7 +44,7 @@ export default async function StudentQuizzesPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 p-5">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-slate-800">{q.title}</h3>
+                    <h2 className="text-lg font-semibold text-slate-900">{q.title}</h2>
                     {attempt ? (
                       attempt.violated
                         ? <Badge tone="red">Violated</Badge>
@@ -53,8 +53,8 @@ export default async function StudentQuizzesPage() {
                       <Badge tone="amber">Not attempted</Badge>
                     )}
                   </div>
-                  {q.description && <p className="mt-1 text-sm text-slate-500">{q.description}</p>}
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                  {q.description && <p className="mt-1 text-base text-slate-500">{q.description}</p>}
+                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
                     <span className="inline-flex items-center gap-1"><ClipboardList className="h-3.5 w-3.5" /> {q._count.questions} questions</span>
                     <span className="inline-flex items-center gap-1"><Timer className="h-3.5 w-3.5" /> {q.durationMinutes} min</span>
                     <span>{q.totalMarks} marks</span>
@@ -63,16 +63,16 @@ export default async function StudentQuizzesPage() {
                 </div>
                 <Link
                   href={`/student/quizzes/${q.id}`}
-                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
+                  className="rounded-lg bg-brand-600 px-4 py-2 text-base font-medium text-white transition hover:bg-brand-700"
                 >
-                  {attempt ? "View Result" : "Start Quiz"}
+                  {attempt ? "View result" : "Start quiz"}
                 </Link>
               </div>
             </Card>
           );
         })}
         {quizzes.length === 0 && (
-          <Card><p className="p-10 text-center text-sm text-slate-400">No quizzes assigned yet.</p></Card>
+          <Card><p className="p-10 text-center text-base text-slate-500">No quizzes assigned yet.</p></Card>
         )}
       </div>
     </div>

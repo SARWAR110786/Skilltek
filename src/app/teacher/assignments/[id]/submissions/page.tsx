@@ -1,3 +1,4 @@
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -50,13 +51,13 @@ export default async function TeacherAssignmentSubmissionsPage({
     <div>
       <Link
         href="/teacher/assignments"
-        className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600"
+        className="mb-3 inline-flex items-center gap-1 text-base text-slate-500 hover:text-brand-600"
       >
         <ArrowLeft className="h-4 w-4" /> Back to assignments
       </Link>
       <PageHeader
         title="Submissions"
-        subtitle={`${assignment.title} · ${assignment.course.title} · ${assignment.marks} marks`}
+        subtitle={`${assignment.title}, ${assignment.course.title}, ${assignment.marks} marks`}
         action={
           <Badge tone="brand">
             {assignment.submissions.length} submitted
@@ -74,6 +75,7 @@ export default async function TeacherAssignmentSubmissionsPage({
         <form action={gradeSubmissionsBulk}>
           <input type="hidden" name="assignmentId" value={assignment.id} />
           <Table
+            wide
             head={[
               "#",
               "Student",
@@ -84,13 +86,13 @@ export default async function TeacherAssignmentSubmissionsPage({
           >
             {assignment.submissions.map((s, index) => (
               <tr key={s.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 text-xs text-slate-400">{index + 1}</td>
+                <td className="px-4 py-3 text-sm text-slate-500">{index + 1}</td>
                 <td className="px-4 py-3">
                   <p className="font-medium text-slate-800">
                     {s.student.user.name}
                   </p>
                   {s.note && (
-                    <p className="max-w-[220px] text-xs text-slate-500">
+                    <p className="max-w-[220px] text-sm text-slate-500">
                       {s.note}
                     </p>
                   )}
@@ -103,14 +105,14 @@ export default async function TeacherAssignmentSubmissionsPage({
                           href={`/api/files/${f.id}?kind=submission&disposition=inline`}
                           target="_blank"
                           rel="noreferrer"
-                          className="max-w-[180px] truncate text-xs text-slate-600 hover:text-brand-600 hover:underline"
+                          className="max-w-[180px] truncate text-sm text-slate-600 hover:text-brand-600 hover:underline"
                           title="View file"
                         >
                           {f.fileName}
                         </a>
                         <a
                           href={`/api/files/${f.id}?kind=submission`}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:border-brand-300 hover:text-brand-600"
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-sm font-medium text-slate-600 hover:border-brand-300 hover:text-brand-600"
                           aria-label={`Download ${f.fileName}`}
                           title="Download"
                         >
@@ -119,7 +121,7 @@ export default async function TeacherAssignmentSubmissionsPage({
                       </div>
                     ))}
                     {s.files.length === 0 && (
-                      <span className="text-xs text-slate-400">No files</span>
+                      <span className="text-sm text-slate-500">No files</span>
                     )}
                   </div>
                 </td>
@@ -128,10 +130,10 @@ export default async function TeacherAssignmentSubmissionsPage({
                     name={`marks_${s.id}`}
                     max={assignment.marks}
                     defaultValue={s.marksObtained}
-                    className="w-24 px-2 py-1 text-xs"
+                    className="!w-36 px-2 py-1 text-sm"
                   />
                 </td>
-                <td className="px-4 py-3 text-xs text-slate-500">
+                <td className="px-4 py-3 text-sm text-slate-500">
                   {formatDateTime(s.submittedAt)}
                 </td>
               </tr>
@@ -140,7 +142,7 @@ export default async function TeacherAssignmentSubmissionsPage({
               <tr>
                 <td
                   colSpan={5}
-                  className="px-4 py-10 text-center text-sm text-slate-400"
+                  className="px-4 py-10 text-center text-base text-slate-500"
                 >
                   No submissions yet.
                 </td>
@@ -149,9 +151,9 @@ export default async function TeacherAssignmentSubmissionsPage({
           </Table>
           {assignment.submissions.length > 0 && (
             <div className="flex items-center justify-end border-t border-slate-100 px-5 py-4">
-              <Button type="submit">
+              <AskButton ask="Save these marks?" note="Students can see their marks after you save." yes="Yes, save marks">
                 <CheckCircle2 className="h-4 w-4" /> Save all marks
-              </Button>
+              </AskButton>
             </div>
           )}
         </form>

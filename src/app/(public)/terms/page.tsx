@@ -1,9 +1,11 @@
 import { PageHero } from "@/components/page-hero";
 
 export const metadata = {
-  title: "Terms of Use · SkillTek",
+  title: "Terms of Use | SkillTek Institute",
   description:
-    "The terms and conditions for using the SkillTek Institute website and student portal.",
+    "The rules for using the SkillTek Institute website and student portal.",
+  alternates: { canonical: "/terms" },
+  openGraph: { title: "Terms of Use | SkillTek Institute", description: "The rules for using the SkillTek Institute website and student portal.", url: "/terms", siteName: "TheSkillTek.com", type: "website" as const, images: ["/og-image.jpg"] },
 };
 
 const EFFECTIVE_DATE = "October 2026";
@@ -79,9 +81,9 @@ export default function TermsPage() {
         <div className="space-y-10">
           {SECTIONS.map((s) => (
             <div key={s.title}>
-              <h2 className="text-xl font-bold text-white">{s.title}</h2>
+              <h2 className="text-xl font-medium text-slate-900">{s.title}</h2>
               {s.body.map((p, i) => (
-                <p key={i} className="mt-3 leading-relaxed text-slate-400">
+                <p key={i} className="mt-3 leading-relaxed text-slate-600">
                   {p}
                 </p>
               ))}

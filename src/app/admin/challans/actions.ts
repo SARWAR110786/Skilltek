@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, challanIssued, challanPaid, challanDeleted } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -182,13 +183,13 @@ async function deleteChallan__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createChallan(...args: Parameters<typeof createChallan__impl>) {
-  return guard(() => createChallan__impl(...args));
+  return guard(() => recorded(challanIssued, args[0], () => createChallan__impl(...args)));
 }
 
 export async function markChallanPaid(...args: Parameters<typeof markChallanPaid__impl>) {
-  return guard(() => markChallanPaid__impl(...args));
+  return guard(() => recorded(challanPaid, args[0], () => markChallanPaid__impl(...args)));
 }
 
 export async function deleteChallan(...args: Parameters<typeof deleteChallan__impl>) {
-  return guard(() => deleteChallan__impl(...args));
+  return guard(() => recorded(challanDeleted, args[0], () => deleteChallan__impl(...args)));
 }

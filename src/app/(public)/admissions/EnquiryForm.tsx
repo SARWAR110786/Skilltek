@@ -1,225 +1,108 @@
 "use client";
 
-import {
-  useActionState,
-  useState,
-  type FormEvent,
-  type InputHTMLAttributes,
-  type ReactNode,
-  type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
-} from "react";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { Check, Loader2, Mail, Phone, UserRound } from "lucide-react";
+import { submitEnquiry, type EnquiryState } from "@/app/(public)/admissions/actions";
+import { INSTITUTE } from "@/lib/institute";
 import { cn } from "@/lib/utils";
 import { normalizePhone } from "@/lib/validation";
-import { submitEnquiry, type EnquiryState } from "@/app/(public)/admissions/actions";
 
-// Dark-theme controls for the public site. The shared Input/Select/Field in
-// components/ui are white and stay that way for the admin panel.
-const CONTROL =
-  "w-full rounded-lg border border-white/15 bg-slate-950/60 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30";
+const FIELD =
+  "min-h-15 w-full rounded-2xl border border-slate-400 bg-white text-xl text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-600 focus:border-brand-600 focus:ring-4 focus:ring-brand-200 aria-[invalid=true]:border-rose-700";
 
-function Field({
-  label,
-  children,
-  required,
-  optional,
-}: {
-  label: string;
-  children: ReactNode;
-  required?: boolean;
-  optional?: boolean;
-}) {
+function Label({ text, optional, children }: { text: string; optional?: boolean; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-slate-300">
-        {label}
-        {required && <span className="ml-0.5 text-rose-400" aria-hidden="true">*</span>}
-        {optional && <span className="ml-1 text-xs font-normal text-slate-500">(optional)</span>}
-      </span>
+      <span className="mb-2 block text-lg font-semibold text-slate-900">{text}{optional && <span className="font-normal text-slate-600"> (if you want)</span>}</span>
       {children}
     </label>
   );
 }
 
-function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(CONTROL, className)} {...props} />;
-}
+const phoneProblem = (value: string) => (!value.trim() ? "Please write your phone number" : normalizePhone(value) ? null : "The number needs 11 digits, like 03001234567");
 
-function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(CONTROL, className)} {...props} />;
-}
-
-function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      className={cn(CONTROL, "cursor-pointer [&>option]:bg-slate-900 [&>option]:text-white", className)}
-      {...props}
-    >
-      {children}
-    </select>
-  );
-}
-
-export function EnquiryForm({
-  courses,
-  showCourse = true,
-  compact = false,
-  serviceOptions,
-}: {
-  courses: { id: string; title: string }[];
-  showCourse?: boolean;
-  compact?: boolean;
-  serviceOptions?: string[];
-}) {
-  const [state, formAction, pending] = useActionState<EnquiryState, FormData>(
-    submitEnquiry,
-    {},
-  );
-  const [service, setService] = useState("");
+/**
+ * The admission form. Sending it saves the student in the portal (Admissions) and opens WhatsApp
+ * with the same details written, so the office and the student can start talking at once.
+ */
+export function EnquiryForm({ courses }: { courses: { id: string; title: string }[] }) {
+  const [state, formAction, pending] = useActionState<EnquiryState, FormData>(submitEnquiry, {});
+  const [course, setCourse] = useState("");
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [chat, setChat] = useState("");
+  const phoneBox = useRef<HTMLInputElement>(null);
 
-  function validatePhone(value: string): string | null {
-    if (!value.trim()) return "Please enter your phone number";
-    return normalizePhone(value)
-      ? null
-      : "Please enter an 11-digit phone number, e.g. 03001234567";
-  }
+  // A course chosen on another page arrives in the address and is already selected here.
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("course");
+    if (id && courses.some((c) => c.id === id)) setCourse(id);
+  }, [courses]);
 
-  function handlePhoneChange(value: string) {
-    // Digits only: letters and symbols are dropped as they are typed or pasted.
-    const digits = value.replace(/\D/g, "").slice(0, 11);
-    setPhone(digits);
-    if (phoneError && !validatePhone(digits)) setPhoneError(null);
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const error = validatePhone(phone);
-    if (error) {
-      setPhoneError(error);
-      return;
-    }
-    setPhoneError(null);
-    formAction(new FormData(event.currentTarget));
+    const problem = phoneProblem(phone);
+    setPhoneError(problem);
+    if (problem) { phoneBox.current?.focus(); return; }
+    const data = new FormData(event.currentTarget), of = (name: string) => String(data.get(name) ?? "").trim();
+    const title = courses.find((c) => c.id === course)?.title;
+    const text = ["Assalam o Alaikum, I want to apply for admission.", "", `Name: ${of("name")}`, `Phone: ${of("phone")}`, `Email: ${of("email")}`, title ? `Course: ${title}` : undefined, of("message") ? `Message: ${of("message")}` : undefined].filter((l) => l !== undefined).join("\n");
+    const url = `${INSTITUTE.whatsapp}?text=${encodeURIComponent(text)}`;
+    setChat(url);
+    // Must open during the click itself, or the browser blocks it as a pop-up.
+    window.open(url, "_blank", "noopener");
+    formAction(data);
   }
-
-  const options =
-    serviceOptions && serviceOptions.length > 0
-      ? serviceOptions.includes("Other")
-        ? serviceOptions
-        : [...serviceOptions, "Other"]
-      : undefined;
 
   if (state.ok) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.08] p-8 text-center">
-        <CheckCircle2 className="h-10 w-10 text-emerald-300" />
-        <p className="font-semibold text-white">Thank you!</p>
-        <p className="text-sm text-slate-300">
-          {serviceOptions?.length
-            ? "Your request has been received. Our team will contact you soon."
-            : "Your admission form has been received. Our admissions team will contact you soon."}
-        </p>
+      <div role="status" className="grid justify-items-center gap-4 py-10 text-center">
+        <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 220, damping: 14 }} className="grid h-24 w-24 place-items-center rounded-full bg-gradient-to-b from-brand-500 to-brand-700 text-white"><Check className="h-12 w-12" strokeWidth={3} aria-hidden="true" /></motion.span>
+        <h3 className="mt-2 text-4xl text-slate-900">We have your form</h3>
+        <p className="max-w-md text-xl leading-relaxed text-slate-700">Press send in WhatsApp too, so we can reply to you there.</p>
+        <a href={chat} target="_blank" rel="noopener" className="mt-2 inline-flex min-h-14 items-center rounded-full bg-slate-900 px-8 text-lg font-semibold text-white transition-colors hover:bg-brand-700">Open WhatsApp again</a>
       </div>
     );
   }
 
+  const icon = "pointer-events-none absolute left-5 top-1/2 h-6 w-6 -translate-y-1/2 text-brand-600";
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {state.error && (
-        <div className="rounded-lg border border-rose-400/30 bg-rose-500/[0.08] px-3 py-2 text-sm text-rose-200">
-          {state.error}
-        </div>
+    <form onSubmit={send} className="grid gap-6">
+      {state.error && <p role="alert" className="rounded-2xl bg-rose-50 px-5 py-4 text-lg text-rose-700">{state.error}</p>}
+      {courses.length > 0 && courses.length <= 8 ? (
+        <fieldset>
+          <legend className="mb-2.5 text-lg font-semibold text-slate-900">Which course?</legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {courses.map((c) => (
+              <label key={c.id} className={cn("relative flex min-h-18 cursor-pointer items-center gap-4 rounded-2xl p-4 pr-5 text-lg font-semibold leading-snug transition duration-300 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600", course === c.id ? "bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-[0_18px_34px_-18px_rgb(10_73_189/0.9)]" : "bg-brand-50 text-slate-900 hover:bg-brand-100")}>
+                <input type="radio" name="courseId" value={c.id} required checked={course === c.id} onChange={() => setCourse(c.id)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+                <span aria-hidden="true" className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full", course === c.id ? "bg-white text-brand-700" : "bg-white ring-2 ring-slate-400")}>{course === c.id && <Check className="h-4 w-4" strokeWidth={3.5} />}</span>
+                {c.title}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : courses.length > 0 && (
+        <Label text="Which course?">
+          <select name="courseId" required value={course} onChange={(e) => setCourse(e.target.value)} className={cn(FIELD, "cursor-pointer px-5")}><option value="">Choose a course</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
+        </Label>
       )}
-      <div className={compact ? "space-y-4" : "grid gap-4 sm:grid-cols-2"}>
-        <Field label="Full name" required>
-          <Input name="name" placeholder="Your name" required maxLength={120} />
-        </Field>
-        <Field label="Phone" required>
-          <Input
-            name="phone"
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel"
-            pattern="[0-9]{11}"
-            title="11-digit phone number, e.g. 03001234567"
-            required
-            value={phone}
-            onChange={(event) => handlePhoneChange(event.target.value)}
-            onBlur={(event) => setPhoneError(validatePhone(event.target.value))}
-            placeholder="03001234567"
-            maxLength={11}
-            aria-invalid={phoneError ? true : undefined}
-            aria-describedby={phoneError ? "phone-error" : undefined}
-          />
-          {phoneError && (
-            <span id="phone-error" className="mt-1 block text-xs text-rose-300">
-              {phoneError}
-            </span>
-          )}
-        </Field>
-        <Field label="Email" required>
-          <Input name="email" type="email" placeholder="you@email.com" required maxLength={254} />
-        </Field>
-        {options && (
-          <Field label="Service of interest" required>
-            <Select
-              name="service"
-              value={service}
-              onChange={(e) => setService(e.target.value)}
-              required
-            >
-              <option value="">Select a service</option>
-              {options.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
-        {service === "Other" && (
-          <Field label="Please specify" required>
-            <Input name="serviceOther" placeholder="Which service do you need?" required maxLength={120} />
-          </Field>
-        )}
-        {showCourse && (
-          <Field label="Interested course" required={courses.length > 0}>
-            <Select name="courseId" defaultValue="" required={courses.length > 0}>
-              <option value="">Select a course</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
+      <Label text="Your full name"><span className="relative block"><UserRound aria-hidden="true" className={icon} /><input name="name" autoComplete="name" required maxLength={120} className={cn(FIELD, "pl-14 pr-5")} /></span></Label>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Label text="Phone or WhatsApp">
+          <span className="relative block"><Phone aria-hidden="true" className={icon} />
+            <input ref={phoneBox} name="phone" type="tel" inputMode="numeric" autoComplete="tel" required value={phone} placeholder="03001234567" maxLength={11} aria-invalid={phoneError ? true : undefined} aria-describedby={phoneError ? "phone-error" : undefined}
+              onChange={(e) => { const digits = e.target.value.replace(/\D/g, "").slice(0, 11); setPhone(digits); if (phoneError && !phoneProblem(digits)) setPhoneError(null); }}
+              onBlur={(e) => e.target.value && setPhoneError(phoneProblem(e.target.value))} className={cn(FIELD, "pl-14 pr-5 tabular-nums")} />
+          </span>
+          {phoneError && <span id="phone-error" role="alert" className="mt-2 block text-lg text-rose-700">{phoneError}</span>}
+        </Label>
+        <Label text="Email"><span className="relative block"><Mail aria-hidden="true" className={icon} /><input name="email" type="email" autoComplete="email" required maxLength={254} className={cn(FIELD, "pl-14 pr-5")} /></span></Label>
       </div>
-      <Field label="Message" optional>
-        <Textarea
-          name="message"
-          maxLength={3000}
-          rows={compact ? 3 : 4}
-          placeholder="Tell us how we can help…"
-        />
-      </Field>
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-      >
-        {pending ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" /> Sending…
-          </>
-        ) : (
-          <>
-            <Send className="h-4 w-4" /> {serviceOptions?.length ? "Send Request" : "Submit Admission Form"}
-          </>
-        )}
+      <Label text="Any question?" optional><textarea name="message" maxLength={3000} rows={3} className={cn(FIELD, "px-5 py-4")} /></Label>
+      <button type="submit" disabled={pending} className="inline-flex min-h-16 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-gradient-to-b from-brand-500 to-brand-700 px-8 text-xl font-semibold text-white shadow-[0_22px_40px_-18px_rgb(10_73_189/0.95)] transition duration-300 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.99] disabled:cursor-wait">
+        {pending ? <><Loader2 aria-hidden="true" className="h-6 w-6 animate-spin" /> Sending</> : "Send on WhatsApp"}
       </button>
     </form>
   );

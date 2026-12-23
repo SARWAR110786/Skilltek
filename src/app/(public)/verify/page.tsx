@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/structured-data";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { connection } from "next/server";
@@ -13,9 +14,11 @@ import {
 import { rateLimit } from "@/lib/rate-limit";
 
 export const metadata = {
-  title: "Verify Status · SkillTek",
+  title: "Verify Student Status or Certificate | SkillTek Institute",
   description:
-    "Check a SkillTek Institute student's status using their roll number.",
+    "Check a SkillTek student or certificate with the roll number. Free and instant.",
+  alternates: { canonical: "/verify" },
+  openGraph: { title: "Verify Student Status or Certificate | SkillTek Institute", description: "Check a SkillTek student or certificate with the roll number. Free and instant.", url: "/verify", siteName: "TheSkillTek.com", type: "website" as const, images: ["/og-image.jpg"] },
 };
 
 // Reads the query string and live data; allow this segment to block.
@@ -61,25 +64,25 @@ const STATUS_UI: Record<
     label: "Passout",
     note: "Course completed. A completion certificate with this roll number is genuine.",
     card: "border-emerald-400/30 bg-emerald-500/[0.06]",
-    pill: "border-emerald-400/40 bg-emerald-500/15 text-emerald-300",
+    pill: "border-emerald-400/40 bg-emerald-500/15 text-emerald-700",
   },
   ACTIVE: {
     label: "Active",
     note: "Currently studying. No completion certificate has been issued yet.",
     card: "border-brand-400/30 bg-brand-500/[0.07]",
-    pill: "border-brand-400/40 bg-brand-500/15 text-brand-300",
+    pill: "border-brand-400/40 bg-brand-500/15 text-brand-600",
   },
   INACTIVE: {
     label: "Inactive",
     note: "Enrolled but temporarily on hold. No completion certificate has been issued yet.",
-    card: "border-amber-400/30 bg-amber-500/[0.06]",
-    pill: "border-amber-400/40 bg-amber-500/15 text-amber-300",
+    card: "border-brand-200 bg-brand-50",
+    pill: "border-slate-400 bg-white text-slate-900",
   },
   DROPOUT: {
     label: "Dropout",
     note: "Left before completing the course. Any completion certificate with this roll number is not valid.",
     card: "border-rose-400/30 bg-rose-500/[0.06]",
-    pill: "border-rose-400/40 bg-rose-500/15 text-rose-300",
+    pill: "border-rose-400/40 bg-rose-500/15 text-rose-700",
   },
 };
 
@@ -99,15 +102,16 @@ export default async function VerifyPage({
 
   return (
     <div>
+      <Breadcrumbs trail={[["Verify status", "/verify"]]} />
       <PageHero
         eyebrow="Verification"
-        title="Verify Status"
-        subtitle="Enter a SkillTek Institute roll number to check the student's status."
+        title="Verify status"
+        subtitle="Enter a roll number to check a student or a certificate."
       />
 
-      <section className="mx-auto max-w-2xl px-4 py-16 lg:py-20">
+      <section className="mx-auto max-w-[1280px] px-5 sm:px-8 py-14 lg:py-20"><div className="max-w-3xl">
         <Reveal>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur sm:p-8">
+          <div>
             {/* GET form: works without JavaScript and gives a shareable link
                 (e.g. for a QR code printed on the certificate). */}
             <form action="/verify" method="get" className="flex flex-col gap-3 sm:flex-row">
@@ -122,14 +126,14 @@ export default async function VerifyPage({
                 maxLength={40}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Enter your roll number"
-                className="w-full flex-1 rounded-lg border border-white/15 bg-slate-950/60 px-4 py-3 font-mono text-base tracking-wide text-white uppercase outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
+                placeholder="Roll number"
+                className="w-full flex-1 min-h-16 rounded-full border border-slate-400 bg-white px-7 text-xl text-slate-900 outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
               />
               <button
                 type="submit"
-                className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98]"
+                className="inline-flex cursor-pointer items-center justify-center min-h-16 rounded-full bg-gradient-to-b from-brand-500 to-brand-700 px-10 text-lg font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98]"
               >
-                Verify
+                Check status
               </button>
             </form>
           </div>
@@ -141,11 +145,11 @@ export default async function VerifyPage({
           {result.kind === "notfound" && (
             <Notice tone="rose" title="No student found">
               No SkillTek student has the roll number{" "}
-              <span className="font-mono font-semibold text-white">{result.roll}</span>.
+              <span className="font-mono font-semibold text-slate-900">{result.roll}</span>.
               Check it and try again, or{" "}
               <Link
                 href="/admissions#contact"
-                className="font-medium text-brand-300 underline-offset-4 hover:underline"
+                className="font-medium text-brand-600 underline-offset-4 hover:underline"
               >
                 contact us
               </Link>
@@ -171,7 +175,7 @@ export default async function VerifyPage({
             </Notice>
           )}
         </div>
-      </section>
+      </div></section>
     </div>
   );
 }
@@ -181,26 +185,26 @@ function StatusCard({ student }: { student: VerifiedStudent }) {
   return (
     <div className={`rounded-2xl border p-6 sm:p-8 ${ui.card}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+        <p className="text-lg font-semibold text-slate-700">
           Student status
         </p>
-        <span className={`rounded-full border px-4 py-1 text-sm font-semibold ${ui.pill}`}>
+        <span className={`rounded-full border px-5 py-1 text-lg font-semibold ${ui.pill}`}>
           {ui.label}
         </span>
       </div>
 
-      <h3 className="mt-4 text-2xl font-bold text-white">{student.name}</h3>
-      <p className="mt-1 font-mono text-sm tracking-wide text-slate-300">
+      <h3 className="mt-5 text-4xl text-slate-900">{student.name}</h3>
+      <p className="mt-1 font-mono text-xl text-slate-800">
         {student.rollNo}
       </p>
       {student.course && (
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-lg text-slate-700">
           {student.course}
           {student.courseCode ? ` (${student.courseCode})` : ""}
         </p>
       )}
 
-      <p className="mt-5 border-t border-white/10 pt-4 text-sm leading-relaxed text-slate-300">
+      <p className="mt-5 border-t border-slate-200 pt-5 text-lg leading-relaxed text-slate-700">
         {ui.note}
       </p>
     </div>
@@ -219,11 +223,11 @@ function Notice({
   const styles =
     tone === "rose"
       ? "border-rose-400/30 bg-rose-500/[0.06]"
-      : "border-amber-400/30 bg-amber-500/[0.06]";
+      : "border-brand-200 bg-brand-50";
   return (
     <div className={`rounded-2xl border p-6 ${styles}`}>
-      <h3 className="font-semibold text-white">{title}</h3>
-      <p className="mt-1 text-sm leading-relaxed text-slate-300">{children}</p>
+      <h3 className="text-2xl text-slate-900">{title}</h3>
+      <p className="mt-1.5 text-lg leading-relaxed text-slate-700">{children}</p>
     </div>
   );
 }

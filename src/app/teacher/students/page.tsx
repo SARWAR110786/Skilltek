@@ -62,7 +62,7 @@ export default async function TeacherStudentsPage({
   return (
     <div>
       <PageHeader
-        title={activeCourse ? `My Students · ${activeCourse.title}` : "My Students"}
+        title={activeCourse ? `Students, ${activeCourse.title}` : "Students"}
         subtitle={`${students.length} student${students.length === 1 ? "" : "s"}${query ? ` matching "${query}"` : ""}`}
       />
       <Card>
@@ -72,18 +72,18 @@ export default async function TeacherStudentsPage({
             <StudentsAutoSearch defaultValue={query} courseFilter={courseFilter || undefined} />
           }
         />
-        <Table head={["Student", "Roll No", "Course", "Guardian", "Status"]}>
+        <Table head={["Student", "Roll no", "Course", "Guardian", "Status"]}>
           {students.map((s) => (
             <tr key={s.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
                 <p className="font-medium text-slate-800">{s.user.name}</p>
-                <p className="text-xs text-slate-400">{s.user.email}</p>
+                <p className="text-sm text-slate-500">{s.user.email}</p>
               </td>
-              <td className="px-4 py-3 font-mono text-xs text-slate-600">{s.admissionNo}</td>
+              <td className="px-4 py-3  text-sm text-slate-600">{s.admissionNo}</td>
               <td className="px-4 py-3 text-slate-600">{s.course?.title ?? "—"}</td>
               <td className="px-4 py-3 text-slate-600">
                 {s.guardianName ?? "—"}
-                {s.guardianPhone ? <span className="block text-xs text-slate-400">{s.guardianPhone}</span> : null}
+                {s.guardianPhone ? <span className="block text-sm text-slate-500">{s.guardianPhone}</span> : null}
               </td>
               <td className="px-4 py-3">
                 <Badge tone={studentStatusTone(s.user.status, s.exitReason)}>
@@ -94,7 +94,7 @@ export default async function TeacherStudentsPage({
           ))}
           {students.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">
+              <td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">
                 {query ? `No students match "${query}".` : "No students yet."}
               </td>
             </tr>

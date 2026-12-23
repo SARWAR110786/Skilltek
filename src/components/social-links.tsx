@@ -39,16 +39,16 @@ export function SocialIcons({ className }: { className?: string }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`SkillTek on ${s.label}`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition-colors hover:border-brand-500/50 hover:bg-brand-600 hover:text-white"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-900 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-600 hover:text-white"
         >
-          <SocialIcon network={s.network} className="h-4 w-4" />
+          <SocialIcon network={s.network} className="h-5 w-5" />
         </a>
       ))}
     </div>
   );
 }
 
-/** Labelled buttons (Services page). */
+/** Buttons with the name of each network. */
 export function SocialButtons({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-wrap gap-3", className)}>
@@ -58,10 +58,10 @@ export function SocialButtons({ className }: { className?: string }) {
           href={s.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2.5 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:border-brand-500/50 hover:bg-brand-600"
+          className="inline-flex h-12 items-center gap-2.5 rounded-full bg-white px-5 text-lg font-semibold text-slate-900 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-100"
         >
-          <SocialIcon network={s.network} className="h-4 w-4" />
-          Follow us on {s.label}
+          <SocialIcon network={s.network} className="h-5 w-5" />
+          {s.label}
         </a>
       ))}
     </div>

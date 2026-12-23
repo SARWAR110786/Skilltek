@@ -1,134 +1,90 @@
 "use client";
 
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useState } from "react";
-import { Award, Crown, Trophy } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { TiltCard } from "@/components/tilt-card";
 import type { PublishedStudent } from "@/lib/performance";
+import { cn } from "@/lib/utils";
 
 export type WebsiteCourse = { courseTitle: string; period: string; students: PublishedStudent[] };
 
-function Parts({ s }: { s: PublishedStudent }) {
-  const parts = [
-    ["Quizzes", s.quiz],
-    ["Assignments", s.assignment],
-    ["Assessments", s.assessment],
-    ["Attendance", s.attendance],
-  ] as const;
-  return (
-    <div className="flex flex-wrap gap-2">
-      {parts
-        .filter(([, v]) => v != null)
-        .map(([label, v]) => (
-          <span
-            key={label}
-            className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300"
-          >
-            {label} <span className="font-semibold text-white">{v}%</span>
-          </span>
-        ))}
-    </div>
+const marks = (s: PublishedStudent) =>
+  ([["Assignments", s.assignment], ["Tests", s.assessment], ["Quizzes", s.quiz], ["Attendance", s.attendance]] as const).filter((m): m is readonly [typeof m[0], number] => m[1] !== null);
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+function Face({ student, className }: { student: PublishedStudent; className: string }) {
+  return student.avatarUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={student.avatarUrl} alt="" className={cn("shrink-0 rounded-full object-cover", className)} />
+  ) : (
+    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-full font-display", className)}>{initials(student.name)}</span>
   );
 }
 
-/** Public "Top Performers of the Month" section: one tab per course, #1 highlighted. */
+/** The best students of each course, exactly as the office publishes them from the portal. */
 export function TopStudents({ courses }: { courses: WebsiteCourse[] }) {
   const [active, setActive] = useState(0);
-  if (courses.length === 0) return null;
   const current = courses[Math.min(active, courses.length - 1)];
-  const [champion, ...rest] = current.students;
-
+  if (!current?.students.length) return null;
+  const [first, ...rest] = current.students;
+  const once = { once: true, amount: 0.4 } as const;
   return (
-    <section className="relative border-b border-white/10">
-      <div className="pointer-events-none absolute left-1/2 top-10 h-72 w-[560px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[120px]" />
-      <div className="relative mx-auto max-w-6xl px-4 py-20">
-        <div className="max-w-2xl">
-          <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-amber-400">
-            <Trophy className="h-4 w-4" /> Top Performers · {current.period}
-          </p>
-          <h2 className="mt-3 text-3xl font-bold text-white sm:text-4xl">
-            Our students of the month
-          </h2>
-          <p className="mt-4 text-slate-400">
-            The best students of every course, ranked on quizzes, assignments, assessments and
-            attendance.
-            Congratulations to this month&apos;s achievers!
-          </p>
-        </div>
-
-        {/* ---------- Course tabs ---------- */}
-        {courses.length > 1 && (
-          <div role="tablist" aria-label="Courses" className="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-1">
-            {courses.map((c, i) => (
-              <button
-                key={c.courseTitle}
-                type="button"
-                role="tab"
-                aria-selected={i === active}
-                onClick={() => setActive(i)}
-                className={cn(
-                  "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-                  i === active
-                    ? "border-amber-400/60 bg-amber-400/15 text-amber-200"
-                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white",
-                )}
-              >
-                {c.courseTitle}
-              </button>
-            ))}
+    <section id="top-students" className="scroll-mt-20 bg-white pb-16 pt-10 lg:pb-28 lg:pt-12" aria-labelledby="top-h">
+      <MotionConfig reducedMotion="user">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+            <h2 id="top-h" className="max-w-[12em] text-[clamp(34px,4.6vw,62px)] leading-[1.04] text-slate-900">Top {current.students.length === 5 ? "five " : ""}students of {current.period}</h2>
+            <p className="max-w-sm text-xl leading-relaxed text-slate-700">Ranked on assignments, tests, quizzes and attendance in our student portal.</p>
           </div>
-        )}
-
-        <div key={current.courseTitle} className="mt-8 grid gap-5 lg:grid-cols-5">
-          {/* ---------- #1, highlighted ---------- */}
-          <div className="lg:col-span-2">
-            <div className="relative h-full overflow-hidden rounded-3xl border border-amber-400/50 bg-gradient-to-b from-amber-400/15 via-slate-950/80 to-slate-950 p-8 shadow-[0_0_60px_-15px_rgba(251,191,36,0.5)]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-amber-950">
-                <Crown className="h-3.5 w-3.5" /> #1 Student of the Month
-              </span>
-              <div className="mt-8 flex flex-col items-center text-center">
-                <h3 className="text-3xl font-bold text-white">{champion.name}</h3>
-                <p className="mt-1 text-sm text-amber-200/80">{current.courseTitle}</p>
-                <p className="mt-6 text-5xl font-extrabold text-amber-300">
-                  {champion.overall}
-                  <span className="text-lg font-semibold text-amber-200/70"> / 100</span>
-                </p>
-                <p className="mt-1 text-xs uppercase tracking-widest text-slate-400">
-                  Overall score
-                </p>
-                <div className="mt-6 flex justify-center">
-                  <Parts s={champion} />
-                </div>
-              </div>
+          {courses.length > 1 && (
+            <div role="group" aria-label="Course" className="mb-8 flex flex-wrap gap-2.5">
+              {courses.map((c, i) => <button key={c.courseTitle} type="button" aria-pressed={i === active} onClick={() => setActive(i)} className={cn("min-h-12 cursor-pointer rounded-full px-5 py-2 text-lg font-semibold transition-colors", i === active ? "bg-gradient-to-b from-brand-500 to-brand-700 text-white" : "bg-brand-50 text-slate-900 hover:bg-brand-100")}>{c.courseTitle}</button>)}
             </div>
-          </div>
-
-          {/* ---------- #2 – #5 ---------- */}
-          <div className="grid content-start gap-4 sm:grid-cols-2 lg:col-span-3">
-            {rest.map((s) => (
-              <div
-                key={`${s.rank}-${s.name}`}
-                className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-brand-500/40"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-300">
-                      <Award className="h-3.5 w-3.5" /> Rank #{s.rank}
-                    </p>
-                    <h3 className="truncate text-base font-semibold text-white" title={s.name}>
-                      {s.name}
-                    </h3>
-                  </div>
-                  <p className="text-2xl font-bold text-white">{s.overall}</p>
+          )}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={current.courseTitle} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="grid gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-5">
+              <TiltCard lean={5} className="night on-dark h-full overflow-hidden rounded-3xl text-white">
+                <div className="relative flex h-full flex-col p-7 sm:p-10">
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-14 font-display text-[clamp(220px,30vw,400px)] leading-none text-white/[0.13]">1</span>
+                  <Face student={first} className="h-24 w-24 bg-white text-4xl text-brand-700 shadow-[0_0_0_8px_rgb(255_255_255/0.16)]" />
+                  <p className="mt-8 text-lg">First position</p>
+                  <h3 className="mt-1 text-[clamp(38px,4.8vw,66px)] leading-[1.02]">{first.name}</h3>
+                  <p className="mt-3 max-w-[24em] text-lg">{first.courseTitle ?? current.courseTitle}</p>
+                  <p className="mt-auto flex items-baseline gap-2.5 pt-10"><b className="font-display text-7xl leading-none tabular-nums">{first.overall}</b><span className="text-xl">out of 100</span></p>
+                  <dl className="mt-7 grid gap-x-8 gap-y-4 sm:grid-cols-3">
+                    {marks(first).map(([name, value], i) => (
+                      <div key={name}>
+                        <dt className="flex justify-between text-lg"><span>{name}</span></dt>
+                        <dd className="flex items-center gap-3 text-lg font-semibold tabular-nums">
+                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/20"><motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: value / 100 }} viewport={once} transition={{ duration: 1, delay: 0.2 + i * 0.12, ease: [0.2, 0.7, 0.2, 1] }} className="block h-full origin-left rounded-full bg-gradient-to-r from-brand-400 to-white" /></span>{value}%
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
-                <Parts s={s} />
-              </div>
-            ))}
-            {rest.length === 0 && (
-              <p className="text-sm text-slate-500">Only one student is ranked in this course.</p>
-            )}
-          </div>
+              </TiltCard>
+              <ol start={2} className="grid gap-3">
+                {rest.map((s, i) => (
+                  <motion.li key={`${s.rank}-${s.name}`} initial={{ opacity: 0, x: 36 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ type: "spring", stiffness: 160, damping: 22, delay: i * 0.09 }}>
+                    <TiltCard lean={3} className="h-full rounded-2xl bg-brand-50">
+                      <div className="relative z-10 flex h-full items-center gap-4 p-4 sm:gap-6 sm:p-6">
+                        <span className="w-6 text-center font-display text-3xl tabular-nums text-brand-600">{s.rank}</span>
+                        <Face student={s} className="h-14 w-14 bg-gradient-to-b from-brand-500 to-brand-800 text-xl text-white" />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-xl leading-tight text-slate-900 sm:text-2xl">{s.name}</h3>
+                          <p className="mt-1 text-base leading-snug text-slate-700 max-sm:hidden">{marks(s).map(([n, v]) => `${n} ${v}%`).join(", ")}</p>
+                          <span aria-hidden="true" className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-brand-200"><motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: s.overall / 100 }} viewport={{ once: true }} transition={{ duration: 1, delay: 0.25 + i * 0.09, ease: [0.2, 0.7, 0.2, 1] }} className="block h-full origin-left rounded-full bg-gradient-to-r from-brand-400 to-brand-700" /></span>
+                        </div>
+                        <b className="font-display text-3xl tabular-nums text-slate-900 sm:text-4xl">{s.overall}</b>
+                      </div>
+                    </TiltCard>
+                  </motion.li>
+                ))}
+              </ol>
+            </motion.div>
+          </AnimatePresence>
         </div>
-      </div>
+      </MotionConfig>
     </section>
   );
 }

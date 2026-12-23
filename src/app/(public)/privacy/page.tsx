@@ -1,9 +1,11 @@
 import { PageHero } from "@/components/page-hero";
 
 export const metadata = {
-  title: "Privacy Policy · SkillTek",
+  title: "Privacy Policy | SkillTek Institute",
   description:
-    "How SkillTek Institute collects, uses and protects your personal information.",
+    "How SkillTek Institute collects, uses and protects the information of students and visitors.",
+  alternates: { canonical: "/privacy" },
+  openGraph: { title: "Privacy Policy | SkillTek Institute", description: "How SkillTek Institute collects, uses and protects the information of students and visitors.", url: "/privacy", siteName: "TheSkillTek.com", type: "website" as const, images: ["/og-image.jpg"] },
 };
 
 const EFFECTIVE_DATE = "October 2026";
@@ -13,7 +15,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "1. Information We Collect",
     body: [
       "When you submit an enquiry, apply for admission or use the student portal, we collect information you provide such as your name, email address, phone number, CNIC, date of birth, address and academic details.",
-      "When you sign in, we create a secure session cookie so you stay logged in. We do not store your password in readable form — passwords are encrypted using industry-standard hashing.",
+      "When you sign in, we create a secure session cookie so you stay logged in. We do not store your password in readable form, passwords are encrypted using industry-standard hashing.",
     ],
   },
   {
@@ -68,9 +70,9 @@ export default function PrivacyPage() {
         <div className="space-y-10">
           {SECTIONS.map((s) => (
             <div key={s.title}>
-              <h2 className="text-xl font-bold text-white">{s.title}</h2>
+              <h2 className="text-xl font-medium text-slate-900">{s.title}</h2>
               {s.body.map((p, i) => (
-                <p key={i} className="mt-3 leading-relaxed text-slate-400">
+                <p key={i} className="mt-3 leading-relaxed text-slate-600">
                   {p}
                 </p>
               ))}
@@ -78,7 +80,7 @@ export default function PrivacyPage() {
           ))}
         </div>
 
-        <p className="mt-12 border-t border-white/10 pt-6 text-sm text-slate-500">
+        <p className="mt-12 border-t border-slate-200 pt-6 text-sm text-slate-500">
           By using the SkillTek website and portal you agree to this Privacy
           Policy. We may update it from time to time and will post the new
           version on this page.

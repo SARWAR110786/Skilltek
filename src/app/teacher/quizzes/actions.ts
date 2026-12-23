@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, quizAdded, quizChanged, quizToggled, quizDeleted } from "@/lib/activity";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -128,17 +129,17 @@ async function deleteQuiz__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createQuiz(...args: Parameters<typeof createQuiz__impl>) {
-  return guard(() => createQuiz__impl(...args));
+  return guard(() => recorded(quizAdded, args[0], () => createQuiz__impl(...args)));
 }
 
 export async function updateQuiz(...args: Parameters<typeof updateQuiz__impl>) {
-  return guard(() => updateQuiz__impl(...args));
+  return guard(() => recorded(quizChanged, args[0], () => updateQuiz__impl(...args)));
 }
 
 export async function toggleQuizStatus(...args: Parameters<typeof toggleQuizStatus__impl>) {
-  return guard(() => toggleQuizStatus__impl(...args));
+  return guard(() => recorded(quizToggled, args[0], () => toggleQuizStatus__impl(...args)));
 }
 
 export async function deleteQuiz(...args: Parameters<typeof deleteQuiz__impl>) {
-  return guard(() => deleteQuiz__impl(...args));
+  return guard(() => recorded(quizDeleted, args[0], () => deleteQuiz__impl(...args)));
 }

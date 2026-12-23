@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, settingsChanged, passwordChanged } from "@/lib/activity";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -85,9 +86,9 @@ async function updateSettings__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function changePassword(...args: Parameters<typeof changePassword__impl>) {
-  return guard(() => changePassword__impl(...args));
+  return guard(() => recorded(passwordChanged, args[1], () => changePassword__impl(...args)));
 }
 
 export async function updateSettings(...args: Parameters<typeof updateSettings__impl>) {
-  return guard(() => updateSettings__impl(...args));
+  return guard(() => recorded(settingsChanged, args[0], () => updateSettings__impl(...args)));
 }

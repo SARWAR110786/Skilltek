@@ -29,8 +29,8 @@ export function WordCounter() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {stats.map(([k, v]) => (
           <div key={k} className={stat}>
-            <p className="text-2xl font-bold text-white">{v}</p>
-            <p className="text-xs uppercase tracking-wide text-slate-400">{k}</p>
+            <p className="text-2xl font-bold text-slate-900">{v}</p>
+            <p className="text-base text-slate-600">{k}</p>
           </div>
         ))}
       </div>
@@ -40,7 +40,7 @@ export function WordCounter() {
           onChange={(e) => setText(e.target.value)}
           placeholder="Type or paste your text here…"
           aria-label="Your text"
-          className="h-72 w-full resize-y rounded-lg border border-white/15 bg-slate-950/60 p-4 text-sm leading-relaxed text-white outline-none focus:border-brand-500"
+          className="h-72 w-full resize-y rounded-lg border border-slate-300 bg-white p-4 text-base leading-relaxed text-slate-900 outline-none focus:border-brand-500"
         />
         <div className="mt-4 flex flex-wrap gap-2">
           {(

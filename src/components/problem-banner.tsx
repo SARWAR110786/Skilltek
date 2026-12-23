@@ -30,15 +30,15 @@ export function ProblemBanner() {
   return (
     <div
       role="alert"
-      className="fixed inset-x-3 top-3 z-[100] mx-auto flex max-w-xl items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-lg"
+      className="fixed inset-x-3 top-3 z-[100] mx-auto flex max-w-xl items-start gap-3 rounded-xl border border-brand-300 bg-brand-50 px-4 py-3 text-sm text-brand-900 shadow-lg"
     >
-      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-800" />
       <p className="flex-1 leading-relaxed">{MESSAGES[code]}</p>
       <button
         type="button"
         onClick={dismiss}
         aria-label="Dismiss"
-        className="rounded-md p-1 text-amber-700 hover:bg-amber-100"
+        className="rounded-md p-1 text-brand-700 hover:bg-brand-100"
       >
         <X className="h-4 w-4" />
       </button>

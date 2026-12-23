@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, workGraded, workGradedAll } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -97,9 +98,9 @@ async function gradeSubmissionsBulk__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function gradeSubmission(...args: Parameters<typeof gradeSubmission__impl>) {
-  return guard(() => gradeSubmission__impl(...args));
+  return guard(() => recorded(workGraded, args[0], () => gradeSubmission__impl(...args)));
 }
 
 export async function gradeSubmissionsBulk(...args: Parameters<typeof gradeSubmissionsBulk__impl>) {
-  return guard(() => gradeSubmissionsBulk__impl(...args));
+  return guard(() => recorded(workGradedAll, args[0], () => gradeSubmissionsBulk__impl(...args)));
 }

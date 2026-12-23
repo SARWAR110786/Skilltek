@@ -1,4 +1,6 @@
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
+import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
 import { Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -69,24 +71,43 @@ export default async function CoursesPage({
       <PageHeader
         title="Courses"
         subtitle={`${courses.length} course${courses.length === 1 ? "" : "s"}`}
+        action={
+          <>
+            <AddPanel title="Download the course list" label="Download" icon="download">
+        <div className="p-5">
+          <DownloadForm action="/api/export/courses" fields={[]} />
+        </div>
+      </AddPanel>
+            <AddPanel title="Add a course" label="Add course" notice={error && <Alert tone="error">{error}</Alert>} subtitle="The course code for roll numbers is set automatically" id="add" open={Boolean(error) && sp.error !== "inuse"}>
+          <form action={createCourse} className="grid gap-4 sm:grid-cols-2">
+            <Field label="Title" required>
+              <Input name="title" required minLength={2} maxLength={80} />
+            </Field>
+            <div className="hidden sm:block" />
+            <CourseDates />
+            <div className="sm:col-span-2">
+              <Field label="Description" required>
+                <textarea
+                  name="description"
+                  rows={3}
+                  required
+                  placeholder="Describe the course"
+                  className="w-full rounded-lg border border-slate-400/70 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-brand-500 focus:ring-3 focus:ring-brand-200"
+                />
+              </Field>
+            </div>
+            <div className="form-end">
+              <AskButton ask="Add this course?" yes="Yes, add course" review note="It also shows on the website.">Add course</AskButton>
+            </div>
+          </form>
+        </AddPanel>
+          </>
+        }
       />
 
-      {error && <Alert tone="error">{error}</Alert>}
-      {sp.created === "1" && <Alert tone="success">Course created successfully.</Alert>}
-      {sp.updated === "1" && <Alert tone="success">Course updated successfully.</Alert>}
-
-      {editing ? (
-        <Card className="mb-6">
-          <CardHeader
-            title="Edit Course"
-            subtitle={`${editing.title} · Code ${editing.code ?? "—"}`}
-            action={
-              <Link href="/admin/courses">
-                <Button variant="ghost" size="sm">Cancel</Button>
-              </Link>
-            }
-          />
-          <form action={updateCourse} className="grid gap-4 p-5 md:grid-cols-2">
+      {editing && (
+        <AddPanel key={editing.id} title="Edit course" subtitle={`${editing.title}, code ${editing.code ?? "not set"}`} back="/admin/courses" notice={error && <Alert tone="error">{error}</Alert>}>
+          <form action={updateCourse} className="grid gap-4 sm:grid-cols-2">
             <input type="hidden" name="id" value={editing.id} />
             <Field label="Title" required>
               <Input name="title" defaultValue={editing.title} required minLength={2} maxLength={80} />
@@ -104,7 +125,7 @@ export default async function CoursesPage({
               defaultEnd={editing.endDate ? dateInputValue(editing.endDate) : ""}
               fallbackMonths={editing.durationMonths}
             />
-            <div className="md:col-span-2">
+            <div className="sm:col-span-2">
               <Field label="Description" required>
                 <textarea
                   name="description"
@@ -112,11 +133,11 @@ export default async function CoursesPage({
                   required
                   defaultValue={editing.description ?? ""}
                   placeholder="Describe the course"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100"
+                  className="w-full rounded-lg border border-slate-400/70 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-brand-500 focus:ring-3 focus:ring-brand-200"
                 />
               </Field>
             </div>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+            <label className="flex cursor-pointer items-center gap-2 text-base text-slate-700">
               <input
                 type="checkbox"
                 name="active"
@@ -125,81 +146,50 @@ export default async function CoursesPage({
               />
               Active course
             </label>
-            <div className="flex items-end md:justify-end">
-              <Button type="submit">Save changes</Button>
+            <div className="form-end">
+              <AskButton ask="Save these changes?" yes="Yes, save" review note="The course page on the website changes too.">Save changes</AskButton>
             </div>
           </form>
-        </Card>
-      ) : (
-        <Card className="mb-6">
-          <CardHeader
-            title="Add New Course"
-            subtitle="Course code is assigned automatically (001, 002, …) and used in roll numbers like SK-26-001-01."
-          />
-          <form action={createCourse} className="grid gap-4 p-5 md:grid-cols-2">
-            <Field label="Title" required>
-              <Input name="title" required minLength={2} maxLength={80} />
-            </Field>
-            <div className="hidden md:block" />
-            <CourseDates />
-            <div className="md:col-span-2">
-              <Field label="Description" required>
-                <textarea
-                  name="description"
-                  rows={3}
-                  required
-                  placeholder="Describe the course"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100"
-                />
-              </Field>
-            </div>
-            <div className="md:col-span-2">
-              <Button type="submit">Create Course</Button>
-            </div>
-          </form>
-        </Card>
+        </AddPanel>
       )}
 
-      <Card className="mb-6">
-        <CardHeader title="Download" subtitle="Export the course list" />
-        <div className="p-5">
-          <DownloadForm action="/api/export/courses" fields={[]} />
-        </div>
-      </Card>
+      {error && <Alert tone="error">{error}</Alert>}
+      {sp.created === "1" && <Alert tone="success">Course created successfully.</Alert>}
+      {sp.updated === "1" && <Alert tone="success">Course updated successfully.</Alert>}
 
       <Card>
-        <CardHeader title="All Courses" />
-        <Table head={["Course", "Duration", "Teacher", "Students", "Actions"]}>
+        <CardHeader title="All courses" />
+        <Table wide head={["Course", "Duration", "Teacher", "Students", "Actions"]}>
           {courses.map((c) => (
             <tr key={c.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
                 <p className="font-medium text-slate-800">{c.title}</p>
-                <p className="text-xs font-mono text-slate-500">Code: {c.code ?? "—"}</p>
-                <p className="line-clamp-1 text-xs text-slate-400">{c.description ?? "—"}</p>
+                <p className="text-sm  text-slate-500">Code: {c.code ?? "not set"}</p>
+                {c.description && <p className="line-clamp-1 text-sm text-slate-500">{c.description}</p>}
               </td>
               <td className="px-4 py-3 text-slate-600">
-                <p>{c.durationMonths} mo</p>
+                <p>{c.durationMonths} {c.durationMonths === 1 ? "month" : "months"}</p>
                 {(c.startDate || c.endDate) && (
-                  <p className="whitespace-nowrap text-xs text-slate-400">
+                  <p className="whitespace-nowrap text-sm text-slate-500">
                     {c.startDate ? formatDate(c.startDate) : "?"} – {c.endDate ? formatDate(c.endDate) : "?"}
                   </p>
                 )}
               </td>
               <td className="px-4 py-3 text-slate-600">{c.teacher?.user.name ?? "—"}</td>
-              <td className="px-4 py-3"><Badge tone="brand">{c._count.students}</Badge></td>
+              <td className="px-4 py-3">{c._count.students}</td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/admin/courses?edit=${c.id}`}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-brand-600"
+                    className="btn-row"
                   >
                     Edit
                   </Link>
                   <Link
                     href={`/admin/students?course=${c.id}`}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-brand-600"
+                    className="btn-row"
                   >
-                    View Students
+                    View students
                   </Link>
                   <ConfirmDelete
                     action={deleteCourse}
@@ -213,10 +203,11 @@ export default async function CoursesPage({
             </tr>
           ))}
           {courses.length === 0 && (
-            <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">No courses yet.</td></tr>
+            <tr><td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">No courses yet.</td></tr>
           )}
         </Table>
       </Card>
+
     </div>
   );
 }

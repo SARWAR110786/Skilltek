@@ -1,4 +1,6 @@
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
+import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
 import { Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -100,56 +102,23 @@ export default async function ExpensesPage({
       <FinanceTabs active="expenses" />
       <PageHeader
         title="Expenses"
-        subtitle={`Money spent by the institute · ${periodLabel}`}
+        subtitle={`Money spent by the institute, ${periodLabel}`}
         action={
-          <div className="flex gap-2">
+          <>
             <a
               href={`/api/export/expenses?${exportQs}&format=csv`}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+              className="btn-row"
             >
               Export CSV
             </a>
             <a
               href={`/api/export/expenses?${exportQs}&format=pdf`}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+              className="btn-row"
             >
               Export PDF
             </a>
-          </div>
-        }
-      />
-
-      {sp.error && (
-        <Alert tone="error">Title, category, a positive amount and a date are required.</Alert>
-      )}
-      {sp.added === "1" && <Alert tone="success">Expense added.</Alert>}
-      {sp.deleted === "1" && <Alert tone="success">Expense deleted.</Alert>}
-
-      <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label={month ? "This Month" : "This Year"}
-          value={formatCurrency(periodTotal)}
-          hint={periodLabel}
-          tone="red"
-        />
-        <StatCard label="Entries" value={ofPeriod.length} hint={periodLabel} />
-        <StatCard
-          label="Biggest Category"
-          value={top ? top[0] : "—"}
-          hint={top ? formatCurrency(top[1]) : "No expenses yet"}
-          tone="amber"
-        />
-        <StatCard
-          label={`Total ${year}`}
-          value={formatCurrency(yearTotal)}
-          hint="All months of the year"
-          tone="gray"
-        />
-      </div>
-
-      <Card className="mb-6">
-        <CardHeader title="Add Expense" subtitle="Record a payment made by the institute" />
-        <form action={createExpense} className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
+            <AddPanel title="Add an expense" label="Add expense" id="add" notice={sp.error && <Alert tone="error">Title, category, a positive amount and a date are required.</Alert>} open={Boolean(sp.error)}>
+        <form action={createExpense} className="grid gap-4 sm:grid-cols-2 ">
           <input type="hidden" name="back" value={back} />
           <Field label="Title" required>
             <Input name="title" placeholder="e.g. Office rent for November" maxLength={120} required />
@@ -182,20 +151,51 @@ export default async function ExpensesPage({
           <Field label="Notes">
             <Input name="notes" placeholder="Optional (receipt no, paid to, …)" maxLength={500} />
           </Field>
-          <div className="flex justify-end md:col-span-2 xl:col-span-3">
-            <Button type="submit">Add Expense</Button>
+          <div className="form-end">
+            <AskButton ask="Add this expense?" yes="Yes, add expense" review>Add expense</AskButton>
           </div>
         </form>
-      </Card>
+      </AddPanel>
+          </>
+        }
+      />
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      {sp.error && (
+        <Alert tone="error">Title, category, a positive amount and a date are required.</Alert>
+      )}
+      {sp.added === "1" && <Alert tone="success">Expense added.</Alert>}
+      {sp.deleted === "1" && <Alert tone="success">Expense deleted.</Alert>}
+
+      <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label={month ? "This month" : "This year"}
+          value={formatCurrency(periodTotal)}
+          hint={periodLabel}
+          tone="red"
+        />
+        <StatCard label="Entries" value={ofPeriod.length} hint={periodLabel} />
+        <StatCard
+          label="Biggest category"
+          value={top ? top[0] : "—"}
+          hint={top ? formatCurrency(top[1]) : "No expenses yet"}
+          tone="amber"
+        />
+        <StatCard
+          label={`Total ${year}`}
+          value={formatCurrency(yearTotal)}
+          hint="All months of the year"
+          tone="gray"
+        />
+      </div>
+
+      <div className="grid items-start gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader
-            title={`Expenses — ${periodLabel}`}
-            subtitle={`${shown.length} entr${shown.length === 1 ? "y" : "ies"} · ${formatCurrency(shownTotal)}`}
+            title={`Expenses, ${periodLabel}`}
+            subtitle={`${shown.length} entr${shown.length === 1 ? "y" : "ies"}, ${formatCurrency(shownTotal)}`}
             action={
               <form className="flex flex-wrap items-center gap-2" method="get">
-                <Select name="month" defaultValue={month ? String(month) : "all"} className="!w-auto !py-1.5 text-xs">
+                <Select aria-label="Month" name="month" defaultValue={month ? String(month) : "all"} className="!w-auto">
                   <option value="all">All months</option>
                   {MONTHS.map((m, i) => (
                     <option key={m} value={i + 1}>
@@ -203,14 +203,14 @@ export default async function ExpensesPage({
                     </option>
                   ))}
                 </Select>
-                <Select name="year" defaultValue={String(year)} className="!w-auto !py-1.5 text-xs">
+                <Select aria-label="Year" name="year" defaultValue={String(year)} className="!w-auto">
                   {years.map((y) => (
                     <option key={y} value={y}>
                       {y}
                     </option>
                   ))}
                 </Select>
-                <Select name="category" defaultValue={category} className="!w-auto !py-1.5 text-xs">
+                <Select aria-label="Category" name="category" defaultValue={category} className="!w-auto">
                   <option value="">All categories</option>
                   {EXPENSE_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -224,20 +224,20 @@ export default async function ExpensesPage({
               </form>
             }
           />
-          <Table head={["Date", "Expense", "Category", "Amount", ""]}>
+          <Table head={["Date", "Expense", "Category", "Amount", "Actions"]}>
             {shown.map((e) => (
               <tr key={e.id} className="hover:bg-slate-50">
                 <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDate(e.date)}</td>
                 <td className="px-4 py-3">
                   <p className="font-medium text-slate-800">{e.title}</p>
                   {(e.paymentMethod || e.notes) && (
-                    <p className="text-xs text-slate-400">
-                      {[e.paymentMethod, e.notes].filter(Boolean).join(" · ")}
+                    <p className="text-sm text-slate-500">
+                      {[e.paymentMethod, e.notes].filter(Boolean).join(", ")}
                     </p>
                   )}
                 </td>
                 <td className="px-4 py-3">
-                  <Badge tone="gray">{e.category}</Badge>
+                  {e.category}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 font-medium text-rose-600">
                   {formatCurrency(e.amount)}
@@ -260,7 +260,7 @@ export default async function ExpensesPage({
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">
+                <td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">
                   No expenses recorded for {periodLabel}
                   {category ? ` in ${category}` : ""}.
                 </td>
@@ -270,23 +270,23 @@ export default async function ExpensesPage({
         </Card>
 
         <Card>
-          <CardHeader title="By Category" subtitle={periodLabel} />
+          <CardHeader title="By category" subtitle={periodLabel} />
           <div className="space-y-3 p-5">
             {categoryRows.length === 0 && (
-              <p className="text-center text-sm text-slate-400">Nothing to show yet.</p>
+              <p className="text-center text-base text-slate-500">Nothing to show yet.</p>
             )}
             {categoryRows.map(([name, amount]) => {
               const pct = periodTotal ? Math.round((amount / periodTotal) * 100) : 0;
               return (
                 <div key={name}>
-                  <div className="mb-1 flex justify-between text-sm">
+                  <div className="mb-1 flex justify-between text-base">
                     <span className="font-medium text-slate-700">{name}</span>
                     <span className="text-slate-500">
-                      {formatCurrency(amount)} · {pct}%
+                      {formatCurrency(amount)}, {pct}%
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-100">
-                    <div className="h-2 rounded-full bg-rose-500" style={{ width: `${pct}%` }} />
+                    <div className="h-2 rounded-full bg-brand-600" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -295,9 +295,9 @@ export default async function ExpensesPage({
           <div className="border-t border-slate-100 px-5 py-3 text-right">
             <Link
               href={`/admin/reports?${month ? `view=month&month=${month}` : "view=year"}&year=${year}`}
-              className="text-xs font-medium text-brand-600 hover:text-brand-700"
+              className="text-sm font-medium text-brand-600 hover:text-brand-700"
             >
-              See monthly report →
+              See monthly report
             </Link>
           </div>
         </Card>

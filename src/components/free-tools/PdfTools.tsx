@@ -35,7 +35,7 @@ function useThumbs(file: File | null) {
 
 function Working({ busy, text }: { busy: boolean; text: string }) {
   return busy ? (
-    <span className="inline-flex items-center gap-2 text-sm text-slate-300">
+    <span className="inline-flex items-center gap-2 text-base text-slate-700">
       <Loader2 className="h-4 w-4 animate-spin" /> {text}
     </span>
   ) : null;
@@ -43,23 +43,23 @@ function Working({ busy, text }: { busy: boolean; text: string }) {
 
 function PickedFile({ file, onClear, pages }: { file: File; onClear: () => void; pages?: number }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-      <FileText className="h-8 w-8 shrink-0 text-rose-300" />
+    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+      <FileText className="h-8 w-8 shrink-0 text-rose-700" />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium text-white">{file.name}</p>
-        <p className="text-xs text-slate-400">
+        <p className="truncate font-medium text-slate-900">{file.name}</p>
+        <p className="text-base text-slate-600">
           {formatBytes(file.size)}
           {pages ? ` · ${pages} page${pages > 1 ? "s" : ""}` : ""}
         </p>
       </div>
-      <button type="button" onClick={onClear} aria-label="Remove file" className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white">
+      <button type="button" onClick={onClear} aria-label="Remove file" className="rounded-lg p-2 text-slate-600 hover:bg-brand-50 hover:text-brand-700">
         <X className="h-4 w-4" />
       </button>
     </div>
   );
 }
 
-const thumbBox = "relative overflow-hidden rounded-xl border bg-white shadow-sm transition";
+const thumbBox = "relative overflow-hidden rounded-xl border bg-white transition";
 
 /* ---------------- Merge ---------------- */
 
@@ -104,15 +104,15 @@ export function MergePdf() {
       {files.length > 0 && (
         <div className="space-y-2">
           {files.map(({ id, file }, i) => (
-            <div key={id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-rose-500/15 text-sm font-bold text-rose-300">{i + 1}</span>
+            <div key={id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-rose-500/15 text-base font-bold text-rose-700">{i + 1}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-white">{file.name}</p>
-                <p className="text-xs text-slate-400">{formatBytes(file.size)}</p>
+                <p className="truncate font-medium text-slate-900">{file.name}</p>
+                <p className="text-base text-slate-600">{formatBytes(file.size)}</p>
               </div>
-              <button type="button" aria-label="Move up" onClick={() => move(i, -1)} className="rounded-lg p-2 text-slate-300 hover:bg-white/10"><ArrowUp className="h-4 w-4" /></button>
-              <button type="button" aria-label="Move down" onClick={() => move(i, 1)} className="rounded-lg p-2 text-slate-300 hover:bg-white/10"><ArrowDown className="h-4 w-4" /></button>
-              <button type="button" aria-label="Remove" onClick={() => setFiles((v) => v.filter((x) => x.id !== id))} className="rounded-lg p-2 text-rose-300 hover:bg-white/10"><X className="h-4 w-4" /></button>
+              <button type="button" aria-label="Move up" onClick={() => move(i, -1)} className="rounded-lg p-2 text-slate-700 hover:bg-brand-50"><ArrowUp className="h-4 w-4" /></button>
+              <button type="button" aria-label="Move down" onClick={() => move(i, 1)} className="rounded-lg p-2 text-slate-700 hover:bg-brand-50"><ArrowDown className="h-4 w-4" /></button>
+              <button type="button" aria-label="Remove" onClick={() => setFiles((v) => v.filter((x) => x.id !== id))} className="rounded-lg p-2 text-rose-700 hover:bg-brand-50"><X className="h-4 w-4" /></button>
             </div>
           ))}
         </div>
@@ -204,10 +204,10 @@ export function SplitPdf() {
               key={i}
               type="button"
               onClick={() => mode === "select" && setPicked((v) => (v.includes(i) ? v.filter((x) => x !== i) : [...v, i]))}
-              className={`${thumbBox} ${on ? "border-brand-400 ring-2 ring-brand-400" : "border-white/10 opacity-60 hover:opacity-100"}`}
+              className={`${thumbBox} ${on ? "border-brand-400 ring-2 ring-brand-400" : "border-slate-200 opacity-60 hover:opacity-100"}`}
             >
               <img src={url} alt={`Page ${i + 1}`} className="w-full" />
-              <span className="absolute bottom-1 left-1 rounded bg-slate-950/80 px-1.5 text-[11px] font-bold text-white">{i + 1}</span>
+              <span className="absolute bottom-1 left-1 rounded bg-white px-1.5 text-xs font-bold text-slate-900">{i + 1}</span>
             </button>
           );
         })}
@@ -270,7 +270,7 @@ export function CompressPdf() {
       const blob = pdfBlob(bytes);
       if (blob.size >= file.size) {
         setResult({ blob: file, name: file.name });
-        setError("This PDF is already well compressed — a smaller version wasn't possible. Try the Strong level.");
+        setError("This PDF is already well compressed, a smaller version wasn't possible. Try the Strong level.");
       } else setResult({ blob, name: `${baseName(file)}-compressed.pdf` });
     } catch (e) {
       setError(friendlyError(e));
@@ -289,10 +289,10 @@ export function CompressPdf() {
             key={k}
             type="button"
             onClick={() => setLevel(k)}
-            className={`rounded-xl border p-4 text-left transition ${level === k ? "border-brand-400 bg-brand-600/15 ring-1 ring-brand-400" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
+            className={`rounded-xl border p-4 text-left transition ${level === k ? "border-brand-400 bg-brand-600/15 ring-1 ring-brand-400" : "border-slate-200 bg-white hover:border-slate-300"}`}
           >
-            <p className="font-semibold text-white">{LEVELS[k].name}</p>
-            <p className="text-xs text-slate-400">{LEVELS[k].hint}</p>
+            <p className="font-semibold text-slate-900">{LEVELS[k].name}</p>
+            <p className="text-base text-slate-600">{LEVELS[k].hint}</p>
           </button>
         ))}
       </div>
@@ -306,9 +306,9 @@ export function CompressPdf() {
       </div>
       {result && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-5">
-          <p className="text-white">
+          <p className="text-slate-900">
             {formatBytes(file.size)} → <b>{formatBytes(result.blob.size)}</b>{" "}
-            {result.blob.size < file.size && <span className="text-emerald-300">(−{Math.round((1 - result.blob.size / file.size) * 100)}%)</span>}
+            {result.blob.size < file.size && <span className="text-emerald-700">(−{Math.round((1 - result.blob.size / file.size) * 100)}%)</span>}
           </p>
           <button type="button" className={btn} onClick={() => download(result.blob, result.name)}>
             <Download className="h-4 w-4" /> Download
@@ -358,13 +358,13 @@ export function RotatePdf() {
       <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
         {thumbs.map((url, i) => (
           <div key={i} className="space-y-1.5">
-            <div className={`${thumbBox} grid aspect-square place-items-center border-white/10 bg-slate-100`}>
+            <div className={`${thumbBox} grid aspect-square place-items-center border-slate-200 bg-slate-100`}>
               <img src={url} alt={`Page ${i + 1}`} className="max-h-full max-w-full transition-transform" style={{ transform: `rotate(${rot[i] ?? 0}deg)` }} />
-              <span className="absolute bottom-1 left-1 rounded bg-slate-950/80 px-1.5 text-[11px] font-bold text-white">{i + 1}</span>
+              <span className="absolute bottom-1 left-1 rounded bg-white px-1.5 text-xs font-bold text-slate-900">{i + 1}</span>
             </div>
             <div className="flex justify-center gap-1">
-              <button type="button" aria-label="Rotate left" onClick={() => turn(i, -90)} className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"><RotateCcw className="h-4 w-4" /></button>
-              <button type="button" aria-label="Rotate right" onClick={() => turn(i, 90)} className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"><RotateCw className="h-4 w-4" /></button>
+              <button type="button" aria-label="Rotate left" onClick={() => turn(i, -90)} className="rounded-lg p-1.5 text-slate-700 hover:bg-brand-50"><RotateCcw className="h-4 w-4" /></button>
+              <button type="button" aria-label="Rotate right" onClick={() => turn(i, 90)} className="rounded-lg p-1.5 text-slate-700 hover:bg-brand-50"><RotateCw className="h-4 w-4" /></button>
             </div>
           </div>
         ))}
@@ -421,14 +421,14 @@ export function OrganizePdf() {
       <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
         {order.map((pi, pos) => (
           <div key={pi} className="space-y-1.5">
-            <div className={`${thumbBox} border-white/10`}>
+            <div className={`${thumbBox} border-slate-200`}>
               {thumbs[pi] && <img src={thumbs[pi]} alt={`Page ${pi + 1}`} className="w-full" />}
-              <span className="absolute bottom-1 left-1 rounded bg-slate-950/80 px-1.5 text-[11px] font-bold text-white">{pos + 1}</span>
+              <span className="absolute bottom-1 left-1 rounded bg-white px-1.5 text-xs font-bold text-slate-900">{pos + 1}</span>
             </div>
             <div className="flex justify-center gap-0.5">
-              <button type="button" aria-label="Move left" onClick={() => move(pos, -1)} className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"><ArrowLeft className="h-4 w-4" /></button>
-              <button type="button" aria-label="Delete page" onClick={() => setOrder((v) => v.filter((x) => x !== pi))} className="rounded-lg p-1.5 text-rose-300 hover:bg-white/10"><Trash2 className="h-4 w-4" /></button>
-              <button type="button" aria-label="Move right" onClick={() => move(pos, 1)} className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"><ArrowRight className="h-4 w-4" /></button>
+              <button type="button" aria-label="Move left" onClick={() => move(pos, -1)} className="rounded-lg p-1.5 text-slate-700 hover:bg-brand-50"><ArrowLeft className="h-4 w-4" /></button>
+              <button type="button" aria-label="Delete page" onClick={() => setOrder((v) => v.filter((x) => x !== pi))} className="rounded-lg p-1.5 text-rose-700 hover:bg-brand-50"><Trash2 className="h-4 w-4" /></button>
+              <button type="button" aria-label="Move right" onClick={() => move(pos, 1)} className="rounded-lg p-1.5 text-slate-700 hover:bg-brand-50"><ArrowRight className="h-4 w-4" /></button>
             </div>
           </div>
         ))}
@@ -551,19 +551,19 @@ export function AddPageNumbers() {
         <label>
           <span className={label}>Position</span>
           <select className={input} value={pos} onChange={(e) => setPos(e.target.value as Pos)}>
-            <option className="bg-slate-900" value="bottom-center">Bottom centre</option>
-            <option className="bg-slate-900" value="bottom-right">Bottom right</option>
-            <option className="bg-slate-900" value="bottom-left">Bottom left</option>
-            <option className="bg-slate-900" value="top-center">Top centre</option>
-            <option className="bg-slate-900" value="top-right">Top right</option>
+            <option className="bg-white" value="bottom-center">Bottom centre</option>
+            <option className="bg-white" value="bottom-right">Bottom right</option>
+            <option className="bg-white" value="bottom-left">Bottom left</option>
+            <option className="bg-white" value="top-center">Top centre</option>
+            <option className="bg-white" value="top-right">Top right</option>
           </select>
         </label>
         <label>
           <span className={label}>Style</span>
           <select className={input} value={style} onChange={(e) => setStyle(e.target.value as typeof style)}>
-            <option className="bg-slate-900" value="n">1, 2, 3</option>
-            <option className="bg-slate-900" value="page-n">Page 1</option>
-            <option className="bg-slate-900" value="n-of-total">Page 1 of 10</option>
+            <option className="bg-white" value="n">1, 2, 3</option>
+            <option className="bg-white" value="page-n">Page 1</option>
+            <option className="bg-white" value="n-of-total">Page 1 of 10</option>
           </select>
         </label>
         <label>
@@ -635,19 +635,19 @@ export function WatermarkPdf() {
         </label>
         <label>
           <span className={label}>Colour</span>
-          <input type="color" className="h-[42px] w-full cursor-pointer rounded-lg border border-white/15 bg-white/5 p-1" value={color} onChange={(e) => setColor(e.target.value)} />
+          <input type="color" className="h-[42px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-1" value={color} onChange={(e) => setColor(e.target.value)} />
         </label>
         <label>
           <span className={label}>Transparency: {opacity}%</span>
-          <input type="range" min={5} max={90} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="w-full accent-indigo-500" />
+          <input type="range" min={5} max={90} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="w-full accent-slate-900" />
         </label>
         <label>
           <span className={label}>Size: {size}</span>
-          <input type="range" min={16} max={140} value={size} onChange={(e) => setSize(+e.target.value)} className="w-full accent-indigo-500" />
+          <input type="range" min={16} max={140} value={size} onChange={(e) => setSize(+e.target.value)} className="w-full accent-slate-900" />
         </label>
       </div>
-      <label className="flex items-center gap-2 text-sm text-slate-300">
-        <input type="checkbox" checked={diagonal} onChange={(e) => setDiagonal(e.target.checked)} className="h-4 w-4 accent-indigo-500" /> Diagonal across the page
+      <label className="flex items-center gap-2 text-base text-slate-700">
+        <input type="checkbox" checked={diagonal} onChange={(e) => setDiagonal(e.target.checked)} className="h-4 w-4 accent-slate-900" /> Diagonal across the page
       </label>
       {error && <Note error>{error}</Note>}
       <div className="flex items-center gap-3">

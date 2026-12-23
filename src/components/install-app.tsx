@@ -72,24 +72,24 @@ export function InstallApp() {
         <button
           type="button"
           onClick={androidInstall}
-          className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm font-medium text-white transition-colors hover:border-brand-400 hover:bg-brand-600/20"
+          className="inline-flex items-center min-h-16 cursor-pointer gap-3 rounded-full bg-white px-8 text-xl font-semibold text-slate-900 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-100"
         >
-          <AndroidMark className="h-4 w-4" />
-          Android
+          <AndroidMark className="h-6 w-6" />
+          Install on Android
         </button>
       </div>
-      <p className="mt-2 text-xs text-slate-400">
-        Android without Chrome install?{" "}
+      <p className="mt-5 text-lg">
+        Does the button not work?{" "}
         <button
           type="button"
           onClick={downloadApk}
-          className="font-medium text-brand-300 underline underline-offset-2 hover:text-brand-200"
+          className="cursor-pointer font-semibold underline decoration-2 underline-offset-4"
         >
-          Download the APK
+          Download the app file
         </button>
       </p>
       {installed && (
-        <p className="mt-2 text-xs font-medium text-emerald-400">
+        <p className="mt-2 text-lg font-semibold">
           App installed on this device.
         </p>
       )}

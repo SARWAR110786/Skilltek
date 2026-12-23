@@ -43,7 +43,7 @@ export default async function StudentQuizPage({
 
   return (
     <div>
-      <Link href="/student/quizzes" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600">
+      <Link href="/student/quizzes" className="mb-3 inline-flex items-center gap-1 text-base text-slate-500 hover:text-brand-600">
         <ArrowLeft className="h-4 w-4" /> Back to quizzes
       </Link>
 
@@ -53,9 +53,9 @@ export default async function StudentQuizPage({
         <>
           <PageHeader
             title={quiz.title}
-            subtitle={`${quiz.course.title} · ${quiz.questions.length} questions · ${quiz.totalMarks} marks · ${quiz.durationMinutes} min`}
+            subtitle={`${quiz.course.title}, ${quiz.questions.length} questions, ${quiz.totalMarks} marks, ${quiz.durationMinutes} min`}
           />
-          {quiz.description && <p className="mb-6 text-sm text-slate-500">{quiz.description}</p>}
+          {quiz.description && <p className="mb-6 text-base text-slate-500">{quiz.description}</p>}
           <QuizRunner action={submitQuiz} quizId={quiz.id} durationMinutes={quiz.durationMinutes}>
             <div className="space-y-4">
               {quiz.questions.map((qq, i) => (
@@ -65,7 +65,7 @@ export default async function StudentQuizPage({
                     <p className="font-medium text-slate-800">{qq.question.text}</p>
                     <div className="mt-3 space-y-2">
                       {optionsOf(qq.question).map(([key, label]) => (
-                        <label key={key} className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50">
+                        <label key={key} className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-base text-slate-700 transition hover:bg-slate-50">
                           <input type="radio" name={`q_${qq.questionId}`} value={key} className="h-4 w-4" />
                           <span><span className="font-medium">{key})</span> {label}</span>
                         </label>

@@ -60,7 +60,7 @@ export default async function TeacherAttendancePage({
     <div>
       <PageHeader title="Attendance" subtitle="Mark attendance for a course" />
       {(sp.error === "future" || (sp as any).future) && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-base text-red-700">
           Attendance cannot be marked for future dates.
         </div>
       )}

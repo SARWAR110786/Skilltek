@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, paperAdded, paperChanged, paperMarked, paperDeleted } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -182,17 +183,17 @@ async function deleteAssessment__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function createAssessment(...args: Parameters<typeof createAssessment__impl>) {
-  return guard(() => createAssessment__impl(...args));
+  return guard(() => recorded(paperAdded, args[0], () => createAssessment__impl(...args)));
 }
 
 export async function updateAssessment(...args: Parameters<typeof updateAssessment__impl>) {
-  return guard(() => updateAssessment__impl(...args));
+  return guard(() => recorded(paperChanged, args[0], () => updateAssessment__impl(...args)));
 }
 
 export async function saveAssessmentMarks(...args: Parameters<typeof saveAssessmentMarks__impl>) {
-  return guard(() => saveAssessmentMarks__impl(...args));
+  return guard(() => recorded(paperMarked, args[0], () => saveAssessmentMarks__impl(...args)));
 }
 
 export async function deleteAssessment(...args: Parameters<typeof deleteAssessment__impl>) {
-  return guard(() => deleteAssessment__impl(...args));
+  return guard(() => recorded(paperDeleted, args[0], () => deleteAssessment__impl(...args)));
 }

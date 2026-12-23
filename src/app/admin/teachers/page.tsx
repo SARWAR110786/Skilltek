@@ -1,4 +1,6 @@
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
+import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
 import { Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -86,25 +88,85 @@ export default async function TeachersPage({
     <div>
       <PageHeader
         title="Teachers"
-        subtitle={`${teachers.length} faculty member${teachers.length === 1 ? "" : "s"}`}
+        subtitle={`${teachers.length} teacher${teachers.length === 1 ? "" : "s"}`}
+        action={
+          <AddPanel title="Add a teacher" label="Add teacher" subtitle="This also makes the login" notice={error && <Alert tone="error">{error}</Alert>} id="add" open={Boolean(error) && sp.error !== "inuse"}>
+          {courses.length === 0 && (
+            <div className="px-5 pt-4">
+              <Alert tone="info">
+                No courses yet.{" "}
+                <Link href="/admin/courses" className="underline">
+                  Create a course
+                </Link>{" "}
+                before adding a teacher.
+              </Alert>
+            </div>
+          )}
+          <form action={createTeacher} className="grid gap-4 sm:grid-cols-2">
+            <Field label="Full name" required>
+              <Input
+                name="name"
+                required
+                minLength={2}
+                maxLength={80}
+                autoComplete="name"
+              />
+            </Field>
+            <Field label="Email" required>
+              <Input
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+              />
+            </Field>
+            <Field label="Password" hint="Set the teacher's login password (min 6 characters)" required>
+              <Input
+                name="password"
+                type="password"
+                minLength={6}
+                maxLength={72}
+                required
+                autoComplete="new-password"
+                placeholder="At least 6 characters"
+              />
+            </Field>
+            <Field label="Phone" required>
+              <NumericInput mode="phone" name="phone" required />
+            </Field>
+            <Field label="CNIC" required>
+              <NumericInput
+                mode="cnic"
+                name="cnic"
+                placeholder="35202-1234567-1"
+                required
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <span className="mb-1.5 block font-semibold text-slate-800">
+                Assign courses
+                <span className="ml-0.5 text-rose-600" aria-hidden="true">
+                  *
+                </span>
+              </span>
+              <CoursePicker courses={courses} />
+              <span className="mt-1 block text-sm text-slate-500">
+                Select one or more courses.
+              </span>
+            </div>
+            <div className="form-end">
+              <AskButton disabled={courses.length === 0} ask="Add this teacher?" yes="Yes, add teacher" review note="This makes a login for the teacher.">
+                Add teacher
+              </AskButton>
+            </div>
+          </form>
+        </AddPanel>
+        }
       />
 
-      {error && <Alert tone="error">{error}</Alert>}
-      {sp.created === "1" && <Alert tone="success">Teacher created successfully.</Alert>}
-      {sp.updated === "1" && <Alert tone="success">Teacher updated successfully.</Alert>}
-
-      {editing ? (
-        <Card className="mb-6">
-          <CardHeader
-            title="Edit Teacher"
-            subtitle={editing.user.name}
-            action={
-              <Link href="/admin/teachers">
-                <Button variant="ghost" size="sm">Cancel</Button>
-              </Link>
-            }
-          />
-          <form action={updateTeacher} className="grid gap-4 p-5 md:grid-cols-3">
+      {editing && (
+        <AddPanel key={editing.id} title="Edit teacher" subtitle={editing.user.name} back="/admin/teachers" notice={error && <Alert tone="error">{error}</Alert>}>
+          <form action={updateTeacher} className="grid gap-4 sm:grid-cols-2">
             <input type="hidden" name="id" value={editing.id} />
             <Field label="Full name" required>
               <Input
@@ -152,8 +214,8 @@ export default async function TeachersPage({
                 required
               />
             </Field>
-            <div className="md:col-span-3">
-              <span className="mb-1 block text-sm font-medium text-slate-700">
+            <div className="sm:col-span-2">
+              <span className="mb-1.5 block font-semibold text-slate-800">
                 Assign courses
                 <span className="ml-0.5 text-rose-600" aria-hidden="true">
                   *
@@ -163,105 +225,36 @@ export default async function TeachersPage({
                 courses={courses}
                 selected={editing.courses.map((c) => c.id)}
               />
-              <span className="mt-1 block text-xs text-slate-400">
+              <span className="mt-1 block text-sm text-slate-500">
                 Select one or more courses.
               </span>
             </div>
-            <div className="md:col-span-3">
-              <Button type="submit" disabled={courses.length === 0}>
+            <div className="form-end">
+              <AskButton disabled={courses.length === 0} ask="Save these changes?" yes="Yes, save" review>
                 Save changes
-              </Button>
+              </AskButton>
             </div>
           </form>
-        </Card>
-      ) : (
-        <Card className="mb-6">
-          <CardHeader title="Add New Teacher" subtitle="Creates a teacher login account and assigns courses" />
-          {courses.length === 0 && (
-            <div className="px-5 pt-4">
-              <Alert tone="info">
-                No courses yet.{" "}
-                <Link href="/admin/courses" className="underline">
-                  Create a course
-                </Link>{" "}
-                before adding a teacher.
-              </Alert>
-            </div>
-          )}
-          <form action={createTeacher} className="grid gap-4 p-5 md:grid-cols-3">
-            <Field label="Full name" required>
-              <Input
-                name="name"
-                required
-                minLength={2}
-                maxLength={80}
-                autoComplete="name"
-              />
-            </Field>
-            <Field label="Email" required>
-              <Input
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-              />
-            </Field>
-            <Field label="Password" hint="Set the teacher's login password (min 6 characters)" required>
-              <Input
-                name="password"
-                type="password"
-                minLength={6}
-                maxLength={72}
-                required
-                autoComplete="new-password"
-                placeholder="At least 6 characters"
-              />
-            </Field>
-            <Field label="Phone" required>
-              <NumericInput mode="phone" name="phone" required />
-            </Field>
-            <Field label="CNIC" required>
-              <NumericInput
-                mode="cnic"
-                name="cnic"
-                placeholder="35202-1234567-1"
-                required
-              />
-            </Field>
-            <div className="md:col-span-3">
-              <span className="mb-1 block text-sm font-medium text-slate-700">
-                Assign courses
-                <span className="ml-0.5 text-rose-600" aria-hidden="true">
-                  *
-                </span>
-              </span>
-              <CoursePicker courses={courses} />
-              <span className="mt-1 block text-xs text-slate-400">
-                Select one or more courses.
-              </span>
-            </div>
-            <div className="md:col-span-3">
-              <Button type="submit" disabled={courses.length === 0}>
-                Create Teacher
-              </Button>
-            </div>
-          </form>
-        </Card>
+        </AddPanel>
       )}
+
+      {error && <Alert tone="error">{error}</Alert>}
+      {sp.created === "1" && <Alert tone="success">Teacher created successfully.</Alert>}
+      {sp.updated === "1" && <Alert tone="success">Teacher updated successfully.</Alert>}
 
       {/* Search removed as requested */}
 
       {/* Download removed as requested */}
 
       <Card>
-        <CardHeader title="All Teachers" />
+        <CardHeader title="All teachers" />
         <Table head={["Teacher", "Courses", "Actions"]}>
           {teachers.map((t) => (
             <tr key={t.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
                 <p className="font-medium text-slate-800">{t.user.name}</p>
-                <p className="text-xs text-slate-400">{t.user.email}</p>
-                {t.cnic && <p className="text-xs text-slate-400">CNIC: {t.cnic}</p>}
+                <p className="text-sm text-slate-500">{t.user.email}</p>
+                {t.cnic && <p className="text-sm text-slate-500">CNIC: {t.cnic}</p>}
               </td>
               <td className="px-4 py-3">
                 {t.courses.length ? (
@@ -271,14 +264,14 @@ export default async function TeachersPage({
                     ))}
                   </div>
                 ) : (
-                  <span className="text-slate-400">—</span>
+                  <span className="text-slate-500">—</span>
                 )}
               </td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/admin/teachers?edit=${t.id}`}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-brand-600"
+                    className="btn-row"
                   >
                     Edit
                   </Link>
@@ -295,8 +288,8 @@ export default async function TeachersPage({
           ))}
           {teachers.length === 0 && (
             <tr>
-              <td colSpan={3} className="px-4 py-10 text-center text-sm text-slate-400">
-                "No teachers yet. Add your first teacher above."
+              <td colSpan={3} className="px-4 py-10 text-center text-base text-slate-500">
+                No teachers yet. Press Add teacher to begin.
               </td>
             </tr>
           )}

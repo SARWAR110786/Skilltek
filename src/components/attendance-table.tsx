@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
-import { Badge, Button, Card, CardHeader, Field, Input, Select, Table } from "@/components/ui";
+import { AskButton } from "@/components/ask";
+import { StatCard, Badge, Button, Card, CardHeader, Field, Input, Select, Table } from "@/components/ui";
 import { saveAttendance } from "@/lib/attendance-actions";
 
 type Row = {
@@ -15,23 +15,7 @@ type Row = {
 type StatusValue = "PRESENT" | "ABSENT" | "";
 
 const toggleBase =
-  "h-9 w-9 cursor-pointer rounded-lg text-sm font-bold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2";
-
-function SaveButton({ disabled }: { disabled: boolean }) {
-  const { pending } = useFormStatus();
-  return (
-    <Button
-      type="submit"
-      disabled={disabled || pending}
-      className={
-        "transition hover:shadow-md hover:ring-2 hover:ring-brand-200 " +
-        (pending ? "bg-brand-500 text-white" : "")
-      }
-    >
-      {pending ? "Saving…" : "Save attendance"}
-    </Button>
-  );
-}
+  "h-9 w-9 cursor-pointer rounded-lg text-base font-bold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2";
 
 export function AttendanceTable({
   courses,
@@ -77,7 +61,7 @@ export function AttendanceTable({
   return (
     <div className="space-y-6">
       {justSaved && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-base font-medium text-emerald-800">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -114,16 +98,16 @@ export function AttendanceTable({
         </form>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card><div className="p-4"><p className="text-xs font-medium uppercase tracking-wide text-slate-400">Present</p><p className="mt-1 text-2xl font-bold text-emerald-600">{present}</p></div></Card>
-        <Card><div className="p-4"><p className="text-xs font-medium uppercase tracking-wide text-slate-400">Absent</p><p className="mt-1 text-2xl font-bold text-rose-600">{absent}</p></div></Card>
-        <Card><div className="p-4"><p className="text-xs font-medium uppercase tracking-wide text-slate-400">Not marked</p><p className="mt-1 text-2xl font-bold text-slate-500">{unmarked}</p></div></Card>
+      <div className="grid grid-cols-3">
+        <StatCard label="Present" value={present} />
+        <StatCard label="Absent" value={absent} />
+        <StatCard label="Not marked" value={unmarked} />
       </div>
 
       <Card>
         <CardHeader
           title="Mark attendance"
-          subtitle="Choose Present or Absent for each student, then save once"
+          subtitle="Choose present or absent for each student, then save once"
           action={
             <div className="flex flex-wrap gap-2">
               <Button
@@ -151,16 +135,16 @@ export function AttendanceTable({
           <input type="hidden" name="courseId" value={courseId} />
           <input type="hidden" name="date" value={dateValue} />
           <input type="hidden" name="back" value={back} />
-          <Table head={["Student", "Roll No", "Status", "Mark Present / Absent"]}>
+          <Table head={["Student", "Roll no", "Status", "Mark present / absent"]}>
             {students.map((s) => {
               const status = statuses[s.id];
               return (
                 <tr key={s.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{s.name}</p>
-                    <p className="text-xs text-slate-400">{s.email}</p>
+                    <p className="text-sm text-slate-500">{s.email}</p>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600">{s.admissionNo}</td>
+                  <td className="px-4 py-3  text-sm text-slate-600">{s.admissionNo}</td>
                   <td className="px-4 py-3">
                     {status === "PRESENT" ? (
                       <Badge tone="green">Present</Badge>
@@ -209,7 +193,7 @@ export function AttendanceTable({
             })}
             {students.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-400">
+                <td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">
                   No students in this course.
                 </td>
               </tr>
@@ -224,10 +208,17 @@ export function AttendanceTable({
             />
           ))}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
-            <p className="text-sm text-slate-500">
+            <p className="text-base text-slate-500">
               {present + absent} of {students.length} marked
             </p>
-            <SaveButton disabled={students.length === 0} />
+            <AskButton
+              disabled={students.length === 0}
+              ask={`Save attendance for ${dateValue.split("-").reverse().join("/")}?`}
+              note={`${courses.find((c) => c.id === courseId)?.title ?? "Course"}: ${present} present, ${absent} absent${students.length - present - absent > 0 ? `, ${students.length - present - absent} not marked` : ""}.`}
+              yes="Yes, save"
+            >
+              Save attendance
+            </AskButton>
           </div>
         </form>
       </Card>

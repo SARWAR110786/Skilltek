@@ -1,4 +1,6 @@
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
+import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
 import { Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -158,28 +160,27 @@ export default async function ChallansPage({
 
   function actionCell(c: ChallanRow) {
     return (
-      <div className="flex min-w-[180px] flex-col items-stretch gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {c.status !== "PAID" && (
           <form action={markChallanPaid}>
             <input type="hidden" name="id" value={c.id} />
             <input type="hidden" name="back" value={currentBack} />
-            <Button type="submit" size="sm" className="w-full whitespace-nowrap">
-              Mark as Paid
-            </Button>
+            <AskButton
+              size="sm"
+              ask={`Mark ${formatCurrency(payableAmount(c))} as received?`}
+              note={`${c.student.user.name}, roll no ${c.student.admissionNo}. Challan ${c.challanNo}, ${periodOf(c).label}.`}
+              yes="Yes, mark as paid"
+            >
+              Mark as paid
+            </AskButton>
           </form>
         )}
-        <a
-          href={`/api/challan/${c.id}/pdf`}
-          target="_blank"
-          rel="noreferrer"
-          className="block whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-center text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-brand-600"
-        >
-          Generate Challan
+        <a href={`/api/challan/${c.id}/pdf`} target="_blank" rel="noreferrer" className="btn-row">
+          Open PDF
         </a>
         <ConfirmDelete
           action={deleteChallan}
-          message={`Delete challan ${c.challanNo} (${periodOf(c).label})? This cannot be undone.`}
-          triggerClassName="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50"
+          message={`Delete challan ${c.challanNo} of ${c.student.user.name} (${periodOf(c).label})? This cannot be undone.`}
           fields={
             <>
               <input type="hidden" name="id" value={c.id} />
@@ -187,8 +188,7 @@ export default async function ChallansPage({
             </>
           }
         >
-          <Trash2 className="h-3.5 w-3.5" />
-          Delete
+          <Trash2 className="h-4 w-4" />
         </ConfirmDelete>
       </div>
     );
@@ -199,7 +199,7 @@ export default async function ChallansPage({
       <form method="get" className="flex items-center gap-2">
         {query && <input type="hidden" name="q" value={query} />}
         {showAll && <input type="hidden" name="view" value="all" />}
-        <Select name="course" defaultValue={course} className="!w-auto !py-1.5 text-xs">
+        <Select aria-label="Course" name="course" defaultValue={course} className="!w-auto">
           <option value="">All courses</option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
@@ -219,59 +219,20 @@ export default async function ChallansPage({
     <div>
       <FinanceTabs active="challans" />
       <PageHeader
-        title="Fee Challans"
+        title="Fee challans"
         subtitle={
           selectedStudent
             ? `${scoped.length} challan${scoped.length === 1 ? "" : "s"} for ${selectedStudent.user.name}`
-            : `${studentsWithChallans.length} student${studentsWithChallans.length === 1 ? "" : "s"} with challans${courseTitle ? ` · ${courseTitle}` : ""}`
+            : `${studentsWithChallans.length} student${studentsWithChallans.length === 1 ? "" : "s"} with challans${courseTitle ? `, ${courseTitle}` : ""}`
         }
-      />
-
-      {error && <Alert tone="error">{error}</Alert>}
-      {createdCount > 0 && (
-        <Alert tone="success">
-          {createdCount === 1
-            ? "Challan created successfully."
-            : `${createdCount} challans created successfully.`}
-          {skippedCount > 0 &&
-            ` ${skippedCount} dropout/passout student${skippedCount === 1 ? " was" : "s were"} skipped.`}
-        </Alert>
-      )}
-      {sp.paid === "1" && <Alert tone="success">Payment recorded — challan marked as paid.</Alert>}
-      {sp.deleted === "1" && <Alert tone="success">Challan deleted successfully.</Alert>}
-
-      <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total Challans" value={scoped.length} />
-        <StatCard
-          label="Outstanding"
-          value={formatCurrency(outstanding)}
-          hint="Not yet received"
-          tone="amber"
-        />
-        <StatCard
-          label="Collected"
-          value={formatCurrency(collected)}
-          hint="Total received"
-          tone="green"
-        />
-        <StatCard
-          label="Overdue"
-          value={overdueCount}
-          hint="Past due date"
-          tone="red"
-        />
-      </div>
-
-      <Card className="mb-6">
-        <CardHeader
-          title="Issue New Challan"
-          subtitle="Create fee vouchers for one student or a whole course at once"
-        />
-        <form action={createChallan} className="grid gap-4 p-5 md:grid-cols-2">
-          <div className="md:col-span-2">
+      
+        action={
+          <AddPanel title="Issue a fee challan" subtitle="For one student or a whole course" label="Issue challans" id="add" notice={error && <Alert tone="error">{error}</Alert>} open={Boolean(error) && sp.error !== "inuse"}>
+        <form action={createChallan} className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
             {/* Not a <Field>: that wraps a <label>, which would hijack checkbox clicks. */}
             <div>
-              <span className="mb-1 block text-sm font-medium text-slate-700">
+              <span className="mb-1.5 block font-semibold text-slate-800">
                 Course &amp; students
               </span>
               <ChallanStudentPicker
@@ -285,7 +246,7 @@ export default async function ChallansPage({
                     courseId: s.courseId,
                   }))}
               />
-              <span className="mt-1 block text-xs text-slate-400">
+              <span className="mt-1 block text-sm text-slate-500">
                 Pick a course, then tick the students to bill (all are ticked by default). One
                 challan is created for each ticked student.
               </span>
@@ -309,10 +270,9 @@ export default async function ChallansPage({
               ))}
             </Select>
           </Field>
-          <div className="md:col-span-2">
+          <div className="sm:col-span-2">
             <Field
               label="Fees"
-              hint="Pick each fee from the list (Monthly Fee, Admission Fee, ID Card Fee, Exam Fee, …) and enter its amount. Use + to add more."
             >
               <FeeItems />
             </Field>
@@ -333,28 +293,65 @@ export default async function ChallansPage({
               placeholder="e.g. 500"
             />
           </Field>
-          <div className="flex items-end md:col-span-2 md:justify-end">
-            <Button type="submit">Generate Challans</Button>
+          <div className="form-end">
+            <AskButton ask="Issue these challans?" yes="Yes, issue challans" review note="Each student gets a challan in their portal.">Issue challans</AskButton>
           </div>
         </form>
-      </Card>
+      </AddPanel>
+        }
+      />
+
+      {error && <Alert tone="error">{error}</Alert>}
+      {createdCount > 0 && (
+        <Alert tone="success">
+          {createdCount === 1
+            ? "Challan created successfully."
+            : `${createdCount} challans created successfully.`}
+          {skippedCount > 0 &&
+            ` ${skippedCount} dropout/passout student${skippedCount === 1 ? " was" : "s were"} skipped.`}
+        </Alert>
+      )}
+      {sp.paid === "1" && <Alert tone="success">Payment recorded. The challan is marked as paid.</Alert>}
+      {sp.deleted === "1" && <Alert tone="success">Challan deleted successfully.</Alert>}
+
+      <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Total challans" value={scoped.length} />
+        <StatCard
+          label="Outstanding"
+          value={formatCurrency(outstanding)}
+          hint="Not yet received"
+          tone="amber"
+        />
+        <StatCard
+          label="Collected"
+          value={formatCurrency(collected)}
+          hint="Total received"
+          tone="green"
+        />
+        <StatCard
+          label="Overdue"
+          value={overdueCount}
+          hint="Past due date"
+          tone="red"
+        />
+      </div>
 
       {selectedStudent ? (
         <Card>
           <CardHeader
-            title={`Challans — ${selectedStudent.user.name}`}
-            subtitle={`${selectedStudent.admissionNo}${selectedStudent.course ? ` · ${selectedStudent.course.title}` : ""}`}
+            title={`Challans, ${selectedStudent.user.name}`}
+            subtitle={`${selectedStudent.admissionNo}${selectedStudent.course ? `, ${selectedStudent.course.title}` : ""}`}
             action={
               <Link
                 href={detailBack}
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+                className="btn-row"
               >
-                ← Back to list
+                Back to list
               </Link>
             }
           />
           {grouped.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-slate-400">
+            <p className="px-5 py-10 text-center text-base text-slate-500">
               No challans found for this student with the current filters.
             </p>
           ) : (
@@ -362,33 +359,33 @@ export default async function ChallansPage({
               {grouped.map(({ period, items }) => (
                 <div key={period.key}>
                   <div className="mb-2 flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-slate-700">{period.label}</h3>
-                    <Badge tone="gray">{items.length} challan{items.length === 1 ? "" : "s"}</Badge>
+                    <h3 className="text-base font-semibold text-slate-700">{period.label}</h3>
+                    <span className="text-slate-500">{items.length} challan{items.length === 1 ? "" : "s"}</span>
                   </div>
-                  <div className="overflow-hidden rounded-xl border border-slate-200">
-                    <Table head={["Challan No", "Particulars", "Amount", "Status", <span key="actions" className="inline-block min-w-[180px]">Actions</span>]}>
+                  <div className="same-cols overflow-hidden rounded-xl border border-slate-200">
+                    <Table head={["Challan no", "Particulars", "Amount", "Status", "Actions"]}>
                       {items.map((c) => {
                         const meta = CHALLAN_STATUS_META[c.status];
                         return (
                           <tr key={c.id} className="hover:bg-slate-50">
-                            <td className="px-4 py-3 font-mono text-xs text-slate-600">{c.challanNo}</td>
+                            <td className="px-4 py-3  text-sm text-slate-600">{c.challanNo}</td>
                             <td className="px-4 py-3 text-slate-600">{c.title}</td>
                             <td className="px-4 py-3 font-medium text-slate-800">
                               {formatCurrency(c.amount)}
                               {c.lateFee > 0 && (
-                                <p className="text-xs font-normal text-rose-500">
+                                <p className="text-sm font-normal text-rose-700">
                                   + {formatCurrency(c.lateFee)} late fee
                                 </p>
                               )}
                               {c.paidAmount > 0 && (
-                                <p className="text-xs font-normal text-emerald-600">
+                                <p className="text-sm font-normal text-emerald-700">
                                   {formatCurrency(c.paidAmount)} received
                                 </p>
                               )}
                             </td>
                             <td className="px-4 py-3">
                               <Badge tone={meta.tone}>{meta.label}</Badge>
-                              {isOverdue(c) && <p className="mt-1 text-xs text-rose-500">Overdue</p>}
+                              {isOverdue(c) && <p className="mt-1 text-sm text-rose-700">Overdue</p>}
                             </td>
                             <td className="px-4 py-3">{actionCell(c)}</td>
                           </tr>
@@ -403,36 +400,36 @@ export default async function ChallansPage({
         </Card>
       ) : showAll ? (
         <Card>
-          <CardHeader title="All Challans" action={searchBox} />
-          <Table head={["Student", "Particulars", "Amount", "Status", <span key="actions" className="inline-block min-w-[180px]">Actions</span>]}>
+          <CardHeader title="All challans" action={searchBox} />
+          <Table head={["Student", "Particulars", "Amount", "Status", "Actions"]}>
             {filtered.map((c) => {
               const meta = CHALLAN_STATUS_META[c.status];
               return (
                 <tr key={c.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{c.student.user.name}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-sm text-slate-500">
                       {c.student.admissionNo}
-                      {c.student.course ? ` · ${c.student.course.title}` : ""}
+                      {c.student.course ? `, ${c.student.course.title}` : ""}
                     </p>
                   </td>
                   <td className="px-4 py-3 text-slate-600">{c.title}</td>
                   <td className="px-4 py-3 font-medium text-slate-800">
                     {formatCurrency(c.amount)}
                     {c.lateFee > 0 && (
-                      <p className="text-xs font-normal text-rose-500">
+                      <p className="text-sm font-normal text-rose-700">
                         + {formatCurrency(c.lateFee)} late fee
                       </p>
                     )}
                     {c.paidAmount > 0 && (
-                      <p className="text-xs font-normal text-emerald-600">
+                      <p className="text-sm font-normal text-emerald-700">
                         {formatCurrency(c.paidAmount)} received
                       </p>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={meta.tone}>{meta.label}</Badge>
-                    {isOverdue(c) && <p className="mt-1 text-xs text-rose-500">Overdue</p>}
+                    {isOverdue(c) && <p className="mt-1 text-sm text-rose-700">Overdue</p>}
                   </td>
                   <td className="px-4 py-3">{actionCell(c)}</td>
                 </tr>
@@ -440,8 +437,8 @@ export default async function ChallansPage({
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">
-                  No challans yet. Issue one above to get started.
+                <td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">
+                  No challans yet. Press Issue challans to begin.
                 </td>
               </tr>
             )}
@@ -449,7 +446,7 @@ export default async function ChallansPage({
         </Card>
       ) : (
         <Card>
-          <CardHeader title="Students & Challans" action={searchBox} />
+          <CardHeader title="Challans by student" action={searchBox} />
           <Table head={["Student", "Challans", "Outstanding", "Actions"]}>
             {studentsWithChallans.map((s) => {
               const own = filtered.filter((c) => c.studentId === s.id);
@@ -461,18 +458,18 @@ export default async function ChallansPage({
                 <tr key={s.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{s.user.name}</p>
-                    <p className="text-xs text-slate-400">
-                      {s.admissionNo}{s.course ? ` · ${s.course.title}` : ""}
+                    <p className="text-sm text-slate-500">
+                      {s.admissionNo}{s.course ? `, ${s.course.title}` : ""}
                     </p>
                   </td>
                   <td className="px-4 py-3">
-                    <Badge tone="brand">{own.length}</Badge>
+                    {own.length}
                   </td>
                   <td className="px-4 py-3 font-medium text-slate-800">{formatCurrency(due)}</td>
                   <td className="px-4 py-3">
                     <Link
                       href={`/admin/challans?student=${s.id}${listQuery.toString() ? `&${listQuery}` : ""}`}
-                      className="inline-flex items-center rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-brand-600"
+                      className="btn-row"
                     >
                       View challans
                     </Link>
@@ -482,8 +479,8 @@ export default async function ChallansPage({
             })}
             {studentsWithChallans.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-400">
-                  No students with challans yet. Issue one above to get started.
+                <td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">
+                  No students with challans yet. Press Issue challans to begin.
                 </td>
               </tr>
             )}
@@ -491,20 +488,14 @@ export default async function ChallansPage({
           <div className="border-t border-slate-100 px-5 py-3 text-right">
             <Link
               href={allHref}
-              className="text-xs font-medium text-brand-600 hover:text-brand-700"
+              className="text-sm font-medium text-brand-600 hover:text-brand-700"
             >
-              View all challans →
+              See every challan in one list
             </Link>
           </div>
         </Card>
       )}
 
-      {!selectedStudent && !showAll && (
-        <p className="mt-3 text-xs text-slate-400">
-          Tip: open a student to see every challan issued to them, grouped by month, with options to
-          record payment, open the PDF or delete a challan.
-        </p>
-      )}
     </div>
   );
 }

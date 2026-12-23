@@ -12,7 +12,7 @@ export default async function StudentAssessmentsPage() {
   if (!student) {
     return (
       <Card>
-        <p className="p-10 text-center text-sm text-slate-500">
+        <p className="p-10 text-center text-base text-slate-500">
           Your student profile is not set up yet. Please contact the administration.
         </p>
       </Card>
@@ -43,11 +43,11 @@ export default async function StudentAssessmentsPage() {
   return (
     <div>
       <PageHeader
-        title="Assessments"
+        title="Results"
         subtitle="Results of your paper, verbal and practical tests"
       />
 
-      <div className="mb-6 grid gap-5 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-3">
         <StatCard label="Assessments" value={results.length} hint="In your course" />
         <StatCard label="Results" value={marked.length} hint="Marked so far" tone="green" />
         <StatCard
@@ -59,7 +59,7 @@ export default async function StudentAssessmentsPage() {
       </div>
 
       <Card>
-        <CardHeader title="Your Results" />
+        <CardHeader title="Your results" />
         <Table head={["Date", "Assessment", "Marks", "Result", "Remarks"]}>
           {results.map(({ a, m }) => {
             const pct = m?.status === "MARKED" ? percentOf(m.marks, a.totalMarks) : null;
@@ -68,11 +68,11 @@ export default async function StudentAssessmentsPage() {
                 <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDate(a.date)}</td>
                 <td className="px-4 py-3">
                   <p className="font-medium text-slate-800">{a.title}</p>
-                  <p className="text-xs text-slate-400">
-                    {a.type} · {a.course.title}
+                  <p className="text-sm text-slate-500">
+                    {a.type}, {a.course.title}
                   </p>
                   {a.description && (
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-500">{a.description}</p>
+                    <p className="mt-1 line-clamp-2 text-sm text-slate-500">{a.description}</p>
                   )}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-800">
@@ -89,13 +89,13 @@ export default async function StudentAssessmentsPage() {
                     <Badge tone="red">{MARK_STATUS_LABEL[m.status]}</Badge>
                   )}
                 </td>
-                <td className="px-4 py-3 text-sm text-slate-500">{m?.remarks ?? ""}</td>
+                <td className="px-4 py-3 text-base text-slate-500">{m?.remarks ?? ""}</td>
               </tr>
             );
           })}
           {results.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">
+              <td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">
                 No assessments yet.
               </td>
             </tr>

@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/structured-data";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
@@ -7,10 +8,11 @@ import { StoryCard } from "@/components/story-card";
 import { SocialButtons } from "@/components/social-links";
 
 export const metadata = {
-  title: "Student Success Stories · SkillTek Institute, Thatta",
+  title: "Student Stories and Reviews | SkillTek Institute, Thatta",
   description:
-    "Watch SkillTek students share how our IT and AI courses in Thatta helped them learn real skills, start freelancing and grow their careers.",
+    "Students of SkillTek Institute, Thatta, talk about their courses, teachers and results.",
   alternates: { canonical: "/testimonials" },
+  openGraph: { title: "Student Stories and Reviews | SkillTek Institute, Thatta", description: "Students of SkillTek Institute, Thatta, talk about their courses, teachers and results.", url: "/testimonials", siteName: "TheSkillTek.com", type: "website" as const, images: ["/og-image.jpg"] },
 };
 
 export const instant = false;
@@ -33,43 +35,21 @@ export default async function TestimonialsPage() {
 
   return (
     <div>
-      <PageHero
-        eyebrow="Success Stories"
-        title="Hear it from our students"
-        subtitle="Real SkillTek students sharing what they learned and where it took them."
-      />
-
-      <section className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
+      <Breadcrumbs trail={[["Student stories", "/testimonials"]]} />
+      <PageHero title="Student stories" subtitle="SkillTek students talk about what they learned." />
+      <section className="mx-auto max-w-[1280px] px-5 sm:px-8 py-14 lg:py-20">
         {stories.length === 0 ? (
-          <div className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center">
-            <p className="text-lg font-semibold text-white">Student stories are coming soon</p>
-            <p className="mt-2 text-sm text-slate-400">
-              Meanwhile, see our students&apos; work and updates on our social pages.
-            </p>
-            <SocialButtons className="mt-6 justify-center" />
+          <div className="border-t border-slate-300 pt-8">
+            <h2 className="text-3xl text-slate-900">The first stories are coming</h2>
+            <p className="mt-3 text-lg text-slate-600">Until then, see student work on our social pages.</p>
+            <SocialButtons className="mt-6" />
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-3 lg:grid-cols-4">
-            {stories.map((s) => (
-              <StoryCard key={s.id} story={s} />
-            ))}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {stories.map((s) => <StoryCard key={s.id} story={s} />)}
           </div>
         )}
-
-        <div className="mt-16 rounded-2xl border border-brand-400/20 bg-brand-600/10 p-8 text-center">
-          <h2 className="text-2xl font-bold text-white">Your story could be next</h2>
-          <p className="mx-auto mt-2 max-w-xl text-slate-400">
-            Join a SkillTek program and learn practical IT and AI skills in Thatta.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/admissions" className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
-              Apply now <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/courses" className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:border-brand-400">
-              View programs
-            </Link>
-          </div>
-        </div>
+        <Link href="/admissions" className="inline-flex min-h-14 items-center gap-3 rounded-lg bg-brand-600 px-7 font-semibold text-white transition-colors hover:bg-brand-700 mt-12">Apply for admission <ArrowRight className="h-5 w-5" /></Link>
       </section>
     </div>
   );

@@ -33,7 +33,7 @@ function rowsFor(rows: Row[], kind: "admission" | "service") {
         return (
           <tr key={e.id} className="align-top hover:bg-slate-50">
             <td className="px-4 py-3 font-medium text-slate-800">{e.name}</td>
-            <td className="px-4 py-3 text-xs text-slate-500">
+            <td className="px-4 py-3 text-sm text-slate-500">
               {e.phone && <div>{e.phone}</div>}
               {e.email && <div>{e.email}</div>}
               {!e.phone && !e.email && "—"}
@@ -41,16 +41,16 @@ function rowsFor(rows: Row[], kind: "admission" | "service") {
             <td className="px-4 py-3 text-slate-600">
               {(kind === "admission" ? e.course?.title : e.service) ?? "—"}
             </td>
-            <td className="max-w-xs px-4 py-3 text-xs text-slate-500">{e.message ?? "—"}</td>
-            <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
+            <td className="max-w-xs px-4 py-3 text-sm text-slate-500">{e.message ?? "—"}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-500">
               {formatDateTime(e.createdAt)}
             </td>
             <td className="px-4 py-3">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col items-start gap-1.5">
                 <Badge tone={st.tone}>{st.label}</Badge>
                 <form action={updateEnquiryStatus} className="flex items-center gap-1">
                   <input type="hidden" name="id" value={e.id} />
-                  <Select name="status" defaultValue={e.status} className="!w-auto !py-1 text-xs">
+                  <Select aria-label={`Status of ${e.name}`} name="status" defaultValue={e.status} className="!min-h-10 !w-auto !py-1">
                     {Object.entries(STATUS).map(([v, s]) => (
                       <option key={v} value={v}>
                         {s.label}
@@ -59,7 +59,7 @@ function rowsFor(rows: Row[], kind: "admission" | "service") {
                   </Select>
                   <button
                     type="submit"
-                    className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+                    className="btn-row"
                   >
                     Save
                   </button>
@@ -81,7 +81,7 @@ function rowsFor(rows: Row[], kind: "admission" | "service") {
       ...(rows.length === 0
         ? [
             <tr key="empty">
-              <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">
+              <td colSpan={7} className="px-4 py-10 text-center text-base text-slate-500">
                 {kind === "admission" ? "No admission forms yet." : "No service requests yet."}
               </td>
             </tr>,
@@ -92,7 +92,7 @@ function rowsFor(rows: Row[], kind: "admission" | "service") {
 
 function DownloadButtons({ type }: { type: "admission" | "service" }) {
   const cls =
-    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600";
+    "btn-row";
   return (
     <div className="flex shrink-0 gap-2">
       <a href={`/api/export/admissions?type=${type}&format=csv`} className={cls}>
@@ -118,20 +118,20 @@ export default async function AdmissionsPage() {
         subtitle={`${admissions.length} admission form${admissions.length === 1 ? "" : "s"} from the website`}
       />
 
-      <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">
         <StatCard label="New" value={count("NEW")} hint="Not contacted yet" tone="amber" />
         <StatCard label="Contacted" value={count("CONTACTED")} tone="blue" />
         <StatCard label="Admitted" value={count("ADMITTED")} tone="green" />
         <StatCard label="Closed" value={count("CLOSED")} tone="gray" />
       </div>
 
-      <Card className="mb-6">
+      <Card className="mb-5">
         <CardHeader
-          title="Admission Forms"
+          title="Admission forms"
           subtitle="Students who applied on the website"
           action={<DownloadButtons type="admission" />}
         />
-        <Table head={["Name", "Contact", "Program", "Message", "Received", "Status", ""]}>
+        <Table head={["Name", "Contact", "Program", "Message", "Received", "Status", "Actions"]}>
           {rowsFor(admissions, "admission")}
         </Table>
       </Card>
@@ -139,11 +139,11 @@ export default async function AdmissionsPage() {
       {services.length > 0 && (
         <Card>
           <CardHeader
-            title="Service Requests"
-            subtitle="From the Services page (website, marketing, automation…)"
+            title="Service requests"
+            subtitle="From the services page"
             action={<DownloadButtons type="service" />}
           />
-          <Table head={["Name", "Contact", "Service", "Message", "Received", "Status", ""]}>
+          <Table head={["Name", "Contact", "Service", "Message", "Received", "Status", "Actions"]}>
             {rowsFor(services, "service")}
           </Table>
         </Card>

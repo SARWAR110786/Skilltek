@@ -6,6 +6,14 @@
 const CDN = "https://cdn.jsdelivr.net/npm";
 const loaded = new Map<string, Promise<any>>();
 
+// Fingerprints of the exact library files. If a file on the CDN is ever changed, the browser refuses to run it.
+const SEAL: Record<string, string> = {
+  PDFLib: "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI",
+  JSZip: "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG",
+  qrcode: "sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k",
+  pdfjsLib: "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e",
+};
+
 function script(url: string, global: string): Promise<any> {
   const key = url;
   if (!loaded.has(key)) {
@@ -16,6 +24,8 @@ function script(url: string, global: string): Promise<any> {
         if (w[global]) return ok(w[global]);
         const s = document.createElement("script");
         s.src = url;
+        s.integrity = SEAL[global] ?? "";
+        s.crossOrigin = "anonymous";
         s.async = true;
         s.onload = () => (w[global] ? ok(w[global]) : fail(new Error(`${global} missing`)));
         s.onerror = () => {
@@ -39,7 +49,7 @@ export async function loadPdfJs() {
 }
 /** An ES module from the CDN, imported natively (kept out of the bundler) */
 export function esm(url: string): Promise<any> {
-  if (!loaded.has(url)) loaded.set(url, new Function("u", "return import(u)")(url));
+  if (!loaded.has(url)) loaded.set(url, import(/* webpackIgnore: true */ url));
   return loaded.get(url)!;
 }
 export const loadTransformers = () => esm(`${CDN}/@huggingface/transformers@3.5.1/+esm`);

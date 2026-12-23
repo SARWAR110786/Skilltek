@@ -461,3 +461,24 @@ model Setting {
   aiEnabled     Boolean  @default(false)
   updatedAt     DateTime @updatedAt
 }
+
+// ------------------------- ACTIVITY RECORD -------------------------
+
+// Who did what, and when. Rows are only ever added. There is no link to User on
+// purpose: the record must stay when an account or an item is deleted.
+model ActivityLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  userId    String
+  userName  String
+  userRole  String
+  area      String // e.g. "fees", "students"
+  action    String // e.g. "Marked as paid"
+  subject   String // e.g. "CH-2026-0001, Ali Khan (0001)"
+  detail    String?
+  removed   Boolean  @default(false)
+  amount    Float?
+
+  @@index([createdAt])
+  @@index([area, createdAt])
+}

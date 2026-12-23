@@ -1,75 +1,54 @@
 import { SOCIAL_LINKS } from "@/components/social-links";
+import { INSTITUTE } from "@/lib/institute";
 
-const SITE = "https://theskilltek.com";
+export const SITE = "https://theskilltek.com";
 
-const NAV_PAGES = [
-  { name: "Programs", path: "/courses", description: "IT & AI courses in Thatta" },
-  { name: "Admissions", path: "/admissions", description: "Apply online for admission" },
-  { name: "AI Tools", path: "/ai-tools", description: "Directory of the best AI tools" },
-  { name: "Success Stories", path: "/testimonials", description: "Student video reviews" },
-  { name: "Our Free Tools", path: "/free-tools", description: "Free typing test, image and PDF tools" },
-  { name: "Services", path: "/services", description: "Websites, marketing & AI automation" },
-  { name: "About Us", path: "/about", description: "About SkillTek Institute & Media Solutions" },
-  { name: "Verify Status", path: "/verify", description: "Verify a student or certificate" },
+/** Prints facts for search engines. "<" is escaped so text from the portal can never close the script tag. */
+export function JsonLd({ data }: { data: object }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
+
+// The main pages, in the order we would like to see them under the search result. Google decides.
+const PAGES = [
+  ["Courses", "/courses", "IT and AI courses open now"],
+  ["Admission", "/admissions", "Apply online in one minute"],
+  ["Student login", "/login", "Attendance, assignments, fees and results"],
+  ["AI tools", "/ai-tools", "Free and paid AI tools by work"],
+  ["Free tools", "/free-tools", "PDF, image and study tools"],
+  ["Verify status", "/verify", "Check a student or certificate"],
+  ["Student stories", "/testimonials", "Reviews from students"],
+  ["About", "/about", "Our team and teaching"],
 ];
 
-/**
- * Tells Google who SkillTek is (name, logo, contact, social profiles) so the
- * site, Facebook and Instagram are understood as one organisation.
- */
+/** Who SkillTek is: name, place, contact and social pages. "TheSkillTek.com" is the name we ask Google to show above the address. */
 export function StructuredData() {
-  const data = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "EducationalOrganization",
-        "@id": `${SITE}/#organization`,
-        name: "SkillTek Institute & Media Solutions",
-        alternateName: ["SkillTek", "The SkillTek", "theskilltek"],
-        url: SITE,
-        logo: `${SITE}/icons/icon-512.png`,
-        image: `${SITE}/og-image.jpg`,
-        description:
-          "IT & AI courses in Thatta, plus websites, digital marketing and AI automation for businesses.",
-        email: "theskilltek@gmail.com",
-        telephone: "+92-312-2098894",
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "Near Dargah Shah Mubeen, Beside Dr Luchman Clinic, Doctor Street",
-          addressLocality: "Thatta",
-          addressRegion: "Sindh",
-          addressCountry: "PK",
-        },
-        sameAs: SOCIAL_LINKS.map((s) => s.href),
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${SITE}/#website`,
-        url: SITE,
-        name: "SkillTek",
-        alternateName: ["SkillTek Institute", "The SkillTek", "theskilltek.com"],
-        publisher: { "@id": `${SITE}/#organization` },
-      },
-      // Main sections, to help Google pick sitelinks under the search result.
-      {
-        "@type": "ItemList",
-        "@id": `${SITE}/#navigation`,
-        name: "SkillTek main pages",
-        itemListElement: NAV_PAGES.map((p, i) => ({
-          "@type": "SiteNavigationElement",
-          position: i + 1,
-          name: p.name,
-          description: p.description,
-          url: `${SITE}${p.path}`,
-        })),
-      },
-    ],
-  };
   return (
-    <script
-      type="application/ld+json"
-      // JSON-LD must be raw JSON; the data above is static and trusted.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`,
+            name: "TheSkillTek.com",
+            alternateName: ["SkillTek", "SkillTek Institute", "TheSkillTek", "theskilltek.com"],
+            inLanguage: "en", publisher: { "@id": `${SITE}/#organization` },
+          },
+          {
+            "@type": ["EducationalOrganization", "LocalBusiness"], "@id": `${SITE}/#organization`,
+            name: INSTITUTE.name, alternateName: ["SkillTek", "TheSkillTek"], url: `${SITE}/`,
+            logo: `${SITE}/icons/icon-512.png`, image: `${SITE}/og-image.jpg`,
+            description: "Computer, IT and AI courses in Thatta, Sindh, with an online student portal.",
+            email: INSTITUTE.email, telephone: "+92-312-2098894", areaServed: ["Thatta", "Makli", "Sindh"],
+            address: { "@type": "PostalAddress", streetAddress: "Near Dargah Shah Mubeen, beside Dr Luchman Clinic, Doctor Street", addressLocality: "Thatta", addressRegion: "Sindh", addressCountry: "PK" },
+            sameAs: SOCIAL_LINKS.map((s) => s.href),
+          },
+          { "@type": "ItemList", "@id": `${SITE}/#pages`, name: "Main pages", itemListElement: PAGES.map(([name, path, description], i) => ({ "@type": "SiteNavigationElement", position: i + 1, name, description, url: `${SITE}${path}` })) },
+        ],
+      }}
     />
   );
+}
+
+export function Breadcrumbs({ trail }: { trail: [name: string, path: string][] }) {
+  return <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ...trail].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE}${path}` })) }} />;
 }

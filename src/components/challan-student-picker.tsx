@@ -90,7 +90,7 @@ export function ChallanStudentPicker({
 
   return (
     <div className="space-y-3">
-      <Select value={courseId} onChange={(e) => chooseCourse(e.target.value)} required>
+      <Select aria-label="Course" value={courseId} onChange={(e) => chooseCourse(e.target.value)} required>
         <option value="">Select course</option>
         {courses
           .filter((c) => counts.get(c.id))
@@ -107,7 +107,7 @@ export function ChallanStudentPicker({
       {courseId && (
         <div className="overflow-hidden rounded-xl border border-slate-200">
           <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-slate-50 px-3 py-2">
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+            <label className="flex cursor-pointer items-center gap-2 text-base font-medium text-slate-700">
               <input
                 type="checkbox"
                 className="h-4 w-4 accent-brand-600"
@@ -117,7 +117,7 @@ export function ChallanStudentPicker({
               />
               Select all{q ? " (shown)" : ""}
             </label>
-            <span className="text-xs text-slate-500">
+            <span className="text-sm text-slate-500">
               {checked.size} of {inCourse.length} selected
             </span>
             <div className="ml-auto w-full sm:w-56">
@@ -125,7 +125,7 @@ export function ChallanStudentPicker({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name or roll no"
-                className="py-1.5 text-xs"
+                className="py-1.5 text-sm"
               />
             </div>
           </div>
@@ -134,7 +134,7 @@ export function ChallanStudentPicker({
               <li key={s.id}>
                 <label
                   className={cn(
-                    "flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-slate-50",
+                    "flex cursor-pointer items-center gap-3 px-3 py-2 text-base hover:bg-slate-50",
                     checked.has(s.id) && "bg-brand-50/50",
                   )}
                 >
@@ -145,12 +145,12 @@ export function ChallanStudentPicker({
                     onChange={() => toggle(s.id)}
                   />
                   <span className="font-medium text-slate-800">{s.name}</span>
-                  <span className="text-xs text-slate-400">{s.admissionNo}</span>
+                  <span className="text-sm text-slate-500">{s.admissionNo}</span>
                 </label>
               </li>
             ))}
             {visible.length === 0 && (
-              <li className="px-3 py-6 text-center text-sm text-slate-400">
+              <li className="px-3 py-6 text-center text-base text-slate-500">
                 No students match your search.
               </li>
             )}
@@ -162,7 +162,7 @@ export function ChallanStudentPicker({
         <input key={id} type="hidden" name="studentIds" value={id} />
       ))}
       {courseId && checked.size === 0 && (
-        <p className="text-xs text-rose-600">Tick at least one student.</p>
+        <p className="text-sm text-rose-600">Tick at least one student.</p>
       )}
     </div>
   );

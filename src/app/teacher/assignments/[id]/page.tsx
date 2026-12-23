@@ -1,3 +1,5 @@
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { SmartFileInput } from "@/components/smart-file-input";
 import { notFound } from "next/navigation";
@@ -67,24 +69,23 @@ export default async function TeacherAssignmentDetailPage({
 
   return (
     <div>
-      <Link href="/teacher/assignments" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600">
+      <Link href="/teacher/assignments" className="mb-3 inline-flex items-center gap-1 text-base text-slate-500 hover:text-brand-600">
         <ArrowLeft className="h-4 w-4" /> Back to assignments
       </Link>
       <PageHeader
         title={assignment.title}
-        subtitle={`${assignment.course.title} · ${assignment.marks} marks${assignment.dueDate ? ` · due ${formatDate(assignment.dueDate)}` : ""}`}
+        subtitle={`${assignment.course.title}, ${assignment.marks} marks${assignment.dueDate ? `, due ${formatDate(assignment.dueDate)}` : ""}`}
         action={
           <div className="flex items-center gap-2">
             <form action={toggleAssignmentStatus}>
               <input type="hidden" name="id" value={assignment.id} />
-              <Button type="submit" variant={assignment.status === "ASSIGNED" ? "secondary" : "primary"}>
-                {assignment.status === "ASSIGNED" ? "Unassign" : "Assign to Students"}
-              </Button>
+              <AskButton variant={assignment.status === "ASSIGNED" ? "secondary" : "primary"} ask={assignment.status === "ASSIGNED" ? "Take this assignment back from students?" : "Give this assignment to students?"} note={assignment.course.title} yes={assignment.status === "ASSIGNED" ? "Yes, take it back" : "Yes, assign"}>
+                {assignment.status === "ASSIGNED" ? "Unassign" : "Assign to students"}
+              </AskButton>
             </form>
-            <form action={deleteAssignment}>
-              <input type="hidden" name="id" value={assignment.id} />
-              <Button type="submit" variant="danger"><Trash2 className="h-4 w-4" /> Delete</Button>
-            </form>
+            <ConfirmDelete action={deleteAssignment} message={`Delete assignment "${assignment.title}"? This cannot be undone.`} triggerClassName="btn-row min-h-11" fields={<input type="hidden" name="id" value={assignment.id} />}>
+              <Trash2 className="h-4 w-4" /> Delete
+            </ConfirmDelete>
           </div>
         }
       />
@@ -96,9 +97,70 @@ export default async function TeacherAssignmentDetailPage({
 
       <div className="mb-6"><Badge tone={assignment.status === "ASSIGNED" ? "green" : "gray"}>{assignment.status}</Badge></div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="mb-6">
+          <Card>
+            <CardHeader title="Submissions" subtitle={`${assignment.submissions.length} submitted`} />
+            <Table wide head={["Student", "Files", "Marks", "Submitted"]}>
+              {assignment.submissions.map((s) => (
+                <tr key={s.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-slate-800">{s.student.user.name}</p>
+                    {s.note && <p className="text-sm text-slate-500">{s.note}</p>}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-col gap-1">
+                      {s.files.map((f) => (
+                        <div key={f.id} className="flex items-center gap-2">
+                          <span className="max-w-[180px] truncate text-sm text-slate-600" title={f.fileName}>
+                            {f.fileName}
+                          </span>
+                          <a
+                            href={`/api/files/${f.id}?kind=submission&disposition=inline`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-brand-600"
+                            aria-label={`View ${f.fileName}`}
+                            title="View"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                          </a>
+                          <a
+                            href={`/api/files/${f.id}?kind=submission`}
+                            className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-brand-600"
+                            aria-label={`Download ${f.fileName}`}
+                            title="Download"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
+                      ))}
+                      {s.files.length === 0 && <span className="text-sm text-slate-500">No files</span>}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <form action={gradeSubmission} className="flex items-center gap-2">
+                      <input type="hidden" name="id" value={s.id} />
+                      <MarksSelect
+                        max={assignment.marks}
+                        defaultValue={s.marksObtained}
+                        className="!w-36"
+                      />
+                      <Button type="submit" size="sm">Save</Button>
+                    </form>
+                  </td>
+                  <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(s.submittedAt)}</td>
+                </tr>
+              ))}
+              {assignment.submissions.length === 0 && (
+                <tr><td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">No submissions yet.</td></tr>
+              )}
+            </Table>
+          </Card>
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Edit Assignment" />
+          <CardHeader title="Edit assignment" />
           <form action={updateAssignment} className="grid gap-4 p-5">
             <input type="hidden" name="id" value={assignment.id} />
             <Field label="Title"><Input name="title" defaultValue={assignment.title} required /></Field>
@@ -124,100 +186,38 @@ export default async function TeacherAssignmentDetailPage({
                 }
               />
             </Field>
-            <Field label="Description / Instructions">
+            <Field label="Description / instructions">
               <AiAssistTextarea name="description" kind="assignment" rows={3} defaultValue={assignment.description ?? ""} />
             </Field>
             <Field label="Add reference files">
               <SmartFileInput />
             </Field>
-            <Button type="submit"><CheckCircle2 className="h-4 w-4" /> Save Changes</Button>
+            <AskButton ask="Save these changes?" yes="Yes, save" review><CheckCircle2 className="h-4 w-4" /> Save changes</AskButton>
           </form>
         </Card>
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Reference Files" subtitle={`${assignment.attachments.length} file${assignment.attachments.length === 1 ? "" : "s"}`} />
+            <CardHeader title="Reference files" subtitle={`${assignment.attachments.length} file${assignment.attachments.length === 1 ? "" : "s"}`} />
             <ul className="divide-y divide-slate-100">
               {assignment.attachments.map((f) => (
                 <li key={f.id} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-800">{f.fileName}</p>
-                    <p className="text-xs text-slate-400">{(f.size / 1024).toFixed(1)} KB</p>
+                    <p className="truncate text-base font-medium text-slate-800">{f.fileName}</p>
+                    <p className="text-sm text-slate-500">{(f.size / 1024).toFixed(1)} KB</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <a href={`/api/files/${f.id}?kind=attachment`} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-brand-600" aria-label="Download">
+                    <a href={`/api/files/${f.id}?kind=attachment`} className="btn-row w-10 px-0" aria-label="Download">
                       <Download className="h-4 w-4" />
                     </a>
-                    <form action={deleteAssignmentAttachment}>
-                      <input type="hidden" name="id" value={f.id} />
-                      <button type="submit" className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Delete">
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </form>
+                    <ConfirmDelete action={deleteAssignmentAttachment} message={`Delete the file "${f.fileName}"? Students will not see it any more.`} fields={<input type="hidden" name="id" value={f.id} />}>
+                      <Trash2 className="h-4 w-4" />
+                    </ConfirmDelete>
                   </div>
                 </li>
               ))}
-              {assignment.attachments.length === 0 && <li className="p-6 text-center text-sm text-slate-400">No files attached.</li>}
+              {assignment.attachments.length === 0 && <li className="p-6 text-center text-base text-slate-500">No files attached.</li>}
             </ul>
-          </Card>
-
-          <Card>
-            <CardHeader title="Submissions" subtitle={`${assignment.submissions.length} submitted`} />
-            <Table head={["Student", "Files", "Marks", "Submitted"]}>
-              {assignment.submissions.map((s) => (
-                <tr key={s.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-slate-800">{s.student.user.name}</p>
-                    {s.note && <p className="text-xs text-slate-500">{s.note}</p>}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-col gap-1">
-                      {s.files.map((f) => (
-                        <div key={f.id} className="flex items-center gap-2">
-                          <span className="max-w-[180px] truncate text-xs text-slate-600" title={f.fileName}>
-                            {f.fileName}
-                          </span>
-                          <a
-                            href={`/api/files/${f.id}?kind=submission&disposition=inline`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
-                            aria-label={`View ${f.fileName}`}
-                            title="View"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                          </a>
-                          <a
-                            href={`/api/files/${f.id}?kind=submission`}
-                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
-                            aria-label={`Download ${f.fileName}`}
-                            title="Download"
-                          >
-                            <Download className="h-3.5 w-3.5" />
-                          </a>
-                        </div>
-                      ))}
-                      {s.files.length === 0 && <span className="text-xs text-slate-400">No files</span>}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <form action={gradeSubmission} className="flex items-center gap-2">
-                      <input type="hidden" name="id" value={s.id} />
-                      <MarksSelect
-                        max={assignment.marks}
-                        defaultValue={s.marksObtained}
-                        className="w-24 px-2 py-1 text-xs"
-                      />
-                      <Button type="submit" size="sm">Save</Button>
-                    </form>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(s.submittedAt)}</td>
-                </tr>
-              ))}
-              {assignment.submissions.length === 0 && (
-                <tr><td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-400">No submissions yet.</td></tr>
-              )}
-            </Table>
           </Card>
         </div>
       </div>

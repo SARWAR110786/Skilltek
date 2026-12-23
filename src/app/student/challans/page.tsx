@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guard";
 import { Card, CardHeader, PageHeader, Badge, Table } from "@/components/ui";
 import { formatCurrency } from "@/lib/utils";
-import { CHALLAN_STATUS_META } from "@/lib/challan";
+import { CHALLAN_STATUS_META, monthName } from "@/lib/challan";
 
 async function getData(userId: string) {
   await connection();
@@ -26,7 +26,7 @@ export default async function StudentChallansPage() {
   if (!student) {
     return (
       <Card>
-        <p className="p-10 text-center text-sm text-slate-500">
+        <p className="p-10 text-center text-base text-slate-500">
           Your student profile is not set up yet. Please contact the administration.
         </p>
       </Card>
@@ -36,18 +36,21 @@ export default async function StudentChallansPage() {
   return (
     <div>
       <PageHeader
-        title="Fee Challans"
-        subtitle={`${student.admissionNo} · ${student.course?.title ?? "No course assigned"}`}
+        title="Fees"
+        subtitle={`${student.admissionNo}, ${student.course?.title ?? "No course assigned"}`}
       />
 
       <Card>
-        <CardHeader title="Your Challans" />
+        <CardHeader title="Your fee slips" />
         <Table head={["Particulars", "Amount", "Status", "Actions"]}>
               {challans.map((c) => {
                 const meta = CHALLAN_STATUS_META[c.status];
                 return (
                   <tr key={c.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 text-slate-600">{c.title}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-slate-800">{c.title}</p>
+                      {c.feeMonth != null && c.feeYear != null && <p className="text-sm text-slate-500">{monthName(c.feeMonth - 1)} {c.feeYear}</p>}
+                    </td>
                     <td className="px-4 py-3 font-medium text-slate-800">
                       {formatCurrency(c.amount)}
                     </td>
@@ -59,9 +62,9 @@ export default async function StudentChallansPage() {
                         href={`/api/challan/${c.id}/pdf`}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-brand-600"
+                        className="btn-row"
                       >
-                        Download Challan
+                        Download
                       </a>
                     </td>
                   </tr>
@@ -69,7 +72,7 @@ export default async function StudentChallansPage() {
               })}
               {challans.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-400">
+                  <td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">
                     No fee challans issued yet.
                   </td>
                 </tr>

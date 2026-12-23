@@ -27,7 +27,7 @@ export default async function StudentAssignmentsPage() {
     return (
       <div>
         <PageHeader title="Assignments" />
-        <Card><p className="p-10 text-center text-sm text-slate-500">You are not enrolled in a course yet.</p></Card>
+        <Card><p className="p-10 text-center text-base text-slate-500">You are not enrolled in a course yet.</p></Card>
       </div>
     );
   }
@@ -47,13 +47,13 @@ export default async function StudentAssignmentsPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 p-5">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-slate-800">{a.title}</h3>
+                    <h2 className="text-lg font-semibold text-slate-900">{a.title}</h2>
                     <Badge tone={graded ? "brand" : submitted ? "green" : "amber"}>
-                      {graded ? `Graded · ${submission.marksObtained}/${a.marks}` : submitted ? "Submitted" : "Pending"}
+                      {graded ? `Graded, ${submission.marksObtained}/${a.marks}` : submitted ? "Submitted" : "Pending"}
                     </Badge>
                   </div>
-                  {a.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{a.description}</p>}
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                  {a.description && <p className="mt-1 line-clamp-2 text-base text-slate-500">{a.description}</p>}
+                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
                     <span className="inline-flex items-center gap-1"><CalendarClock className="h-3.5 w-3.5" /> {a.dueDate ? `Due ${formatDate(a.dueDate)}` : "No deadline"}</span>
                     <span>{a.marks} marks</span>
                     {a._count.attachments > 0 && (
@@ -64,16 +64,16 @@ export default async function StudentAssignmentsPage() {
                 </div>
                 <Link
                   href={`/student/assignments/${a.id}`}
-                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
+                  className="rounded-lg bg-brand-600 px-4 py-2 text-base font-medium text-white transition hover:bg-brand-700"
                 >
-                  {submitted ? "View Result" : "Open"}
+                  {submitted ? "View result" : "Open"}
                 </Link>
               </div>
             </Card>
           );
         })}
         {assignments.length === 0 && (
-          <Card><p className="p-10 text-center text-sm text-slate-400">No assignments yet.</p></Card>
+          <Card><p className="p-10 text-center text-base text-slate-500">No assignments yet.</p></Card>
         )}
       </div>
     </div>

@@ -1,19 +1,17 @@
-import Link from "next/link";
 import { plainText } from "@/lib/rich-text";
-import { formatDate } from "@/lib/utils";
+import { Breadcrumbs, JsonLd, SITE } from "@/components/structured-data";
 import { connection } from "next/server";
-import { ArrowRight, Clock } from "lucide-react";
+import { courseRows } from "@/lib/course-rows";
 import { prisma } from "@/lib/prisma";
+import { CourseTable } from "@/components/course-table";
 import { PageHero } from "@/components/page-hero";
-import { Reveal } from "@/components/reveal";
-import { courseWebsite } from "@/lib/course-sites";
-import { ProgramInfo } from "@/components/program-info";
 
 export const metadata = {
-  title: "IT & AI Courses in Thatta · SkillTek Institute",
+  title: "IT and AI Courses in Thatta | SkillTek Institute",
   description:
-    "Computer and IT courses in Thatta: Certificate in Information Technology (day and night batch) and Agentic AI & Automation. See duration, details and apply online.",
+    "See the computer, IT and AI courses open now at SkillTek Institute, Thatta. Read what each course covers, how long it takes, and apply online.",
   alternates: { canonical: "/courses" },
+  openGraph: { title: "IT and AI Courses in Thatta | SkillTek Institute", description: "See the computer, IT and AI courses open now at SkillTek Institute, Thatta. Read what each course covers, how long it takes, and apply online.", url: "/courses", siteName: "TheSkillTek.com", type: "website" as const, images: ["/og-image.jpg"] },
 };
 
 // Reads live data through connection(); allow this segment to block.
@@ -36,69 +34,15 @@ export default async function CoursesPage() {
 
   return (
     <div>
-      <PageHero
-        eyebrow="Programs"
-        title="Our Courses"
-        subtitle="Industry-focused programs designed to make you job-ready."
-      />
-
-      <section className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
+      <Breadcrumbs trail={[["Courses", "/courses"]]} />
+      {courses.length > 0 && <JsonLd data={{ "@context": "https://schema.org", "@graph": courses.map((c) => ({ "@type": "Course", name: c.title, description: plainText(c.description ?? "").replace(/\s+/g, " ").slice(0, 500) || c.title, url: `${SITE}/courses`, provider: { "@id": `${SITE}/#organization` }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Onsite", courseWorkload: `P${c.durationMonths}M`, location: { "@id": `${SITE}/#organization` } } })) }} />}
+      <PageHero title="Courses" subtitle="Choose what you want to learn. Every course gives you a roll number and a student login." />
+      <section className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8 lg:py-20">
+        <h2 className="sr-only">All courses</h2>
         {courses.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-12 text-center text-slate-500">
-            No courses published yet. Please check back soon.
-          </p>
+          <p className="text-lg text-slate-600">New courses are coming. Message us on WhatsApp to hear first.</p>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((c, i) => (
-              <Reveal key={c.id} delay={i * 80} className="h-full">
-                <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-colors hover:border-brand-500/40 hover:bg-white/[0.05]">
-                  {/* Fixed-height title and 3-line description keep every
-                      card the same size; "More info" shows the full text. */}
-                  <h3
-                    className="line-clamp-2 min-h-[3.5rem] text-lg font-semibold leading-7 text-white"
-                    title={c.title}
-                  >
-                    {c.title}
-                  </h3>
-                  <p className="mt-1 line-clamp-3 min-h-[4.5rem] flex-1 text-sm leading-6 text-slate-400">
-                    {plainText(c.description ?? "") || "Comprehensive training program."}
-                  </p>
-                  <div className="mt-4 flex items-center gap-4 text-xs text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" /> {c.durationMonths} months
-                    </span>
-                  </div>
-                  {courseWebsite(c.title) && (
-                    <a
-                      href={courseWebsite(c.title)!.url}
-                      target="_blank"
-                      rel="noopener"
-                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-brand-300 hover:text-brand-200"
-                    >
-                      Course website: {courseWebsite(c.title)!.label} ↗
-                    </a>
-                  )}
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-                    <ProgramInfo
-                      title={c.title}
-                      description={c.description ?? "Comprehensive training program."}
-                      durationMonths={c.durationMonths}
-                      code={c.code}
-                      startLabel={c.startDate ? formatDate(c.startDate) : null}
-                      endLabel={c.endDate ? formatDate(c.endDate) : null}
-                      website={courseWebsite(c.title)}
-                    />
-                    <Link
-                      href="/admissions"
-                      className="inline-flex items-center gap-1 text-sm font-medium text-brand-300 hover:text-brand-200"
-                    >
-                      Apply <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <div id="course-table"><CourseTable courses={courseRows(courses)} /></div>
         )}
       </section>
     </div>

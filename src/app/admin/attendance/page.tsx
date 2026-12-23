@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { AddPanel } from "@/components/add-panel";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guard";
 import { Card, CardHeader, PageHeader } from "@/components/ui";
@@ -56,15 +57,7 @@ export default async function AdminAttendancePage({
 
   return (
     <div>
-      <PageHeader title="Attendance" subtitle="Mark and review attendance course-wise" />
-      {(sp.error === "future" || (sp as any).future) && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
-          Attendance cannot be marked for future dates.
-        </div>
-      )}
-
-      <Card className="mb-6">
-        <CardHeader title="Download attendance" subtitle="Export a single day or a whole month as CSV or PDF" />
+      <PageHeader title="Attendance" subtitle="Mark and review attendance course-wise" action={<AddPanel title="Download attendance" subtitle="One day or a whole month" label="Download" icon="download">
         <div className="p-5">
           <DownloadForm
             action="/api/export/attendance"
@@ -96,7 +89,13 @@ export default async function AdminAttendancePage({
             ]}
           />
         </div>
-      </Card>
+        </AddPanel>} />
+      {(sp.error === "future" || (sp as any).future) && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-base text-red-700">
+          Attendance cannot be marked for future dates.
+        </div>
+      )}
+
 
       <AttendanceTable
         key={`${courseId}-${dateValue}`}

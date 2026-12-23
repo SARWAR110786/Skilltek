@@ -70,11 +70,11 @@ export function ImageCompressor() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
       <div className={`${panel} space-y-5`}>
-        <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/15 bg-white/[0.02] px-4 py-10 text-center transition hover:border-brand-400">
-          <Upload className="h-8 w-8 text-brand-300" />
-          <span className="mt-3 font-semibold text-white">{file ? file.name : "Choose an image"}</span>
-          <span className="mt-1 text-xs text-slate-400">
-            {file ? formatBytes(file.size) : "JPG, PNG or WebP · stays on your device"}
+        <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-10 text-center transition hover:border-brand-400">
+          <Upload className="h-8 w-8 text-brand-600" />
+          <span className="mt-3 font-semibold text-slate-900">{file ? file.name : "Choose an image"}</span>
+          <span className="mt-1.5 text-base text-slate-700">
+            {file ? formatBytes(file.size) : "JPG, PNG or WebP. Stays on your device"}
           </span>
           <input
             type="file"
@@ -88,7 +88,7 @@ export function ImageCompressor() {
             }}
           />
         </label>
-        {error && <p className="text-sm text-rose-300">{error}</p>}
+        {error && <p className="text-base text-rose-700">{error}</p>}
         <div>
           <span className={label}>Quality: {quality}%</span>
           <input
@@ -98,7 +98,7 @@ export function ImageCompressor() {
             value={quality}
             disabled={format === "image/png"}
             onChange={(e) => setQuality(+e.target.value)}
-            className="w-full accent-indigo-500"
+            className="w-full accent-slate-900"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -106,7 +106,7 @@ export function ImageCompressor() {
             <span className={label}>Max width (px)</span>
             <select className={input} value={maxW} onChange={(e) => setMaxW(+e.target.value)}>
               {[600, 800, 1080, 1280, 1600, 1920, 2560, 4096].map((v) => (
-                <option key={v} value={v} className="bg-slate-900">
+                <option key={v} value={v} className="bg-white">
                   {v}
                 </option>
               ))}
@@ -115,9 +115,9 @@ export function ImageCompressor() {
           <label>
             <span className={label}>Format</span>
             <select className={input} value={format} onChange={(e) => setFormat(e.target.value as typeof format)}>
-              <option value="image/jpeg" className="bg-slate-900">JPG</option>
-              <option value="image/webp" className="bg-slate-900">WebP</option>
-              <option value="image/png" className="bg-slate-900">PNG</option>
+              <option value="image/jpeg" className="bg-white">JPG</option>
+              <option value="image/webp" className="bg-white">WebP</option>
+              <option value="image/png" className="bg-white">PNG</option>
             </select>
           </label>
         </div>
@@ -127,11 +127,11 @@ export function ImageCompressor() {
         {out ? (
           <>
             <img src={out.url} alt="Compressed preview" className="max-h-80 w-full rounded-lg object-contain" />
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-              <p className="text-slate-300">
-                {out.w} × {out.h}px · <b className="text-white">{formatBytes(out.size)}</b>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-base">
+              <p className="text-slate-700">
+                {out.w} × {out.h}px · <b className="text-slate-900">{formatBytes(out.size)}</b>
                 {file && out.size < file.size && (
-                  <span className="ml-2 text-emerald-300">−{Math.round((1 - out.size / file.size) * 100)}%</span>
+                  <span className="ml-2 text-emerald-700">−{Math.round((1 - out.size / file.size) * 100)}%</span>
                 )}
               </p>
               <a href={out.url} download={out.name} className={btn}>
@@ -140,7 +140,7 @@ export function ImageCompressor() {
             </div>
           </>
         ) : (
-          <p className="m-auto py-16 text-center text-sm text-slate-500">Your compressed image will appear here.</p>
+          <p className="m-auto py-16 text-center text-base text-slate-600">Your compressed image will appear here.</p>
         )}
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, topPublished, topRemoved } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -117,9 +118,9 @@ async function unpublishTopStudents__impl(formData: FormData) {
 
 // Friendly errors instead of the crash page (see lib/safe-action.ts).
 export async function publishTopStudents(...args: Parameters<typeof publishTopStudents__impl>) {
-  return guard(() => publishTopStudents__impl(...args));
+  return guard(() => recorded(topPublished, args[0], () => publishTopStudents__impl(...args)));
 }
 
 export async function unpublishTopStudents(...args: Parameters<typeof unpublishTopStudents__impl>) {
-  return guard(() => unpublishTopStudents__impl(...args));
+  return guard(() => recorded(topRemoved, args[0], () => unpublishTopStudents__impl(...args)));
 }

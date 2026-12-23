@@ -1,3 +1,4 @@
+import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { SmartFileInput } from "@/components/smart-file-input";
 import { notFound } from "next/navigation";
@@ -40,12 +41,12 @@ export default async function StudentAssignmentPage({
 
   return (
     <div>
-      <Link href="/student/assignments" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600">
+      <Link href="/student/assignments" className="mb-3 inline-flex items-center gap-1 text-base text-slate-500 hover:text-brand-600">
         <ArrowLeft className="h-4 w-4" /> Back to assignments
       </Link>
       <PageHeader
         title={assignment.title}
-        subtitle={`${assignment.course.title} · ${assignment.marks} marks${assignment.dueDate ? ` · due ${formatDate(assignment.dueDate)}` : ""}`}
+        subtitle={`${assignment.course.title}, ${assignment.marks} marks${assignment.dueDate ? `, due ${formatDate(assignment.dueDate)}` : ""}`}
       />
 
       {sp.submitted && <Alert tone="success">Your submission has been saved.</Alert>}
@@ -59,24 +60,24 @@ export default async function StudentAssignmentPage({
         <div className="space-y-6">
           <Card>
             <CardHeader title="Instructions" subtitle={`By ${assignment.teacher.user.name}`} />
-            <p className="whitespace-pre-line p-5 text-sm text-slate-600">{assignment.description ?? "No instructions provided."}</p>
+            <p className="whitespace-pre-line p-5 text-base text-slate-600">{assignment.description ?? "No instructions provided."}</p>
           </Card>
 
           <Card>
-            <CardHeader title="Reference Files" subtitle={`${assignment.attachments.length} file${assignment.attachments.length === 1 ? "" : "s"}`} />
+            <CardHeader title="Reference files" subtitle={`${assignment.attachments.length} file${assignment.attachments.length === 1 ? "" : "s"}`} />
             <ul className="divide-y divide-slate-100">
               {assignment.attachments.map((f) => (
                 <li key={f.id} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-800">{f.fileName}</p>
-                    <p className="text-xs text-slate-400">{(f.size / 1024).toFixed(1)} KB</p>
+                    <p className="truncate text-base font-medium text-slate-800">{f.fileName}</p>
+                    <p className="text-sm text-slate-500">{(f.size / 1024).toFixed(1)} KB</p>
                   </div>
-                  <a href={`/api/files/${f.id}?kind=attachment`} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-brand-600" aria-label="Download">
+                  <a href={`/api/files/${f.id}?kind=attachment`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-brand-600" aria-label="Download">
                     <Download className="h-4 w-4" />
                   </a>
                 </li>
               ))}
-              {assignment.attachments.length === 0 && <li className="p-6 text-center text-sm text-slate-400">No files attached.</li>}
+              {assignment.attachments.length === 0 && <li className="p-6 text-center text-base text-slate-500">No files attached.</li>}
             </ul>
           </Card>
         </div>
@@ -84,7 +85,7 @@ export default async function StudentAssignmentPage({
         <div className="space-y-6">
           {submission ? (
             <Card>
-              <CardHeader title="Your Result" subtitle={`Submitted ${formatDateTime(submission.submittedAt)}`} />
+              <CardHeader title="Your result" subtitle={`Submitted ${formatDateTime(submission.submittedAt)}`} />
               <div className="flex flex-col items-center gap-4 p-8 text-center">
                 <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
                   <Award className="h-8 w-8" />
@@ -92,25 +93,25 @@ export default async function StudentAssignmentPage({
                 {submission.marksObtained === null || submission.marksObtained === undefined ? (
                   <>
                     <p className="text-lg font-semibold text-slate-800">Awaiting evaluation</p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-base text-slate-500">
                       Your submission is recorded. Marks will appear once your teacher evaluates them.
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="text-sm text-slate-500">You scored</p>
+                    <p className="text-base text-slate-500">You scored</p>
                     <p className="text-4xl font-bold text-slate-900">
                       {submission.marksObtained}
-                      <span className="text-2xl font-medium text-slate-400">/{assignment.marks}</span>
+                      <span className="text-2xl font-medium text-slate-500">/{assignment.marks}</span>
                     </p>
-                    <p className="text-sm text-slate-500">out of {assignment.marks} marks</p>
+                    <p className="text-base text-slate-500">out of {assignment.marks} marks</p>
                   </>
                 )}
               </div>
             </Card>
           ) : (
             <Card>
-              <CardHeader title="Submit Assignment" subtitle="Upload one or more files" />
+              <CardHeader title="Submit assignment" subtitle="Upload one or more files" />
               <form action={submitAssignment} className="space-y-4 p-5">
                 <input type="hidden" name="assignmentId" value={assignment.id} />
                 <Field label="Note (optional)">
@@ -119,9 +120,9 @@ export default async function StudentAssignmentPage({
                 <Field label="Files" hint="Select multiple files if needed">
                   <SmartFileInput />
                 </Field>
-                <Button type="submit">
+                <AskButton ask="Send this work to your teacher?" yes="Yes, send" review>
                   <Upload className="h-4 w-4" /> Submit
-                </Button>
+                </AskButton>
               </form>
             </Card>
           )}

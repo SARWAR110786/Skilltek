@@ -2,6 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
+import { recorded, questionDeleted } from "@/lib/activity";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -99,5 +100,5 @@ export async function updateBankQuestion(...args: Parameters<typeof updateBankQu
 }
 
 export async function deleteBankQuestion(...args: Parameters<typeof deleteBankQuestion__impl>) {
-  return guard(() => deleteBankQuestion__impl(...args));
+  return guard(() => recorded(questionDeleted, args[0], () => deleteBankQuestion__impl(...args)));
 }
