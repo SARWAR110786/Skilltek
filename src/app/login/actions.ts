@@ -1,11 +1,10 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE, signSession, homeForRole } from "@/lib/auth";
-import { rateLimit } from "@/lib/rate-limit";
 
 export type LoginState = { error?: string; redirectTo?: string };
 
@@ -41,29 +40,6 @@ async function doLogin(formData: FormData): Promise<LoginState> {
   // bcrypt only uses the first 72 bytes; cap input to avoid wasted CPU.
   if (email.length > 254 || password.length > 200) {
     return { error: "Invalid email or password." };
-  }
-
-  const hdrs = await headers();
-  const ip =
-    hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    hdrs.get("x-real-ip") ||
-    "unknown";
-
-  const ipLimit = rateLimit(`login:ip:${ip}`, 10, 5 * 60_000);
-  if (!ipLimit.ok) {
-    return {
-      error: `Too many attempts. Please try again in ${Math.ceil(
-        ipLimit.retryAfterSeconds / 60,
-      )} minute(s).`,
-    };
-  }
-  const emailLimit = rateLimit(`login:email:${email}`, 5, 10 * 60_000);
-  if (!emailLimit.ok) {
-    return {
-      error: `Too many attempts for this account. Please try again in ${Math.ceil(
-        emailLimit.retryAfterSeconds / 60,
-      )} minute(s).`,
-    };
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
