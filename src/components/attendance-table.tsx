@@ -15,7 +15,7 @@ type Row = {
 type StatusValue = "PRESENT" | "ABSENT" | "";
 
 const toggleBase =
-  "h-9 w-9 cursor-pointer rounded-lg text-base font-bold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2";
+  "h-11 w-11 cursor-pointer rounded-lg text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2";
 
 export function AttendanceTable({
   courses,
@@ -59,7 +59,7 @@ export function AttendanceTable({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {justSaved && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-base font-medium text-emerald-800">
           <svg
@@ -81,20 +81,18 @@ export function AttendanceTable({
       )}
       <Card>
         <CardHeader title="Select course & date" />
-        <form method="get" action={basePath} className="grid gap-4 p-5 md:grid-cols-3">
-          <Field label="Course">
+        <form method="get" action={basePath} className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-5 pb-5 pt-1 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto]">
+          <div className="max-md:col-span-2"><Field label="Course">
             <Select name="course" defaultValue={courseId}>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>{c.title}</option>
               ))}
             </Select>
-          </Field>
+          </Field></div>
           <Field label="Date">
             <Input type="date" name="date" defaultValue={dateValue} />
           </Field>
-          <div className="flex items-end">
-            <Button type="submit">Load</Button>
-          </div>
+          <Button type="submit" variant="secondary">Show</Button>
         </form>
       </Card>
 
@@ -107,7 +105,7 @@ export function AttendanceTable({
       <Card>
         <CardHeader
           title="Mark attendance"
-          subtitle="Choose present or absent for each student, then save once"
+          subtitle="P is present, A is absent. Save once at the end."
           action={
             <div className="flex flex-wrap gap-2">
               <Button
@@ -135,7 +133,7 @@ export function AttendanceTable({
           <input type="hidden" name="courseId" value={courseId} />
           <input type="hidden" name="date" value={dateValue} />
           <input type="hidden" name="back" value={back} />
-          <Table head={["Student", "Roll no", "Status", "Mark present / absent"]}>
+          <div className="roll"><Table side={3} head={["Student", "Roll no", "Status", "Mark present / absent"]}>
             {students.map((s) => {
               const status = statuses[s.id];
               return (
@@ -166,7 +164,7 @@ export function AttendanceTable({
                           " focus-visible:ring-emerald-300 " +
                           (status === "PRESENT"
                             ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                            : "border border-slate-200 text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700")
+                            : "border border-slate-300 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700")
                         }
                       >
                         P
@@ -181,7 +179,7 @@ export function AttendanceTable({
                           " focus-visible:ring-rose-300 " +
                           (status === "ABSENT"
                             ? "bg-rose-600 text-white hover:bg-rose-700"
-                            : "border border-slate-200 text-slate-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700")
+                            : "border border-slate-300 bg-white text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700")
                         }
                       >
                         A
@@ -198,7 +196,7 @@ export function AttendanceTable({
                 </td>
               </tr>
             )}
-          </Table>
+          </Table></div>
           {students.map((s) => (
             <input
               key={s.id}
@@ -207,7 +205,7 @@ export function AttendanceTable({
               value={statuses[s.id]}
             />
           ))}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-slate-200 bg-white px-5 py-3 max-lg:bottom-[calc(3.75rem+env(safe-area-inset-bottom))]">
             <p className="text-base text-slate-500">
               {present + absent} of {students.length} marked
             </p>

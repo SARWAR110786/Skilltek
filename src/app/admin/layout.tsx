@@ -2,18 +2,18 @@ import { DashboardShell, type NavItem } from "@/components/dashboard-shell";
 import { requireUser } from "@/lib/guard";
 
 const NAV: NavItem[] = [
-  { href: "/admin", label: "Overview", icon: "dashboard" },
-  { href: "/admin/students", label: "Students", icon: "students", group: "People" },
+  { href: "/admin", label: "Overview", quick: true, icon: "dashboard" },
+  { href: "/admin/students", label: "Students", quick: true, icon: "students", group: "People" },
   { href: "/admin/teachers", label: "Teachers", icon: "teachers" },
   { href: "/admin/courses", label: "Courses", icon: "courses" },
-  { href: "/admin/attendance", label: "Attendance", icon: "attendance", group: "Teaching" },
+  { href: "/admin/attendance", label: "Attendance", quick: true, icon: "attendance", group: "Teaching" },
   { href: "/admin/quizzes", label: "Quizzes", icon: "quiz" },
   { href: "/admin/assignments", label: "Assignments", icon: "assignments" },
   { href: "/admin/assessments", label: "Assessments", icon: "assessment" },
   { href: "/admin/performance", label: "Performance", icon: "performance" },
   {
     href: "/admin/challans",
-    label: "Finance",
+    label: "Finance", quick: true,
     icon: "finance",
     group: "Office",
     match: ["/admin/challans", "/admin/expenses", "/admin/reports"],

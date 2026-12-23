@@ -126,50 +126,45 @@ export default async function AdminDashboard() {
         }
       />
 
-      {/* The month as a sum: collected, less expenses, is what is left */}
-      <section aria-label={`Money in ${s.monthLabel}`} className="grid overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-[1fr_1fr_1fr_1.15fr]">
+      {/* This month: collected, less expenses, is what is left */}
+      <section aria-label={`Money in ${s.monthLabel}`} className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 lg:grid-cols-4">
         {([
-          ["", "Fees collected", s.current.collected, collectedChange == null ? `${s.current.paidCount} payments` : `${Math.abs(collectedChange)}% ${collectedChange >= 0 ? "more" : "less"} than last month`],
-          ["−", "Expenses", s.current.expenses, expenseChange == null ? `${s.current.expenseCount} entries` : `${Math.abs(expenseChange)}% ${expenseChange >= 0 ? "more" : "less"} than last month`],
-          ["=", loss ? "Net loss" : "Net profit", s.current.net, "Collected minus expenses"],
-        ] as const).map(([sign, label, value, hint]) => (
-          <div key={label} className={sign === "=" ? "relative bg-brand-600 px-5 py-4 text-white md:pl-8" : "relative px-5 py-4 max-md:border-b max-md:border-slate-200 md:pl-8 md:first:pl-5"}>
-            {sign && <span aria-hidden="true" className={sign === "=" ? "absolute -left-3.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-lg font-semibold leading-none text-slate-700 max-md:hidden" : "absolute -left-3.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-lg font-semibold leading-none text-slate-700 max-md:hidden"}>{sign}</span>}
-            <p className={sign === "=" ? "text-[15px] text-white" : "text-[15px] text-slate-600"}>{label}</p>
-            <p className="mt-0.5 break-words text-[clamp(24px,2.1vw,30px)] font-semibold leading-tight tabular-nums">{formatCurrency(value)}</p>
-            <p className={sign === "=" ? "mt-0.5 text-[15px] text-white" : "mt-0.5 text-[15px] text-slate-500"}>{hint}</p>
-          </div>
+          ["Fees collected", s.current.collected, collectedChange == null ? `${s.current.paidCount} payments` : `${Math.abs(collectedChange)}% ${collectedChange >= 0 ? "more" : "less"} than last month`, "/admin/reports"],
+          ["Expenses", s.current.expenses, expenseChange == null ? `${s.current.expenseCount} entries` : `${Math.abs(expenseChange)}% ${expenseChange >= 0 ? "more" : "less"} than last month`, "/admin/expenses"],
+          [loss ? "Net loss" : "Net profit", s.current.net, "Collected minus expenses", "/admin/reports"],
+          ["Unpaid fees", s.outstanding, `${s.unpaidCount} unpaid, ${s.overdue} overdue`, "/admin/challans"],
+        ] as const).map(([label, value, hint, href]) => (
+          <Link key={label} href={href} className="min-w-0 bg-white px-4 py-3.5 transition-colors hover:bg-slate-50 sm:px-5 sm:py-4">
+            <span className="block text-[15px] text-slate-600">{label}</span>
+            <span className={`mt-0.5 block break-words text-[clamp(21px,2.1vw,30px)] font-semibold leading-tight tabular-nums ${label === "Net loss" ? "text-rose-700" : "text-slate-900"}`}>{formatCurrency(value)}</span>
+            <span className="mt-0.5 block text-sm text-slate-500 sm:text-[15px]">{hint}</span>
+          </Link>
         ))}
-        <Link href="/admin/challans" className="px-5 py-4 transition-colors hover:bg-slate-50 max-md:border-t max-md:border-slate-200 md:pl-6">
-          <p className="text-[15px] text-slate-600">Unpaid fees, all months</p>
-          <p className="mt-0.5 break-words text-[clamp(24px,2.1vw,30px)] font-semibold leading-tight tabular-nums text-slate-900">{formatCurrency(s.outstanding)}</p>
-          <p className="mt-0.5 text-[15px] text-slate-500">{s.unpaidCount} unpaid challan{s.unpaidCount === 1 ? "" : "s"}, {s.overdue} overdue</p>
-        </Link>
       </section>
 
-      <nav aria-label="Institute" className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 xl:grid-cols-4">
+      <nav aria-label="Institute" className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 lg:grid-cols-4">
         {[
           { label: "Students", value: s.studentCount, icon: Users, href: "/admin/students" },
           { label: "Teachers", value: s.teacherCount, icon: GraduationCap, href: "/admin/teachers" },
-          { label: "Active courses", value: s.courseCount, icon: BookOpen, href: "/admin/courses" },
-          { label: "New admissions", value: s.enquiryCount, icon: MessageSquare, href: "/admin/enquiries" },
+          { label: "Courses", value: s.courseCount, icon: BookOpen, href: "/admin/courses" },
+          { label: "New forms", value: s.enquiryCount, icon: MessageSquare, href: "/admin/enquiries" },
         ].map(({ label, value, icon: Icon, href }) => (
-          <Link key={label} href={href} className="group flex items-center gap-3 bg-white px-5 py-3.5 transition-colors hover:bg-slate-50">
-            <Icon className="h-5 w-5 shrink-0 text-slate-500 group-hover:text-brand-600" />
-            <span className="flex-1 text-slate-700 group-hover:text-brand-700">{label}</span>
-            <span className="text-xl font-semibold tabular-nums text-slate-900">{value}</span>
+          <Link key={label} href={href} className="group flex min-h-13 min-w-0 items-center gap-3 bg-white px-4 py-2.5 transition-colors hover:bg-slate-50 sm:px-5">
+            <Icon className="h-5 w-5 shrink-0 text-slate-500 group-hover:text-brand-600 max-sm:hidden" />
+            <span className="min-w-0 flex-1 text-slate-700 group-hover:text-brand-700">{label}</span>
+            <span className="text-lg font-semibold tabular-nums text-slate-900">{value}</span>
           </Link>
         ))}
       </nav>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader title="Collected and spent" subtitle="Last 6 months" action={<Link href="/admin/reports" className="shrink-0 font-semibold text-brand-600 hover:underline">Monthly report</Link>} />
-          <dl className="flex flex-wrap gap-x-9 gap-y-3 px-5 pt-2">
-            {([["Collected", s.ytd.collected, "bg-brand-600"], ["Spent", s.ytd.expenses, "bg-brand-300"], [s.ytd.net < 0 ? "Net loss" : "Net profit", s.ytd.net, "bg-slate-950"]] as const).map(([label, n, dot]) => (
+          <CardHeader title="Collected and spent" subtitle={`Totals of ${s.year}, chart of the last 6 months`} action={<Link href="/admin/reports" className="shrink-0 font-semibold text-brand-600 hover:underline">Monthly report</Link>} />
+          <dl className="grid grid-cols-3 gap-x-3 px-5 pt-1 sm:flex sm:gap-x-9">
+            {([["Collected", s.ytd.collected, "bg-brand-600"], ["Spent", s.ytd.expenses, "bg-brand-300"], [s.ytd.net < 0 ? "Net loss" : "Net profit", s.ytd.net, ""]] as const).map(([label, n, dot]) => (
               <div key={label}>
-                <dt className="flex items-center gap-2 text-slate-600"><span className={`h-2.5 w-2.5 rounded-full ${dot}`} />{label} in {s.year}</dt>
-                <dd className="text-lg font-semibold tabular-nums text-slate-900">{formatCurrency(n)}</dd>
+                <dt className="flex items-center gap-1.5 text-[15px] text-slate-600">{dot && <span className={`h-2.5 w-2.5 shrink-0 rounded-[2px] ${dot}`} />}<span>{label}<span className="max-sm:hidden"> in {s.year}</span></span></dt>
+                <dd className="font-semibold sm:text-lg tabular-nums text-slate-900">{formatCurrency(n)}</dd>
               </div>
             ))}
           </dl>
@@ -207,8 +202,8 @@ export default async function AdminDashboard() {
                     <span className="font-medium text-slate-700">{name}</span>
                     <span className="text-slate-500">{formatCurrency(amount)}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100">
-                    <div className="h-2 rounded-full bg-brand-600" style={{ width: `${pct}%` }} />
+                  <div className="h-1.5 bg-slate-200">
+                    <div className="h-1.5 bg-brand-600" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -234,7 +229,7 @@ export default async function AdminDashboard() {
                 <div className="min-w-0">
                   <p className="truncate text-base font-medium text-slate-700">{c.student.user.name}</p>
                   <p className="truncate text-sm text-slate-500">
-                    {c.student.admissionNo}, {c.challanNo}, {formatDate(c.paidDate ?? c.updatedAt)}
+                    {c.student.admissionNo}, {formatDate(c.paidDate ?? c.updatedAt)}
                   </p>
                 </div>
                 <span className="shrink-0 text-base font-semibold text-emerald-700">
@@ -255,7 +250,7 @@ export default async function AdminDashboard() {
               <p className="p-5 text-base text-slate-500">No admission forms yet.</p>
             )}
             {s.recentEnquiries.map((e) => (
-              <div key={e.id} className="flex items-center justify-between px-5 py-3">
+              <div key={e.id} className="flex items-center justify-between gap-4 px-5 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-base font-medium text-slate-700">{e.name}</p>
                   <p className="truncate text-sm text-slate-500">

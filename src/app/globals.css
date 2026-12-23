@@ -383,107 +383,297 @@ dialog::backdrop {
     padding-inline: 1.75rem;
   }
 }
-@media (max-width: 639px) {
-  .page-action > * {
-    flex: 1 1 auto;
-  }
-}
 .portal table :is(td, th) {
   font-variant-numeric: tabular-nums;
 }
-/* When a table has no room for its columns, each row becomes a card with the column names inside. The limit depends on how many columns there are. */
+/* When a table has no room for its columns, each row becomes a short card: the name on top, its state or amount at the
+   right, the rest in two columns with small labels, and the buttons in one row. The limit depends on the number of columns. */
 .table-box {
   container-type: inline-size;
 }
 .table-sort {
   display: none;
 }
-@container (max-width: 400px) {
+@container (max-width: 440px) {
   .stack-s .table-sort {
     display: flex;
   }
   .stack-s .stack-table,
-  .stack-s .stack-table tbody,
-  .stack-s .stack-table tr,
-  .stack-s .stack-table td {
+  .stack-s .stack-table tbody {
     display: block;
     width: 100%;
   }
   .stack-s .stack-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    display: none;
   }
   .stack-s .stack-table tr {
-    padding: 0.85rem 1.25rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 0.75rem 1.25rem;
+    padding: 1.1rem 1.25rem;
   }
   .stack-s .stack-table td {
-    position: relative;
+    display: block;
+    width: auto;
+    min-width: 0;
     max-width: none;
-    padding: 0.3rem 0 !important;
+    padding: 0 !important;
+    overflow-wrap: anywhere;
+    white-space: normal;
     text-align: left !important;
+    line-height: 1.4;
   }
-  .stack-s .stack-table td:first-child {
-    font-size: 1.125rem;
-  }
-  .stack-s .stack-table td[data-label]:not([data-label=""], :first-child) {
-    min-height: 2.1rem;
-    padding-left: 8rem !important;
-  }
-  .stack-s .stack-table td[data-label]:not([data-label=""], :first-child)::before {
+  .stack-s .stack-table td[data-label]:not([data-label=""], [data-main], [data-side])::before {
     content: attr(data-label);
-    position: absolute;
-    left: 0;
-    width: 7.5rem;
+    display: block;
+    margin-bottom: 0.1rem;
     color: #5a616d;
-    font-size: 1rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+  .stack-s .stack-table td:is([data-main], [data-long], [data-label=""], [colspan]) {
+    grid-column: 1 / -1;
+  }
+  .stack-s .stack-table td[data-main] {
+    order: -1;
+    color: #111318;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .stack-s .stack-table td[data-main] > * {
     font-weight: 400;
   }
+  .stack-s .stack-table td[data-main] > :is(p, a, span):first-of-type {
+    font-weight: 600;
+  }
+  .stack-s .stack-table td :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea) {
+    width: 100% !important;
+    min-width: 0;
+  }
+  .stack-s .stack-table td[data-label^="Marks"] select {
+    width: 100% !important;
+  }
+  .stack-s .stack-table tr:has(> td[data-side]) > td[data-main]:not(:has(> p)),
+  .stack-s .stack-table tr:has(> td[data-side]) > td[data-main] > p:first-child {
+    min-height: 1.5rem;
+    padding-right: 6.75rem !important;
+  }
+  .stack-s .stack-table tr:has(> td[data-side] > :is(p, div, :nth-child(2))) > td[data-main] > * {
+    padding-right: 8.5rem !important;
+  }
+  .stack-s .stack-table td[data-side] {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.25rem;
+    max-width: 8.5rem;
+    text-align: right !important;
+  }
+  .stack-s .stack-table td[data-empty],
+  .stack-s .stack-table .bar {
+    display: none;
+  }
+  /* A single button stands beside the last fact instead of on its own line */
+  .stack-s .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) {
+    padding-right: 4.75rem;
+  }
+  .stack-s .stack-table td[data-label=""]:has(> .btn-bin:only-child, > div > .btn-bin:only-child) {
+    grid-column: auto;
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.1rem;
+  }
+  .stack-s .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) > td[data-main] {
+    margin-right: -3.5rem;
+  }
+  .stack-s .stack-table td[data-label=""]:has(> .btn-row:only-child:not(.btn-bin)) {
+    grid-column: 2;
+    align-self: end;
+    justify-self: end;
+  }
+  .stack-s .stack-table td:has(form select) {
+    grid-column: 1 / -1;
+  }
+  .stack-s .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) > td:has(form select) {
+    grid-column: 1 / -1;
+  }
+  .stack-s .stack-table td:has(form select) form {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .stack-s .stack-table td:has(form select) select {
+    flex: 1;
+    min-height: 2.75rem !important;
+  }
+  .stack-s .stack-table .in-table {
+    display: none;
+  }
+  /* Buttons of a card: one row, equal height, the bin always last */
+  .stack-s .stack-table td[data-label=""] > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+  .stack-s .stack-table td[data-label=""] > div > :not(.btn-bin) {
+    flex: 1 1 auto;
+  }
+  .stack-s .stack-table td[data-label=""] > div > form > button {
+    width: 100%;
+  }
+  .stack-s .stack-table td[data-label=""] .btn-row,
+  .stack-s .stack-table td[data-label=""] button {
+    min-height: 2.75rem;
+  }
+  .stack-s .stack-table td[data-label=""] .btn-bin {
+    order: 9;
+    width: 2.75rem;
+    flex: none;
+  }
 }
-@container (max-width: 600px) {
+@container (max-width: 640px) {
   .stack-m .table-sort {
     display: flex;
   }
   .stack-m .stack-table,
-  .stack-m .stack-table tbody,
-  .stack-m .stack-table tr,
-  .stack-m .stack-table td {
+  .stack-m .stack-table tbody {
     display: block;
     width: 100%;
   }
   .stack-m .stack-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    display: none;
   }
   .stack-m .stack-table tr {
-    padding: 0.85rem 1.25rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 0.75rem 1.25rem;
+    padding: 1.1rem 1.25rem;
   }
   .stack-m .stack-table td {
-    position: relative;
+    display: block;
+    width: auto;
+    min-width: 0;
     max-width: none;
-    padding: 0.3rem 0 !important;
+    padding: 0 !important;
+    overflow-wrap: anywhere;
+    white-space: normal;
     text-align: left !important;
+    line-height: 1.4;
   }
-  .stack-m .stack-table td:first-child {
-    font-size: 1.125rem;
-  }
-  .stack-m .stack-table td[data-label]:not([data-label=""], :first-child) {
-    min-height: 2.1rem;
-    padding-left: 8rem !important;
-  }
-  .stack-m .stack-table td[data-label]:not([data-label=""], :first-child)::before {
+  .stack-m .stack-table td[data-label]:not([data-label=""], [data-main], [data-side])::before {
     content: attr(data-label);
-    position: absolute;
-    left: 0;
-    width: 7.5rem;
+    display: block;
+    margin-bottom: 0.1rem;
     color: #5a616d;
-    font-size: 1rem;
+    font-size: 0.875rem;
     font-weight: 400;
+    line-height: 1.3;
+  }
+  .stack-m .stack-table td:is([data-main], [data-long], [data-label=""], [colspan]) {
+    grid-column: 1 / -1;
+  }
+  .stack-m .stack-table td[data-main] {
+    order: -1;
+    color: #111318;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .stack-m .stack-table td[data-main] > * {
+    font-weight: 400;
+  }
+  .stack-m .stack-table td[data-main] > :is(p, a, span):first-of-type {
+    font-weight: 600;
+  }
+  .stack-m .stack-table td :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea) {
+    width: 100% !important;
+    min-width: 0;
+  }
+  .stack-m .stack-table td[data-label^="Marks"] select {
+    width: 100% !important;
+  }
+  .stack-m .stack-table tr:has(> td[data-side]) > td[data-main]:not(:has(> p)),
+  .stack-m .stack-table tr:has(> td[data-side]) > td[data-main] > p:first-child {
+    min-height: 1.5rem;
+    padding-right: 6.75rem !important;
+  }
+  .stack-m .stack-table tr:has(> td[data-side] > :is(p, div, :nth-child(2))) > td[data-main] > * {
+    padding-right: 8.5rem !important;
+  }
+  .stack-m .stack-table td[data-side] {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.25rem;
+    max-width: 8.5rem;
+    text-align: right !important;
+  }
+  .stack-m .stack-table td[data-empty],
+  .stack-m .stack-table .bar {
+    display: none;
+  }
+  /* A single button stands beside the last fact instead of on its own line */
+  .stack-m .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) {
+    padding-right: 4.75rem;
+  }
+  .stack-m .stack-table td[data-label=""]:has(> .btn-bin:only-child, > div > .btn-bin:only-child) {
+    grid-column: auto;
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.1rem;
+  }
+  .stack-m .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) > td[data-main] {
+    margin-right: -3.5rem;
+  }
+  .stack-m .stack-table td[data-label=""]:has(> .btn-row:only-child:not(.btn-bin)) {
+    grid-column: 2;
+    align-self: end;
+    justify-self: end;
+  }
+  .stack-m .stack-table td:has(form select) {
+    grid-column: 1 / -1;
+  }
+  .stack-m .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) > td:has(form select) {
+    grid-column: 1 / -1;
+  }
+  .stack-m .stack-table td:has(form select) form {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .stack-m .stack-table td:has(form select) select {
+    flex: 1;
+    min-height: 2.75rem !important;
+  }
+  .stack-m .stack-table .in-table {
+    display: none;
+  }
+  /* Buttons of a card: one row, equal height, the bin always last */
+  .stack-m .stack-table td[data-label=""] > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+  .stack-m .stack-table td[data-label=""] > div > :not(.btn-bin) {
+    flex: 1 1 auto;
+  }
+  .stack-m .stack-table td[data-label=""] > div > form > button {
+    width: 100%;
+  }
+  .stack-m .stack-table td[data-label=""] .btn-row,
+  .stack-m .stack-table td[data-label=""] button {
+    min-height: 2.75rem;
+  }
+  .stack-m .stack-table td[data-label=""] .btn-bin {
+    order: 9;
+    width: 2.75rem;
+    flex: none;
   }
 }
 @container (max-width: 900px) {
@@ -491,43 +681,140 @@ dialog::backdrop {
     display: flex;
   }
   .stack-l .stack-table,
-  .stack-l .stack-table tbody,
-  .stack-l .stack-table tr,
-  .stack-l .stack-table td {
+  .stack-l .stack-table tbody {
     display: block;
     width: 100%;
   }
   .stack-l .stack-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    display: none;
   }
   .stack-l .stack-table tr {
-    padding: 0.85rem 1.25rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 0.75rem 1.25rem;
+    padding: 1.1rem 1.25rem;
   }
   .stack-l .stack-table td {
-    position: relative;
+    display: block;
+    width: auto;
+    min-width: 0;
     max-width: none;
-    padding: 0.3rem 0 !important;
+    padding: 0 !important;
+    overflow-wrap: anywhere;
+    white-space: normal;
     text-align: left !important;
+    line-height: 1.4;
   }
-  .stack-l .stack-table td:first-child {
-    font-size: 1.125rem;
-  }
-  .stack-l .stack-table td[data-label]:not([data-label=""], :first-child) {
-    min-height: 2.1rem;
-    padding-left: 8rem !important;
-  }
-  .stack-l .stack-table td[data-label]:not([data-label=""], :first-child)::before {
+  .stack-l .stack-table td[data-label]:not([data-label=""], [data-main], [data-side])::before {
     content: attr(data-label);
-    position: absolute;
-    left: 0;
-    width: 7.5rem;
+    display: block;
+    margin-bottom: 0.1rem;
     color: #5a616d;
-    font-size: 1rem;
+    font-size: 0.875rem;
     font-weight: 400;
+    line-height: 1.3;
+  }
+  .stack-l .stack-table td:is([data-main], [data-long], [data-label=""], [colspan]) {
+    grid-column: 1 / -1;
+  }
+  .stack-l .stack-table td[data-main] {
+    order: -1;
+    color: #111318;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .stack-l .stack-table td[data-main] > * {
+    font-weight: 400;
+  }
+  .stack-l .stack-table td[data-main] > :is(p, a, span):first-of-type {
+    font-weight: 600;
+  }
+  .stack-l .stack-table td :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea) {
+    width: 100% !important;
+    min-width: 0;
+  }
+  .stack-l .stack-table td[data-label^="Marks"] select {
+    width: 100% !important;
+  }
+  .stack-l .stack-table tr:has(> td[data-side]) > td[data-main]:not(:has(> p)),
+  .stack-l .stack-table tr:has(> td[data-side]) > td[data-main] > p:first-child {
+    min-height: 1.5rem;
+    padding-right: 6.75rem !important;
+  }
+  .stack-l .stack-table tr:has(> td[data-side] > :is(p, div, :nth-child(2))) > td[data-main] > * {
+    padding-right: 8.5rem !important;
+  }
+  .stack-l .stack-table td[data-side] {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.25rem;
+    max-width: 8.5rem;
+    text-align: right !important;
+  }
+  .stack-l .stack-table td[data-empty],
+  .stack-l .stack-table .bar {
+    display: none;
+  }
+  /* A single button stands beside the last fact instead of on its own line */
+  .stack-l .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) {
+    padding-right: 4.75rem;
+  }
+  .stack-l .stack-table td[data-label=""]:has(> .btn-bin:only-child, > div > .btn-bin:only-child) {
+    grid-column: auto;
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.1rem;
+  }
+  .stack-l .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) > td[data-main] {
+    margin-right: -3.5rem;
+  }
+  .stack-l .stack-table td[data-label=""]:has(> .btn-row:only-child:not(.btn-bin)) {
+    grid-column: 2;
+    align-self: end;
+    justify-self: end;
+  }
+  .stack-l .stack-table td:has(form select) {
+    grid-column: 1 / -1;
+  }
+  .stack-l .stack-table tr:has(> td[data-label=""] > .btn-bin:only-child, > td[data-label=""] > div > .btn-bin:only-child) > td:has(form select) {
+    grid-column: 1 / -1;
+  }
+  .stack-l .stack-table td:has(form select) form {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .stack-l .stack-table td:has(form select) select {
+    flex: 1;
+    min-height: 2.75rem !important;
+  }
+  .stack-l .stack-table .in-table {
+    display: none;
+  }
+  /* Buttons of a card: one row, equal height, the bin always last */
+  .stack-l .stack-table td[data-label=""] > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+  .stack-l .stack-table td[data-label=""] > div > :not(.btn-bin) {
+    flex: 1 1 auto;
+  }
+  .stack-l .stack-table td[data-label=""] > div > form > button {
+    width: 100%;
+  }
+  .stack-l .stack-table td[data-label=""] .btn-row,
+  .stack-l .stack-table td[data-label=""] button {
+    min-height: 2.75rem;
+  }
+  .stack-l .stack-table td[data-label=""] .btn-bin {
+    order: 9;
+    width: 2.75rem;
+    flex: none;
   }
 }
 /* Two cards side by side on a tablet */
@@ -536,11 +823,28 @@ dialog::backdrop {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .stack-l .stack-table td {
-    overflow-wrap: anywhere;
+  .stack-l .stack-table tr:nth-child(odd) {
+    border-right: 1px solid #e1e5ea;
   }
   .stack-l .stack-table tr:has(> td[colspan]) {
     grid-column: 1 / -1;
+    border-right: 0;
+  }
+}
+/* Marking attendance on a phone: one line for each student */
+@container (max-width: 440px) {
+  .roll .stack-table tr {
+    gap: 0.1rem;
+    padding-block: 0.7rem;
+  }
+  .roll .stack-table td:is([data-label="Status"], [data-label="Roll no"])::before,
+  .roll .stack-table td[data-label="Status"],
+  .roll .stack-table td[data-main] p + p {
+    display: none !important;
+  }
+  .roll .stack-table td[data-side] {
+    top: 50%;
+    transform: translateY(-50%);
   }
 }
 .portal :is(input, select, textarea) {
@@ -552,9 +856,6 @@ dialog::backdrop {
 @media (max-width: 639px) {
   .portal form {
     flex-wrap: wrap;
-  }
-  .portal select[class*="w-auto"] {
-    max-width: 17rem;
   }
   /* A lone last card takes the full row */
   .portal main .grid.grid-cols-2 > :last-child:nth-child(odd) {
@@ -608,12 +909,106 @@ dialog::backdrop {
 .drawer-body {
   scroll-padding-block: 1rem 6rem;
 }
+
+/* ---- Portal: every control lines up ---- */
+.portal main .grid > *,
+.drawer .grid > * {
+  min-width: 0;
+}
+/* One arrow for every list to choose from, instead of the browser's own */
+.portal select,
+.drawer select {
+  appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23474d58' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.75rem center;
+  padding-left: 0.875rem !important;
+  padding-right: 2.25rem !important;
+  text-overflow: ellipsis;
+}
+.portal :is(button, a, select):focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 1023px) {
+  .btn-row {
+    min-height: 2.75rem;
+  }
+  .btn-bin {
+    width: 2.75rem;
+  }
+}
 @media (max-width: 639px) {
-  .page-action > a > button,
-  .portal main .page-action select {
+  /* Buttons of a page: the main one in full width, the others share the row above it */
+  .page-action {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .page-action > :is(a, button, form) {
+    display: flex;
     width: 100%;
   }
-  .portal main input[aria-label="Search students"] {
+  .page-action > a > button {
     width: 100%;
+  }
+  .page-action > :is(a, button, form, div):last-of-type:nth-of-type(odd),
+  .page-action > button:nth-last-of-type(1):nth-of-type(odd),
+  .page-action > div:has(select) {
+    grid-column: 1 / -1;
+  }
+  .page-action > div:has(select) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .page-action > div:has(select) > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .page-action div:has(> select) > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .page-action > div:has(select) > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .page-action select {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  /* Filters above a list: full width, one under the other, the button beside its list */
+  .card-action:has(select, input, form) {
+    width: 100%;
+  }
+  .card-action:has(select, input, form) > div {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .card-action form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .card-action form > select {
+    min-width: 0;
+    max-width: none !important;
+    flex: 1 1 38%;
+  }
+  .card-action > div > :is(select, div, label),
+  .card-action :is(input[type="search"], input[type="text"], input:not([type])) {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .card-action > div:has(> button, > a):not(:has(select, input)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .card-action:has(> div > button, > div > .btn-row) {
+    width: 100%;
+  }
+  /* The save button of a form is as wide as the form */
+  .drawer form.grid > .form-end > * {
+    flex: 1 1 0;
+  }
+  .drawer form.grid > .form-end :is(button, a) {
+    width: 100%;
+    min-height: 3rem;
   }
 }

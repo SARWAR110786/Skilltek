@@ -42,9 +42,9 @@ export function FeeItems() {
   return (
     <div className="space-y-2">
       {rows.map((row) => (
-        <div key={row.key} data-fee className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div key={row.key} data-fee className="grid grid-cols-[minmax(0,1fr)_2.75rem_2.75rem] items-center gap-2 max-sm:border-b max-sm:border-slate-200 max-sm:pb-3 sm:grid-cols-[minmax(0,1fr)_9rem_2.75rem_2.75rem]">
           {row.label === OTHER ? (
-            <>
+            <div className="flex items-center gap-3 max-sm:col-span-3">
               <div className="min-w-0 flex-1">
                 <Input
                   aria-label="Fee type"
@@ -58,13 +58,13 @@ export function FeeItems() {
               <button
                 type="button"
                 onClick={() => update(row.key, { label: "", custom: "" })}
-                className="shrink-0 text-xs font-medium text-brand-600 hover:text-brand-700"
+                className="min-h-11 shrink-0 cursor-pointer font-semibold text-brand-600 hover:text-brand-700"
               >
                 Use list
               </button>
-            </>
+            </div>
           ) : (
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 max-sm:col-span-3">
               <Select
                 aria-label="Fee type"
                 name="feeLabel"
@@ -81,7 +81,7 @@ export function FeeItems() {
             </div>
           )}
 
-          <div className="w-32 shrink-0">
+          <div className="min-w-0">
             <Input
               type="number"
               min={0}
@@ -91,7 +91,7 @@ export function FeeItems() {
               onChange={(e) => update(row.key, { amount: e.target.value })}
               placeholder="Amount"
               aria-label="Amount"
-              className="text-right"
+              className="text-right max-sm:text-left"
             />
           </div>
 
@@ -100,7 +100,7 @@ export function FeeItems() {
             onClick={add}
             aria-label="Add another fee"
             title="Add another fee"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-brand-200 text-lg leading-none text-brand-600 transition hover:bg-brand-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg cursor-pointer border border-slate-300 text-xl leading-none text-slate-700 transition hover:border-brand-600 hover:text-brand-700"
           >
             +
           </button>
@@ -117,11 +117,11 @@ export function FeeItems() {
         </div>
       ))}
 
-      <div className="flex items-center justify-between pt-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-1">
         <span className="text-sm text-slate-500">
-          Choose a fee type, enter the amount, or use + to add another fee.
+          Use + to add another fee.
         </span>
-        <span className="text-base font-semibold text-slate-900">
+        <span className="ml-auto shrink-0 text-lg font-semibold tabular-nums text-slate-900">
           Total: Rs {total.toLocaleString("en-US")}
         </span>
       </div>

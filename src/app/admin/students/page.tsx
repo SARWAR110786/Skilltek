@@ -409,7 +409,7 @@ export default async function StudentsPage({
                 <p className="text-sm text-slate-500">{s.user.email}</p>
                 {s.cnic && <p className="text-sm text-slate-500">CNIC: {s.cnic}</p>}
               </td>
-              <td className="px-4 py-3  text-sm text-slate-600">{s.admissionNo}</td>
+              <td className="whitespace-nowrap px-4 py-3  text-sm text-slate-600">{s.admissionNo}</td>
               <td className="px-4 py-3 text-slate-600">{s.course?.title ?? "—"}</td>
               <td className="px-4 py-3 text-slate-600">{s.course?.teacher?.user.name ?? "—"}</td>
               <td className="px-4 py-3 text-slate-600">

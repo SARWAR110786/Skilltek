@@ -248,7 +248,7 @@ export default async function TeachersPage({
 
       <Card>
         <CardHeader title="All teachers" />
-        <Table head={["Teacher", "Courses", "Actions"]}>
+        <Table wide head={["Teacher", "Courses", "Actions"]}>
           {teachers.map((t) => (
             <tr key={t.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">

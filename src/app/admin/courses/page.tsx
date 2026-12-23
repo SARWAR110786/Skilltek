@@ -165,7 +165,7 @@ export default async function CoursesPage({
               <td className="px-4 py-3">
                 <p className="font-medium text-slate-800">{c.title}</p>
                 <p className="text-sm  text-slate-500">Code: {c.code ?? "not set"}</p>
-                {c.description && <p className="line-clamp-1 text-sm text-slate-500">{c.description}</p>}
+                {c.description && <p className="line-clamp-1 text-sm text-slate-500">{c.description.replace(/[#*_]+/g, "").trim()}</p>}
               </td>
               <td className="px-4 py-3 text-slate-600">
                 <p>{c.durationMonths} {c.durationMonths === 1 ? "month" : "months"}</p>

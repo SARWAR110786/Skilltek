@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guard";
 import { Badge, Card, CardHeader, PageHeader, StatCard, Table } from "@/components/ui";
+import { CourseFilterSelect } from "@/components/course-filter-select";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
 
 export const instant = false;
@@ -25,15 +26,6 @@ async function getData() {
     }),
   ]);
   return { courses, assignments };
-}
-
-function filterChip(active: boolean) {
-  return cn(
-    "rounded-lg px-3 py-1.5 text-base font-medium transition cursor-pointer",
-    active
-      ? "bg-brand-600 text-white"
-      : "border border-slate-300 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700",
-  );
 }
 
 export default async function AdminAssignmentsPage({
@@ -98,26 +90,11 @@ export default async function AdminAssignmentsPage({
         <StatCard label="Submissions" value={totalSubmissions} tone="green" />
       </div>
 
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        <span className="text-base font-medium text-slate-500">Course wise:</span>
-        <Link href="/admin/assignments" className={filterChip(courseFilter === "")}>
-          All Courses
-        </Link>
-        {courses.map((c) => (
-          <Link
-            key={c.id}
-            href={`/admin/assignments?course=${c.id}`}
-            className={filterChip(courseFilter === c.id)}
-          >
-            {c.title} ({c._count.students})
-          </Link>
-        ))}
-      </div>
-
       <Card className="mb-6">
         <CardHeader
           title={activeCourse ? `Assignments in ${activeCourse.title}` : "All assignments"}
           subtitle="Click an assignment to view instructions and submissions"
+          action={<CourseFilterSelect courses={courses.map((c) => ({ id: c.id, title: `${c.title} (${c._count.students})` }))} value={courseFilter} />}
         />
         <Table head={["Assignment", "Course", "Teacher", "Marks", "Deadline", "Submissions", "Status"]}>
           {visible.map((a) => (
@@ -129,7 +106,7 @@ export default async function AdminAssignmentsPage({
                 >
                   {a.title}
                 </Link>
-                {sp.assignment === a.id && <span className="ml-2 text-sm text-brand-600">▾ details below</span>}
+                {sp.assignment === a.id && <span className="block text-sm text-brand-600">Details are below</span>}
               </td>
               <td className="px-4 py-3 text-slate-600">{a.course.title}</td>
               <td className="px-4 py-3 text-slate-600">{a.teacher.user.name}</td>

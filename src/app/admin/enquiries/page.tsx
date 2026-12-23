@@ -42,12 +42,12 @@ function rowsFor(rows: Row[], kind: "admission" | "service") {
               {(kind === "admission" ? e.course?.title : e.service) ?? "—"}
             </td>
             <td className="max-w-xs px-4 py-3 text-sm text-slate-500">{e.message ?? "—"}</td>
-            <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-500">
+            <td className="px-4 py-3 text-sm text-slate-500 lg:whitespace-nowrap">
               {formatDateTime(e.createdAt)}
             </td>
             <td className="px-4 py-3">
               <div className="flex flex-col items-start gap-1.5">
-                <Badge tone={st.tone}>{st.label}</Badge>
+                <span className="in-table"><Badge tone={st.tone}>{st.label}</Badge></span>
                 <form action={updateEnquiryStatus} className="flex items-center gap-1">
                   <input type="hidden" name="id" value={e.id} />
                   <Select aria-label={`Status of ${e.name}`} name="status" defaultValue={e.status} className="!min-h-10 !w-auto !py-1">
@@ -131,7 +131,7 @@ export default async function AdmissionsPage() {
           subtitle="Students who applied on the website"
           action={<DownloadButtons type="admission" />}
         />
-        <Table head={["Name", "Contact", "Program", "Message", "Received", "Status", "Actions"]}>
+        <Table head={["Name", "Contact", "Program", "Message", "Received", "Status", "Actions"]} side={-1}>
           {rowsFor(admissions, "admission")}
         </Table>
       </Card>
@@ -143,7 +143,7 @@ export default async function AdmissionsPage() {
             subtitle="From the services page"
             action={<DownloadButtons type="service" />}
           />
-          <Table head={["Name", "Contact", "Service", "Message", "Received", "Status", "Actions"]}>
+          <Table head={["Name", "Contact", "Service", "Message", "Received", "Status", "Actions"]} side={-1}>
             {rowsFor(services, "service")}
           </Table>
         </Card>

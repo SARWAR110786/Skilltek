@@ -22,6 +22,8 @@ export function CourseFilterSelect({
     if (next) params.set("course", next);
     else params.delete("course");
     params.delete("edit");
+    params.delete("quiz");
+    params.delete("assignment");
     const qs = params.toString();
     startTransition(() =>
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }),
@@ -33,7 +35,7 @@ export function CourseFilterSelect({
       aria-label="Filter by course"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`!w-auto max-w-[16rem] !py-2 text-sm ${isPending ? "opacity-60" : ""}`}
+      className={`sm:!w-auto sm:!max-w-64 ${isPending ? "opacity-60" : ""}`}
     >
       <option value="">All courses</option>
       {courses.map((c) => (

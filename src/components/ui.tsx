@@ -38,12 +38,12 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pb-3 pt-4">
-      <div>
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-5 pb-3 pt-4">
+      <div className="min-w-0 flex-1 basis-40">
         <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
         {subtitle && <p className="mt-0.5 text-slate-500">{subtitle}</p>}
       </div>
-      {action}
+      {action && <div className="card-action min-w-0">{action}</div>}
     </div>
   );
 }
@@ -59,8 +59,8 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-      <div>
-        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.015em] text-slate-900 sm:text-[32px]">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.015em] text-slate-900 sm:text-[32px]">{title}</h1>
         {subtitle && <p className="mt-0.5 text-slate-600">{subtitle}</p>}
       </div>
       {action && <div className="page-action flex flex-wrap items-center gap-2">{action}</div>}
@@ -75,7 +75,7 @@ const badgeTones: Record<BadgeTone, string> = {
   red: "text-rose-700",
   amber: "text-brand-700",
   blue: "text-sky-800",
-  brand: "rounded-md border border-slate-300 bg-white px-2 text-slate-700",
+  brand: "text-slate-700",
 };
 
 export function Badge({
@@ -88,7 +88,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 text-[15px] font-semibold sm:whitespace-nowrap",
+        "inline-flex items-center gap-2 text-[15px] font-semibold leading-snug sm:whitespace-nowrap",
         badgeTones[tone],
       )}
     >
@@ -152,7 +152,7 @@ export function StatCard({
   tone?: BadgeTone;
 }) {
   return (
-    <Card className="stat flex flex-col px-5 py-4">
+    <Card className="stat flex min-w-0 flex-col px-4 py-3.5 sm:px-5 sm:py-4">
       <p className="text-[15px] text-slate-600">{label}</p>
       <p className="mt-1 break-words text-[clamp(22px,2vw,28px)] font-semibold leading-tight tracking-[-0.01em] text-slate-900 tabular-nums">{value}</p>
       {hint && <p className="mt-0.5 text-[15px] text-slate-500">{hint}</p>}
@@ -183,7 +183,7 @@ export function Button({
     md: "min-h-11 px-4 py-2 text-base",
   };
   const classes = cn(
-    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg text-center font-semibold leading-tight sm:whitespace-nowrap transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
+    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg text-center font-semibold leading-tight sm:whitespace-nowrap transition-colors active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50",
     variants[variant],
     sizes[size],
     className,
@@ -286,7 +286,7 @@ export function EmptyState({
   description?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-brand-300 bg-white px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-14 text-center">
       <p className="font-display text-xl text-slate-900">{title}</p>
       {description && (
         <p className="mt-1 text-slate-500">{description}</p>
@@ -300,11 +300,16 @@ export function Table({
   head,
   children,
   wide,
+  main,
+  side,
 }: {
   head: ReactNode[];
   children: ReactNode;
   /** The cells are wide (buttons, long names): change to cards earlier. */
   wide?: boolean;
+  /** On a phone: the column that names the row, and the one shown at its right (-1 for none). */
+  main?: number;
+  side?: number;
 }) {
-  return <SortableTable head={head} wide={wide}>{children}</SortableTable>;
+  return <SortableTable head={head} wide={wide} main={main} side={side}>{children}</SortableTable>;
 }

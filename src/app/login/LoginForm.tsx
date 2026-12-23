@@ -55,7 +55,7 @@ export function LoginForm() {
         </div>
         <button
           type="submit" disabled={pending} onPointerEnter={() => { pip.overButton = true; active(); }} onPointerLeave={() => { pip.overButton = false; }}
-          className="mt-1 inline-flex min-h-15 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-gradient-to-b from-brand-500 to-brand-700 px-8 text-xl font-semibold text-white shadow-[0_22px_40px_-18px_rgb(10_73_189/0.95)] transition duration-300 hover:brightness-110 active:scale-[0.99] disabled:cursor-wait"
+          className="mt-1 inline-flex min-h-15 w-full cursor-pointer items-center justify-center gap-3 rounded-2xl bg-brand-600 px-8 text-xl font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-wait"
         >
           {pending ? <><Loader2 aria-hidden="true" className="h-6 w-6 animate-spin" /> Signing in</> : "Sign in"}
         </button>

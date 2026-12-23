@@ -2,7 +2,7 @@ import { AskButton } from "@/components/ask";
 import { connection } from "next/server";
 import { Globe, Trophy } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Alert, Badge, Button, Card, CardHeader, PageHeader, Table } from "@/components/ui";
+import { Alert, Button, Card, CardHeader, PageHeader, Table } from "@/components/ui";
 import { ReportFilter } from "@/components/report-filter";
 import { MONTHS } from "@/lib/challan";
 import { cn, dateInputValue, formatDateTime } from "@/lib/utils";
@@ -17,7 +17,6 @@ import {
 } from "@/lib/performance";
 import { publishTopStudents, unpublishTopStudents } from "./actions";
 
-const MEDAL = ["bg-brand-500 text-brand-900", "bg-slate-300 text-slate-800", "bg-brand-300 text-brand-900"];
 
 function Part({ value, hint }: { value: number | null; hint: string }) {
   if (value == null) return <span className="text-sm text-slate-300">—</span>;
@@ -47,27 +46,15 @@ function CourseTable({
       />
       <Table head={["Rank", "Student", "Quizzes", "Assignments", "Assessments", "Attendance", "Overall"]}>
         {top.map((r, i) => (
-          <tr key={r.studentId} className={cn("hover:bg-slate-50", i === 0 && "bg-brand-50/60")}>
+          <tr key={r.studentId} className={cn("hover:bg-slate-50")}>
             <td className="px-4 py-3">
-              <span
-                className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-full text-base font-bold",
-                  MEDAL[i] ?? "bg-slate-100 text-slate-600",
-                )}
-              >
-                {i + 1}
-              </span>
+              <span className="text-base font-semibold tabular-nums text-slate-900">{i + 1}</span>
             </td>
             <td className="px-4 py-3">
               <p className="font-medium text-slate-800">
                 {r.name}
-                {i < PUBLISH_COUNT && (
-                  <span className="ml-2 align-middle">
-                    <Badge tone="brand">Website</Badge>
-                  </span>
-                )}
               </p>
-              <p className="text-sm text-slate-500">{r.admissionNo}</p>
+              <p className="text-sm text-slate-500">{r.admissionNo}{i < PUBLISH_COUNT && ", in the top 5"}</p>
             </td>
             <td className="px-4 py-3">
               <Part value={r.quiz} hint={`${r.quizCount} quiz${r.quizCount === 1 ? "" : "zes"}`} />
@@ -82,14 +69,14 @@ function CourseTable({
               <Part value={r.attendance} hint={`${r.attendanceDays} days`} />
             </td>
             <td className="px-4 py-3">
-              <div className="flex min-w-[120px] items-center gap-2">
-                <div className="h-2 flex-1 rounded-full bg-slate-100">
+              <div className="flex items-center gap-2 lg:min-w-[120px]">
+                <div className="bar h-1.5 flex-1 bg-slate-200">
                   <div
-                    className="h-2 rounded-full bg-brand-600"
+                    className="h-1.5 bg-brand-600"
                     style={{ width: `${Math.min(100, r.overall)}%` }}
                   />
                 </div>
-                <span className="w-12 text-right font-bold text-slate-900">{r.overall}</span>
+                <span className="ml-auto w-12 text-right font-semibold text-slate-900">{r.overall}</span>
               </div>
             </td>
           </tr>
@@ -214,7 +201,7 @@ export default async function PerformancePage({
               )}
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>form]:w-full max-sm:[&_button]:w-full">
             {(course ? liveForCourse : published.length > 0) && (
               <form action={unpublishTopStudents}>
                 <input type="hidden" name="year" value={year} />

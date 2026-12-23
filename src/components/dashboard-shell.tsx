@@ -57,6 +57,8 @@ export type NavItem = {
   match?: string[];
   /** Small heading shown above this item, where a new group of pages starts. */
   group?: string;
+  /** One of the four links at the bottom of a phone. */
+  quick?: boolean;
 };
 
 export function DashboardShell({
@@ -89,7 +91,7 @@ export function DashboardShell({
   const sidebar = (
     <div className="on-dark side flex h-full flex-col text-white">
       <Link href="/" className="flex h-18 shrink-0 items-center px-6" aria-label="Institute website">
-        <Logo className="h-7 w-auto" />
+        <Logo plain="#4a9af5" className="h-7 w-auto" />
       </Link>
       <nav aria-label={`${roleLabel} portal`} className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4">
         {nav.map((item) => {
@@ -104,7 +106,7 @@ export function DashboardShell({
                 onClick={() => setOpen(false)}
                 className={cn(
                   "mb-px flex min-h-11 items-center gap-3 rounded-lg px-3 text-base lg:min-h-10 transition-colors",
-                  active ? "bg-brand-600 font-semibold text-white" : "text-white/85 hover:bg-white/10 hover:text-white",
+                  active ? "bg-white/12 font-semibold text-white" : "text-white/85 hover:bg-white/10 hover:text-white",
                 )}
               >
                 <Icon className="h-5 w-5 shrink-0" />
@@ -127,12 +129,10 @@ export function DashboardShell({
     </div>
   );
 
-  // On a phone the first four pages are one tap away; the rest are under Menu.
-  const quick = nav.slice(0, 4);
+  // On a phone the four most used pages are one tap away; the rest are under Menu.
+  const quick = nav.filter((n) => n.quick);
   const tab = (active: boolean) =>
-    cn("flex min-h-17 flex-col items-center justify-center gap-1 text-xs", active ? "font-semibold text-brand-700" : "text-slate-600");
-  const tabIcon = (active: boolean) =>
-    cn("flex h-8 w-14 items-center justify-center rounded-full transition-colors", active && "bg-brand-600 text-white");
+    cn("-mt-px flex min-h-15 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 border-t-2 text-xs leading-none", active ? "border-brand-600 font-semibold text-brand-700" : "border-transparent text-slate-600");
 
   return (
     <div className="portal flex min-h-screen">
@@ -158,13 +158,13 @@ export function DashboardShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="on-dark sticky top-0 z-30 flex h-16 items-center justify-between bg-slate-950 pl-5 pr-2 text-white lg:hidden">
+        <header className="on-dark sticky top-0 z-30 flex h-14 items-center justify-between bg-slate-950 pl-4 pr-1.5 text-white sm:pl-6 lg:hidden">
           <Link href={nav[0].href} aria-label="Overview" className="py-3">
-            <Logo className="h-6 w-auto" />
+            <Logo plain="#4a9af5" className="h-[22px] w-auto" />
           </Link>
           {signOut}
         </header>
-        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-30 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">{children}</main>
+        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-26 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">{children}</main>
       </div>
 
       <nav
@@ -176,13 +176,13 @@ export function DashboardShell({
           const active = isActive(item);
           return (
             <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={tab(active)}>
-              <span className={tabIcon(active)}><Icon className="h-5 w-5" /></span>
-              <span className="max-w-full truncate px-0.5">{item.label}</span>
+              <Icon className="h-5.5 w-5.5" />
+              <span className="max-w-full truncate">{item.label}</span>
             </Link>
           );
         })}
         <button onClick={() => setOpen(true)} aria-expanded={open} className={tab(!quick.some(isActive))}>
-          <span className={tabIcon(!quick.some(isActive))}><Menu className="h-5 w-5" /></span>
+          <Menu className="h-5.5 w-5.5" />
           Menu
         </button>
       </nav>

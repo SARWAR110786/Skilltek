@@ -87,7 +87,7 @@ export default async function StudentAssignmentPage({
             <Card>
               <CardHeader title="Your result" subtitle={`Submitted ${formatDateTime(submission.submittedAt)}`} />
               <div className="flex flex-col items-center gap-4 p-8 text-center">
-                <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                <span className="inline-flex text-brand-600">
                   <Award className="h-8 w-8" />
                 </span>
                 {submission.marksObtained === null || submission.marksObtained === undefined ? (

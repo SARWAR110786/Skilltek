@@ -282,6 +282,7 @@ export default async function ReportsPage({
             subtitle="Click a month to open its monthly report"
           />
           <Table
+            side={5}
             head={["Month", "Fees billed", "Collected", "Outstanding", "Expenses", "Net"]}
           >
             {report.months.map((m) => (

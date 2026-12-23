@@ -40,27 +40,15 @@ export async function StudentTopRank({
     <div className="mb-6 space-y-4">
       {me && (
         <div
-          className={cn(
-            "relative overflow-hidden rounded-2xl border p-6",
-            me.rank === 1
-              ? "border-brand-300 bg-gradient-to-r from-brand-100 via-brand-50 to-white"
-              : "border-brand-200 bg-gradient-to-r from-brand-50 via-white to-white",
-          )}
+          className="rounded-xl border border-slate-200 bg-white p-5"
         >
-          <div className="flex flex-wrap items-center gap-5">
-            <span
-              className={cn(
-                "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl",
-                me.rank === 1 ? "bg-brand-500 text-brand-900" : "bg-brand-600 text-white",
-              )}
-            >
-              {me.rank === 1 ? <Crown className="h-7 w-7" /> : <Trophy className="h-7 w-7" />}
-            </span>
+          <div className="flex items-start gap-4">
+            {me.rank === 1 ? <Crown className="h-7 w-7 shrink-0 text-brand-600" /> : <Trophy className="h-7 w-7 shrink-0 text-brand-600" />}
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-slate-500">
                 Top Performers, {period}
               </p>
-              <h2 className="mt-1 text-xl font-medium text-slate-900">
+              <h2 className="mt-0.5 text-lg font-semibold text-slate-900">
                 {me.rank === 1
                   ? `Congratulations! You are the #1 Student of the Month`
                   : `Congratulations! You are #${me.rank} in your course`}
@@ -81,7 +69,7 @@ export async function StudentTopRank({
         </div>
       )}
 
-      <div className="rounded-2xl border border-brand-900/10 bg-white">
+      <div className="rounded-xl border border-slate-200 bg-white">
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <div>
             <h3 className="font-semibold text-slate-800">Top 5 of your course</h3>
@@ -97,7 +85,7 @@ export async function StudentTopRank({
             return (
               <li
                 key={`${s.rank}-${s.name}`}
-                className={cn("flex items-center gap-4 px-5 py-3", isMe && "bg-brand-50/70")}
+                className={cn("flex items-center gap-4 px-5 py-3", isMe && "bg-slate-50")}
               >
                 <span
                   className={cn(

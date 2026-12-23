@@ -79,7 +79,7 @@ export default async function TeacherStudentsPage({
                 <p className="font-medium text-slate-800">{s.user.name}</p>
                 <p className="text-sm text-slate-500">{s.user.email}</p>
               </td>
-              <td className="px-4 py-3  text-sm text-slate-600">{s.admissionNo}</td>
+              <td className="whitespace-nowrap px-4 py-3  text-sm text-slate-600">{s.admissionNo}</td>
               <td className="px-4 py-3 text-slate-600">{s.course?.title ?? "—"}</td>
               <td className="px-4 py-3 text-slate-600">
                 {s.guardianName ?? "—"}

@@ -285,8 +285,8 @@ export default async function ExpensesPage({
                       {formatCurrency(amount)}, {pct}%
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100">
-                    <div className="h-2 rounded-full bg-brand-600" style={{ width: `${pct}%` }} />
+                  <div className="h-1.5 bg-slate-200">
+                    <div className="h-1.5 bg-brand-600" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );

@@ -100,19 +100,19 @@ export default async function TeacherAssignmentSubmissionsPage({
                 <td className="px-4 py-3">
                   <div className="flex flex-col gap-1">
                     {s.files.map((f) => (
-                      <div key={f.id} className="flex items-center gap-2">
+                      <div key={f.id} className="flex min-w-0 items-center justify-between gap-3 lg:justify-start">
                         <a
                           href={`/api/files/${f.id}?kind=submission&disposition=inline`}
                           target="_blank"
                           rel="noreferrer"
-                          className="max-w-[180px] truncate text-sm text-slate-600 hover:text-brand-600 hover:underline"
+                          className="min-w-0 flex-1 truncate lg:max-w-[180px] lg:flex-none text-sm text-slate-600 hover:text-brand-600 hover:underline"
                           title="View file"
                         >
                           {f.fileName}
                         </a>
                         <a
                           href={`/api/files/${f.id}?kind=submission`}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-sm font-medium text-slate-600 hover:border-brand-300 hover:text-brand-600"
+                          className="btn-row text-sm hover:border-brand-300 hover:text-brand-600"
                           aria-label={`Download ${f.fileName}`}
                           title="Download"
                         >

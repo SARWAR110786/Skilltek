@@ -228,8 +228,8 @@ export default async function ChallansPage({
       
         action={
           <AddPanel title="Issue a fee challan" subtitle="For one student or a whole course" label="Issue challans" id="add" notice={error && <Alert tone="error">{error}</Alert>} open={Boolean(error) && sp.error !== "inuse"}>
-        <form action={createChallan} className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
+        <form action={createChallan} className="grid grid-cols-2 gap-4">
+          <div className="col-span-2">
             {/* Not a <Field>: that wraps a <label>, which would hijack checkbox clicks. */}
             <div>
               <span className="mb-1.5 block font-semibold text-slate-800">
@@ -270,7 +270,7 @@ export default async function ChallansPage({
               ))}
             </Select>
           </Field>
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <Field
               label="Fees"
             >

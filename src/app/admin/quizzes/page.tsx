@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guard";
 import { Badge, Card, CardHeader, PageHeader, StatCard, Table } from "@/components/ui";
+import { CourseFilterSelect } from "@/components/course-filter-select";
 import { cn, formatDateTime } from "@/lib/utils";
 
 export const instant = false;
@@ -24,15 +25,6 @@ async function getData() {
     }),
   ]);
   return { courses, quizzes };
-}
-
-function filterChip(active: boolean) {
-  return cn(
-    "rounded-lg px-3 py-1.5 text-base font-medium transition cursor-pointer",
-    active
-      ? "bg-brand-600 text-white"
-      : "border border-slate-300 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700",
-  );
 }
 
 export default async function AdminQuizzesPage({
@@ -83,26 +75,11 @@ export default async function AdminQuizzesPage({
         <StatCard label="Attempts" value={totalAttempts} tone="green" />
       </div>
 
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        <span className="text-base font-medium text-slate-500">Course wise:</span>
-        <Link href="/admin/quizzes" className={filterChip(courseFilter === "")}>
-          All Courses
-        </Link>
-        {courses.map((c) => (
-          <Link
-            key={c.id}
-            href={`/admin/quizzes?course=${c.id}`}
-            className={filterChip(courseFilter === c.id)}
-          >
-            {c.title} ({c._count.students})
-          </Link>
-        ))}
-      </div>
-
       <Card className="mb-6">
         <CardHeader
           title={activeCourse ? `Quizzes in ${activeCourse.title}` : "All quizzes"}
           subtitle="Click a quiz to view attempts with student names and marks"
+          action={<CourseFilterSelect courses={courses.map((c) => ({ id: c.id, title: `${c.title} (${c._count.students})` }))} value={courseFilter} />}
         />
         <Table head={["Quiz", "Course", "Teacher", "Questions", "Marks", "Attempts", "Status"]}>
           {visibleQuizzes.map((q) => (
@@ -114,7 +91,7 @@ export default async function AdminQuizzesPage({
                 >
                   {q.title}
                 </Link>
-                {sp.quiz === q.id && <span className="ml-2 text-sm text-brand-600">▾ attempts below</span>}
+                {sp.quiz === q.id && <span className="block text-sm text-brand-600">Details are below</span>}
               </td>
               <td className="px-4 py-3 text-slate-600">{q.course.title}</td>
               <td className="px-4 py-3 text-slate-600">{q.teacher.user.name}</td>

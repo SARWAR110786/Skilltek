@@ -74,19 +74,21 @@ function cellText(row: ReactNode, col: number): string {
 }
 
 /** Gives each cell the name of its column, so a phone can show the row as a card. */
-function labelled(row: ReactNode, labels: string[]): ReactNode {
+function labelled(row: ReactNode, labels: string[], main: number, side: number): ReactNode {
   if (!isValidElement(row) || row.type !== "tr") return row;
   let col = 0;
   const cells = Children.map((row.props as { children?: ReactNode }).children, (cell) => {
     if (!isValidElement(cell)) return cell;
-    const span = Number((cell.props as { colSpan?: number }).colSpan ?? 1), label = labels[col] ?? "";
+    const span = Number((cell.props as { colSpan?: number }).colSpan ?? 1), at = col, label = labels[col] ?? "";
     col += span;
-    return cloneElement(cell as ReactElement<Record<string, unknown>>, { "data-label": span > 1 ? undefined : NOT_SORTABLE.has(label.toLowerCase()) ? "" : label });
+    const text = textOf(cell).replace(/\s+/g, " ").trim();
+    return cloneElement(cell as ReactElement<Record<string, unknown>>, { "data-label": span > 1 ? undefined : NOT_SORTABLE.has(label.toLowerCase()) ? "" : label,
+      ...(span === 1 && { "data-main": at === main ? "" : undefined, "data-side": at === side ? "" : undefined, "data-empty": at !== main && (text === "—" || text === "-" || (text === "" && !Children.toArray((cell.props as { children?: ReactNode }).children).length)) ? "" : undefined, "data-long": text.length > 30 || (label === "Files" && !/^\d*$/.test(text)) ? "" : undefined }) });
   });
   return cloneElement(row as ReactElement<{ children?: ReactNode }>, {}, cells);
 }
 
-export function SortableTable({ head, children, wide }: { head: ReactNode[]; children: ReactNode; wide?: boolean }) {
+export function SortableTable({ head, children, wide, main, side }: { head: ReactNode[]; children: ReactNode; wide?: boolean; main?: number; side?: number }) {
   const [sort, setSort] = useState<{ col: number; dir: Dir } | null>(null);
 
   const rows = useMemo(() => {
@@ -126,16 +128,19 @@ export function SortableTable({ head, children, wide }: { head: ReactNode[]; chi
   }
 
   const labels = head.map(headingText);
+  // On a phone each row is a card. A date or a rank does not name a row, so the next column does.
+  const mainCol = main ?? (labels.length > 2 && ["date", "rank", "#"].includes(labels[0]?.toLowerCase()) ? 1 : 0);
+  const sideCol = side ?? ["Amount", "Outstanding", "Status", "Overall"].map((l) => labels.indexOf(l)).find((i) => i > 0 && i !== mainCol) ?? -1;
   const sortable = labels.map((l, i) => ({ l, i })).filter(({ l }) => !NOT_SORTABLE.has(l.toLowerCase()));
 
   return (
     <div className="table-box">
       <div className={cn("overflow-x-auto", wide || head.length > 5 ? "stack-l" : head.length > 4 ? "stack-m" : "stack-s")}>
-      {rows.length > 2 && (
-        <label className="table-sort items-center gap-3 px-5 pb-3 pt-1 text-slate-600">
+      {rows.length > 5 && (
+        <label className="table-sort items-center gap-3 border-b border-slate-200 px-5 pb-4 text-slate-600">
           <span className="shrink-0">Sort by</span>
           <select
-            className="min-h-11 w-full rounded-lg border border-slate-400/70 bg-white px-3 text-base text-slate-900"
+            className="min-h-11 w-full max-w-80 rounded-lg border border-slate-400/70 bg-white px-3 text-base text-slate-900"
             value={sort ? `${sort.col} ${sort.dir}` : ""}
             onChange={(e) => { const [c, d] = e.target.value.split(" "); setSort(d ? { col: Number(c), dir: d as Dir } : null); }}
           >
@@ -189,7 +194,7 @@ export function SortableTable({ head, children, wide }: { head: ReactNode[]; chi
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200/70">{rows.map((r) => labelled(r, labels))}</tbody>
+        <tbody className="divide-y divide-slate-200/70">{rows.map((r) => labelled(r, labels, mainCol, sideCol))}</tbody>
       </table>
       </div>
     </div>
