@@ -23,6 +23,7 @@ export const TEAM: Member[] = [
       "Checks quality and results",
     ],
     linkedin: "https://www.linkedin.com/in/sarfarazahmed07/",
+    portfolio: "https://sarfarazahmed.theskilltek.com/",
   },
   {
     name: "Sarwar Ali",

@@ -40,11 +40,10 @@ export function PublicNav() {
     <>
       <header className={cn("sticky top-0 z-40 transition-colors duration-300", clear ? "on-dark text-white" : "bg-white text-slate-900 shadow-[0_1px_0_rgb(17_19_24/0.08)]")}>
         <div className="mx-auto flex h-20 max-w-[1280px] items-center gap-3 px-5 sm:px-8">
-          <Link href="/" aria-label={`${INSTITUTE.name} home`} className="mr-auto flex h-16 items-center gap-3 lg:h-20">
-            <Logo className="h-[22px] w-auto lg:h-7" onBlue={clear} />
-            <span className="font-display text-xl font-semibold leading-none lg:text-2xl">Institute</span>
+          <Link href="/" aria-label={`${INSTITUTE.name} home`} className="mr-auto flex h-16 items-center lg:h-20">
+            <Logo full className="h-auto w-[clamp(150px,43vw,190px)] lg:w-[164px] xl:w-[220px]" onBlue={clear} />
           </Link>
-          <nav className="hidden items-stretch gap-5 whitespace-nowrap text-[17px] font-medium lg:flex xl:gap-7 xl:text-lg" aria-label="Main">
+          <nav className="hidden items-stretch gap-4 whitespace-nowrap text-base font-medium lg:flex xl:gap-7 xl:text-lg" aria-label="Main">
             {LINKS.map((l) =>
               l.href === "/free-tools" ? (
                 <ToolsMenu key={l.href} active={on(l.href)} clear={clear} />
@@ -53,7 +52,7 @@ export function PublicNav() {
               ),
             )}
           </nav>
-          <Link href="/login" className={cn("flex h-11 items-center rounded-full px-5 font-semibold transition-colors lg:ml-5 lg:h-12 lg:px-6 lg:text-lg", clear ? "bg-white text-slate-900 hover:bg-brand-100" : "bg-brand-600 text-white hover:bg-brand-700")}>
+          <Link href="/login" className={cn("flex h-11 items-center whitespace-nowrap rounded-full px-5 font-semibold transition-colors lg:ml-2 lg:h-12 xl:ml-5 xl:px-6 lg:text-lg", clear ? "bg-white text-slate-900 hover:bg-brand-100" : "bg-brand-600 text-white hover:bg-brand-700")}>
             <span className="sm:hidden">Login</span><span className="hidden sm:inline">Student login</span>
           </Link>
           <button type="button" className="-mr-2 flex h-11 w-11 cursor-pointer items-center justify-center lg:hidden" aria-expanded={open} aria-controls="site-nav" aria-label={open ? "Close menu" : "Menu"} onClick={() => setOpen(!open)}>

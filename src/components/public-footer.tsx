@@ -13,7 +13,7 @@ export function PublicFooter() {
     <footer className="on-dark bg-slate-900 text-white">
       <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-7 sm:px-8 sm:pb-6">
         <div className={row}>
-          <Logo className="mb-2 h-5 w-auto sm:mb-0" />
+          <Logo full className="mb-2 h-auto w-[190px] sm:mb-0" />
           <address className="mr-auto not-italic text-slate-200">{INSTITUTE.address}</address>
           <a href={INSTITUTE.whatsapp} className={link}>{INSTITUTE.phone}</a>
           <a href={`mailto:${INSTITUTE.email}`} className={link}>{INSTITUTE.email}</a>

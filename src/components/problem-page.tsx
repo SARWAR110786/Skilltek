@@ -7,7 +7,7 @@ export function ProblemPage({ title, text, action }: { title: string; text: stri
   return (
     <main className="site min-h-screen bg-white px-5 py-10 sm:px-8">
       <div className="mx-auto max-w-[1280px]">
-        <Link href="/" aria-label="SkillTek Institute home" className="inline-flex items-center gap-3 py-2 text-slate-900"><Logo className="h-7 w-auto" /><span className="font-display text-2xl font-semibold leading-none">Institute</span></Link>
+        <Link href="/" aria-label="SkillTek Institute home" className="inline-flex items-center gap-3 py-2 text-slate-900"><Logo full className="h-auto w-[210px]" /></Link>
         <h1 className="mt-20 text-[clamp(38px,4.6vw,60px)] text-slate-900">{title}</h1>
         <p className="mt-4 max-w-xl text-xl leading-relaxed text-slate-700">{text}</p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-lg">

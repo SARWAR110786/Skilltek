@@ -16,7 +16,7 @@ export default function LoginPage() {
     <main className="site bg-brand-700 on-dark relative h-dvh [@media(max-height:480px)]:h-auto overflow-clip text-lg text-white">
       <div className="relative mx-auto flex h-dvh [@media(max-height:480px)]:h-auto max-w-[1500px] flex-col px-4 sm:px-8 lg:px-12">
         <header className="flex shrink-0 items-center justify-between gap-4 py-2.5 lg:py-3.5">
-          <Link href="/" aria-label={`${INSTITUTE.name} home`} className="flex items-center gap-3 py-2"><Logo plain="#b5d8ff" className="h-6 w-auto lg:h-7" /><span className="font-display text-xl leading-none max-sm:hidden lg:text-2xl">Institute</span></Link>
+          <Link href="/" aria-label={`${INSTITUTE.name} home`} className="flex items-center gap-3 py-2"><Logo full plain="#b5d8ff" className="h-auto w-[170px] lg:w-[210px]" /></Link>
           <div className="flex items-center gap-4 lg:gap-6"><SocialIcons /><Link href="/" className={`${link} whitespace-nowrap max-sm:hidden`}>Back to the website</Link></div>
         </header>
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16">
