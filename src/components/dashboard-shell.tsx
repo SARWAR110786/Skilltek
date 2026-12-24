@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Bell,
+  Building2,
   BookOpen,
   CalendarCheck,
   ClipboardCheck,
@@ -47,6 +48,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   assessment: ClipboardCheck,
   stories: Video,
   activity: History,
+  institutes: Building2,
 };
 
 export type NavItem = {

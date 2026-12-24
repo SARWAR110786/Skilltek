@@ -23,6 +23,7 @@ const NAV: NavItem[] = [
   { href: "/admin/enquiries", label: "Admissions", icon: "enquiries" },
   { href: "/admin/activity", label: "Activity", icon: "activity" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
+  { href: "/admin/institutes", label: "Institute access", icon: "institutes", group: "Academy Dost" },
 ];
 
 export default async function AdminLayout({
