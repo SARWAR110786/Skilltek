@@ -9,7 +9,7 @@ import "./globals.css";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://theskilltek.com";
 const SITE_TITLE = "SkillTek Institute | IT and AI Courses in Thatta";
 const SITE_DESCRIPTION =
-  "SkillTek Institute teaches computer, IT and AI courses in Thatta, Sindh. Apply for admission online, check a certificate, use free student tools and sign in to the student portal.";
+  "Learn computer, IT and AI courses at SkillTek Institute in Thatta, Sindh. Apply for admission online, check a certificate and use free student tools.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

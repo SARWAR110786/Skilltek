@@ -23,7 +23,7 @@ export default function DownloadPage() {
             <h1 className="text-[clamp(42px,5.8vw,82px)] leading-[1.02]">SkillTek on your phone</h1>
             <p className="mt-8 max-w-xl text-xl leading-relaxed">Classes, results, fees and notices in one app. You sign in with your student login.</p>
             <div className="mt-8"><InstallApp /></div>
-            <p className="mt-5 text-lg">About 1.9 MB. For Android 7.0 and newer.</p>
+            <p className="mt-5 text-lg">About 1.6 MB. For Android 7.0 and newer. If you have the old SkillTek app, remove it first.</p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/portal/student-home-phone.webp" alt="The student portal on a phone, with sample data" width={780} height={1688} className="mx-auto -mb-24 h-auto w-full max-w-80 self-end rounded-[44px] ring-[10px] ring-slate-950 lg:-mb-40 lg:max-w-96" />
