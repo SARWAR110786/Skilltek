@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/guard";
 
 const NAV: NavItem[] = [
   { href: "/admin", label: "Overview", quick: true, icon: "dashboard" },
+  { href: "/admin/institutes", label: "Institute access", icon: "institutes" },
   { href: "/admin/students", label: "Students", quick: true, icon: "students", group: "People" },
   { href: "/admin/teachers", label: "Teachers", icon: "teachers" },
   { href: "/admin/courses", label: "Courses", icon: "courses" },
@@ -23,7 +24,6 @@ const NAV: NavItem[] = [
   { href: "/admin/enquiries", label: "Admissions", icon: "enquiries" },
   { href: "/admin/activity", label: "Activity", icon: "activity" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
-  { href: "/admin/institutes", label: "Institute access", icon: "institutes", group: "Academy Dost" },
 ];
 
 export default async function AdminLayout({
