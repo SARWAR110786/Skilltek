@@ -15,3 +15,6 @@ export const INSTITUTE = {
 
 /** The company site. */
 export const MAIN_SITE_URL = process.env.NEXT_PUBLIC_MAIN_SITE_URL ?? "https://mediasolution.theskilltek.com";
+
+/** SkillTek's product for other institutes. It has its own website, portal and database. */
+export const ACADEMY_DOST_URL = "https://academydost.theskilltek.com";

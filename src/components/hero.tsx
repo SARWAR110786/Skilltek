@@ -8,7 +8,7 @@ import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { LogoRain } from "@/components/logo-rain";
 import { TiltCard } from "@/components/tilt-card";
-import { MAIN_SITE_URL } from "@/lib/institute";
+import { ACADEMY_DOST_URL, MAIN_SITE_URL } from "@/lib/institute";
 import { GORES, RIBS } from "@/lib/umbrella-shape";
 
 const TITLE = ["Learn", "IT", "and", "AI", "skills", "under", "one", "umbrella"];
@@ -113,7 +113,7 @@ export function Hero() {
             </motion.div>
           </div>
           <ul className="relative mx-auto mt-5 grid max-w-[1120px] gap-5 text-left md:-mt-[1.8%] md:grid-cols-3 md:items-start md:gap-6">
-            <Hanging delay={900} thread="h-14"><Door href="#courses" image="/portal/student-home.webp" name="SkillTek Institute" text="IT and AI courses, taught in class" action="See the courses" /></Hanging>
+            <Hanging delay={900} thread="h-14"><Door href={ACADEMY_DOST_URL} away image="/portal/academy-dost.webp" name="Academy Dost" text="One app to run a whole institute" action="Open the website" /></Hanging>
             <Hanging delay={1050} thread="h-24"><Door href={MAIN_SITE_URL} away image="/portal/media-site.webp" name="SkillTek Media Solutions" text="Websites, software, automation and marketing" action="Open the website" /></Hanging>
             <Hanging delay={1200} thread="h-14">
               <TiltCard className="h-full rounded-2xl bg-white/75 shadow-[0_24px_60px_-24px_rgb(8_42_120/0.45)]">
