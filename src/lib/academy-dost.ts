@@ -34,7 +34,7 @@ export type Subscription = {
 export type Institute = {
   id: string; name: string; slug: string; code: string; city: string | null; phone: string | null; planId: string | null;
   status: "TRIAL" | "ACTIVE" | "SUSPENDED"; trialEndsAt: string | null; studentLimit: number | null; createdAt: string; students: number;
-  cancelledAt: string | null; endsAt: string | null; refundDue: number | null; sub: Subscription;
+  addressLive: boolean; cancelledAt: string | null; endsAt: string | null; refundDue: number | null; sub: Subscription;
 };
 export type InstituteRow = Institute & { paidUntil: string | null };
 export type InstituteFull = Institute & {

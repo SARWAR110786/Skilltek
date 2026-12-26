@@ -20,6 +20,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const paidUntil = i.payments[0]?.periodEnd ?? null;
   const state = stateOf(i);
   const { sub } = i;
+  const site = i.addressLive ? `https://${i.slug}.theskilltek.com` : `${ACADEMY_DOST_URL}/i/${i.slug}`;
   const remind = renewalLink(i, formatDate);
   const paused = i.status === "SUSPENDED";
   // The next payment starts the day after the last one ended, for one month or one year.
@@ -93,13 +94,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
         <Card>
           <CardHeader title="Institute details" />
-          <EditInstituteForm plans={plans} year={rollYear()} values={{ id: i.id, name: i.name, code: i.code, city: i.city, phone: i.phone, planId: i.planId, trial: i.trialEndsAt ? day(new Date(i.trialEndsAt)) : "", codeLocked: i.codeLocked }} />
+          <EditInstituteForm plans={plans} year={rollYear()} values={{ id: i.id, name: i.name, code: i.code, city: i.city, phone: i.phone, planId: i.planId, trial: i.trialEndsAt ? day(new Date(i.trialEndsAt)) : "", codeLocked: i.codeLocked, slug: i.slug, addressLive: i.addressLive }} />
         </Card>
 
         <Card>
           <CardHeader title="Their public pages" subtitle="The institute can share these links" />
           <ul className="grid gap-2 px-5 pb-5">
-            {[["Login for this institute", `${ACADEMY_DOST_URL}/login?i=${i.slug}`], ["Admission form", `${ACADEMY_DOST_URL}/i/${i.slug}/admissions`], ["Check a student", `${ACADEMY_DOST_URL}/i/${i.slug}/verify`]].map(([label, href]) => (
+            {[["Website", site], ["Login for this institute", i.addressLive ? `${site}/login` : `${ACADEMY_DOST_URL}/login?i=${i.slug}`], ["Admission form", `${site}/admissions`], ["Check a student", `${site}/verify`]].map(([label, href]) => (
               <li key={href}><a href={href} target="_blank" rel="noopener" className="break-all font-semibold text-brand-700 underline underline-offset-4">{label}</a></li>
             ))}
           </ul>

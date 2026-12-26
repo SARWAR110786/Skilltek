@@ -42,7 +42,7 @@ function codeFrom(name: string): string {
   return words.length > 1 ? words.map((w) => w[0]).join("").slice(0, 4) : (words[0] ?? "").slice(0, 3);
 }
 
-type Values = { id: string; name: string; code: string; city: string | null; phone: string | null; planId: string | null; trial: string; codeLocked: boolean };
+type Values = { id: string; name: string; code: string; city: string | null; phone: string | null; planId: string | null; trial: string; codeLocked: boolean; slug?: string; addressLive?: boolean };
 
 const rs = (n: number) => `Rs ${n.toLocaleString("en-US")}`;
 
@@ -100,6 +100,12 @@ export function EditInstituteForm({ values, year, plans }: { values: Values; yea
       <input type="hidden" name="id" value={values.id} />
       <InstituteFields values={values} year={year} plans={plans} />
       <Field label="Trial ends on"><Input name="trialEndsAt" type="date" defaultValue={values.trial} /></Field>
+      <Field label="Web address" required hint="Only the name before .theskilltek.com. If you change it, old links stop working.">
+        <Input name="slug" required minLength={3} maxLength={40} pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" title="Small letters, numbers and -" autoCapitalize="none" spellCheck={false} defaultValue={values.slug} />
+      </Field>
+      <Field label="Is the address connected?" hint={`Connect ${values.slug}.theskilltek.com to Academy Dost in Hostinger first. Until then the website works on an Academy Dost link.`}>
+        <Select name="addressLive" defaultValue={values.addressLive ? "yes" : "no"}><option value="no">Not yet</option><option value="yes">Yes, it is connected</option></Select>
+      </Field>
       <div className="col-span-full"><Button type="submit" disabled={busy}>Save changes</Button></div>
     </form>
   );
