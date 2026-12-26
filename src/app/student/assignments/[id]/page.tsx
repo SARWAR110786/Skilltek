@@ -1,6 +1,7 @@
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
-import { SmartFileInput } from "@/components/smart-file-input";
+import { LinkedText } from "@/components/linked-text";
+import { SubmitWork } from "@/components/submit-work";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft, Award, Download, Upload } from "lucide-react";
@@ -60,7 +61,7 @@ export default async function StudentAssignmentPage({
         <div className="space-y-6">
           <Card>
             <CardHeader title="Instructions" subtitle={`By ${assignment.teacher.user.name}`} />
-            <p className="whitespace-pre-line p-5 text-base text-slate-600">{assignment.description ?? "No instructions provided."}</p>
+            <p className="whitespace-pre-line p-5 text-base text-slate-600"><LinkedText>{assignment.description ?? "No instructions provided."}</LinkedText></p>
           </Card>
 
           <Card>
@@ -107,18 +108,17 @@ export default async function StudentAssignmentPage({
                     <p className="text-base text-slate-500">out of {assignment.marks} marks</p>
                   </>
                 )}
+                {submission.note && <p className="max-w-full whitespace-pre-line break-words text-base text-slate-700"><LinkedText>{submission.note}</LinkedText></p>}
               </div>
             </Card>
           ) : (
             <Card>
-              <CardHeader title="Submit assignment" subtitle="Upload one or more files" />
+              <CardHeader title="Submit assignment" subtitle="You can send it one time, so check it first" />
               <form action={submitAssignment} className="space-y-4 p-5">
                 <input type="hidden" name="assignmentId" value={assignment.id} />
+                <SubmitWork />
                 <Field label="Note (optional)">
                   <Textarea name="note" rows={3} placeholder="Anything to add for your teacher?" />
-                </Field>
-                <Field label="Files" hint="Select multiple files if needed">
-                  <SmartFileInput />
                 </Field>
                 <AskButton ask="Send this work to your teacher?" yes="Yes, send" review>
                   <Upload className="h-4 w-4" /> Submit

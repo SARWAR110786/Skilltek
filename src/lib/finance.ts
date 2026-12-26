@@ -29,6 +29,19 @@ export function monthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
 
+type Fee = { feeMonth: number | null; feeYear: number | null; paidDate: Date | null; updatedAt: Date };
+export const receivedOn = (c: Pick<Fee, "paidDate" | "updatedAt">) => c.paidDate ?? c.updatedAt;
+
+/**
+ * The month a received fee belongs to, for the reports and the salaries alike.
+ *  - Paid in advance: the fee month. A January fee that comes in December is money of January.
+ *  - Paid late: the month it came in. The old month may be closed already, and its salaries approved.
+ */
+export function countedIn(c: Fee): string {
+  const paid = monthKeyOf(receivedOn(c)), fee = c.feeMonth != null && c.feeYear != null ? monthKey(c.feeYear, c.feeMonth) : paid;
+  return fee > paid ? fee : paid;
+}
+
 /** Start/end instants wide enough to cover every PKT day of a year (with slack). */
 function yearWindow(year: number) {
   return {
@@ -43,9 +56,10 @@ export type MonthRow = {
   label: string; // "January"
   short: string; // "Jan"
   billed: number; // challans issued for this fee month
-  collected: number; // money received during this month
+  collected: number; // fees counted in this month, see countedIn
   outstanding: number; // unpaid amount of this month's challans
   expenses: number;
+  advance: number; // came in during this month, but is counted in a later one
   net: number; // collected - expenses
   challanCount: number;
   paidCount: number;
@@ -62,7 +76,7 @@ export type FinanceReport = {
 /**
  * Income vs expenses for every month of a year.
  *  - Billed / outstanding use the challan's fee month (falls back to issue date).
- *  - Collected uses the date the payment was recorded (cash received that month).
+ *  - Collected uses the fee month for fees paid in advance, otherwise the date of the payment (see countedIn).
  *  - Expenses use the expense date.
  */
 export async function buildFinanceReport(year: number): Promise<FinanceReport> {
@@ -84,9 +98,9 @@ export async function buildFinanceReport(year: number): Promise<FinanceReport> {
     prisma.challan.findMany({
       where: {
         paidAmount: { gt: 0 },
-        OR: [{ paidDate: window }, { paidDate: null, updatedAt: window }],
+        OR: [{ paidDate: window }, { paidDate: null, updatedAt: window }, { feeYear: year }],
       },
-      select: { paidAmount: true, paidDate: true, updatedAt: true },
+      select: { paidAmount: true, paidDate: true, updatedAt: true, feeMonth: true, feeYear: true },
     }),
     prisma.expense.findMany({
       where: { date: window },
@@ -103,6 +117,7 @@ export async function buildFinanceReport(year: number): Promise<FinanceReport> {
     collected: 0,
     outstanding: 0,
     expenses: 0,
+    advance: 0,
     net: 0,
     challanCount: 0,
     paidCount: 0,
@@ -124,7 +139,9 @@ export async function buildFinanceReport(year: number): Promise<FinanceReport> {
   }
 
   for (const c of paid) {
-    const row = byKey.get(monthKeyOf(c.paidDate ?? c.updatedAt));
+    const counted = countedIn(c), came = monthKeyOf(receivedOn(c));
+    if (counted !== came) { const early = byKey.get(came); if (early) early.advance += c.paidAmount; }
+    const row = byKey.get(counted);
     if (!row) continue;
     row.collected += c.paidAmount;
     row.paidCount += 1;
@@ -147,6 +164,7 @@ export async function buildFinanceReport(year: number): Promise<FinanceReport> {
     collected: 0,
     outstanding: 0,
     expenses: 0,
+    advance: 0,
     net: 0,
     challanCount: 0,
     paidCount: 0,
@@ -212,10 +230,12 @@ export async function buildMonthDetail(year: number, month: number) {
     prisma.challan.findMany({
       where: {
         paidAmount: { gt: 0 },
-        OR: [{ paidDate: window }, { paidDate: null, updatedAt: window }],
+        OR: [{ paidDate: window }, { paidDate: null, updatedAt: window }, { feeYear: year, feeMonth: month }],
       },
       select: {
         id: true,
+        feeMonth: true,
+        feeYear: true,
         challanNo: true,
         title: true,
         paidAmount: true,
@@ -235,8 +255,8 @@ export async function buildMonthDetail(year: number, month: number) {
   ]);
 
   const payments = paid
-    .map((c) => ({ ...c, receivedOn: c.paidDate ?? c.updatedAt }))
-    .filter((c) => monthKeyOf(c.receivedOn) === key)
+    .map((c) => ({ ...c, receivedOn: receivedOn(c), advance: monthKeyOf(receivedOn(c)) !== key }))
+    .filter((c) => countedIn(c) === key)
     .sort((a, b) => a.receivedOn.getTime() - b.receivedOn.getTime());
   const spent = expenses
     .filter((e) => monthKeyOf(e.date) === key)

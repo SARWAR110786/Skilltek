@@ -31,7 +31,7 @@ export async function GET(req: Request) {
     const rows: Cell[][] = [
       ...payments.map((c): Cell[] => [
         formatDate(c.receivedOn),
-        "Fee received",
+        c.advance ? "Fee received in advance" : "Fee received",
         `${c.challanNo} · ${c.title}`,
         `${c.student.user.name} (${c.student.admissionNo})`,
         c.paidAmount,
@@ -47,6 +47,7 @@ export async function GET(req: Request) {
       ]),
       ["", "", "", "TOTAL", row.collected, row.expenses],
       ["", "", "", row.net < 0 ? "NET LOSS" : "NET PROFIT", row.net, ""],
+      ...(row.advance ? [["", "", "", "Came in this month for later months (not counted here)", row.advance, ""] as Cell[]] : []),
       ["", "", "", "Still outstanding (this month's challans)", row.outstanding, ""],
     ];
     const label = `${MONTHS[month - 1]} ${year}`;

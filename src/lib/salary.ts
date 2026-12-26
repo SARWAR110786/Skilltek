@@ -1,5 +1,5 @@
 import { MONTHS } from "@/lib/challan";
-import { monthKey, monthKeyOf } from "@/lib/finance";
+import { countedIn, monthKey, monthKeyOf } from "@/lib/finance";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
 
@@ -47,7 +47,7 @@ export async function salariesOf(year: number, month: number) {
     prisma.salary.findMany({ where: { year, month } }),
     prisma.staff.findMany({ orderBy: { name: "asc" }, include: { teacher: { select: { user: { select: { name: true, phone: true } }, courses: { select: { id: true } } } } } }),
     prisma.teacher.findMany({ where: { staff: null }, select: { id: true, user: { select: { name: true } } } }),
-    prisma.challan.findMany({ where: { paidAmount: { gt: 0 }, OR: [{ paidDate: wide }, { paidDate: null, updatedAt: wide }] }, select: { paidAmount: true, paidDate: true, updatedAt: true, student: { select: { courseId: true } }, studentId: true } }),
+    prisma.challan.findMany({ where: { paidAmount: { gt: 0 }, OR: [{ paidDate: wide }, { paidDate: null, updatedAt: wide }, { feeYear: year, feeMonth: month }] }, select: { paidAmount: true, paidDate: true, updatedAt: true, feeMonth: true, feeYear: true, student: { select: { courseId: true } }, studentId: true } }),
     prisma.expense.findMany({ where: { date: wide }, select: { id: true, amount: true, date: true, category: true } }),
     prisma.student.groupBy({ by: ["courseId"], where: { status: "ACTIVE", courseId: { not: null } }, _count: { _all: true } }),
     prisma.salaryMonth.findUnique({ where: { key } }),
@@ -62,7 +62,7 @@ export async function salariesOf(year: number, month: number) {
     const rows = approved.map((s) => ({ id: s.id, staffId: s.staffId, name: s.name ?? "", job: s.job ?? "", lines: (s.lines ?? []) as Line[], earned: s.earned ?? 0, net: s.net ?? 0, hand: { bonus: s.bonus, advance: s.advance, deduction: s.deduction }, note: s.note, paid: s.paid, paidAt: s.paidAt })).sort((a, b) => a.name.localeCompare(b.name));
     return { ...base, approvedAt: approved[0].approvedAt, approvedBy: approved[0].approvedBy, rows, noPay: [] as string[] };
   }
-  const fees = challans.filter((c) => monthKeyOf(c.paidDate ?? c.updatedAt) === key);
+  const fees = challans.filter((c) => countedIn(c) === key);
   facts.collected = fees.reduce((n, c) => n + c.paidAmount, 0);
   const people = staff.filter((s) => s.active && (s.payFixed || s.payPercent || s.payPerStudent || s.payProfit)).map((s) => {
     const courses = new Set(s.teacher?.courses.map((c) => c.id));

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getStudentProfile } from "@/lib/guard";
+import { cleanLink } from "@/lib/links";
 import { readUploadedFiles } from "@/lib/uploads";
 
 
@@ -24,6 +25,9 @@ async function submitAssignment__impl(formData: FormData) {
   const upload = await readUploadedFiles(formData);
   if (!upload.ok) redirect(`/student/assignments/${assignmentId}?error=${upload.error}`);
   const files = upload.files;
+  const typed = String(formData.get("link") ?? "").trim(), link = typed ? cleanLink(typed) : null;
+  if (typed && !link) redirect(`/student/assignments/${assignmentId}?error=link`);
+  if (!link && !files.length) redirect(`/student/assignments/${assignmentId}?error=nothing`);
 
   const existing = await prisma.assignmentSubmission.findUnique({
     where: { assignmentId_studentId: { assignmentId, studentId: student.id } },
@@ -39,7 +43,7 @@ async function submitAssignment__impl(formData: FormData) {
       data: {
         assignmentId,
         studentId: student.id,
-        note: note || null,
+        note: [link, note].filter(Boolean).join("\n") || null,
         files: files.length ? { create: files } : undefined,
       },
     });

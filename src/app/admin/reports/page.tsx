@@ -101,7 +101,7 @@ export default async function ReportsPage({
           <StatCard
             label="Fees collected"
             value={formatCurrency(selected.collected)}
-            hint={`${selected.paidCount} payment${selected.paidCount === 1 ? "" : "s"} received`}
+            hint={`${selected.paidCount} payment${selected.paidCount === 1 ? "" : "s"}`}
             tone="green"
           />
           <StatCard
@@ -135,6 +135,7 @@ export default async function ReportsPage({
                 <tr key={c.id} className="hover:bg-slate-50">
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                     {formatDate(c.receivedOn)}
+                    {c.advance && <span className="block text-sm text-slate-500">Paid in advance</span>}
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{c.student.user.name}</p>
@@ -222,8 +223,9 @@ export default async function ReportsPage({
         </div>
 
         <p className="mt-3 text-sm text-slate-500">
-          Fees received = money recorded as paid during this month. Outstanding = unpaid amount on
-          challans issued for {selected.label} {year}. Net = received − expenses.
+          {selected.advance > 0 && <strong className="block pb-1 text-base font-semibold text-slate-800">{formatCurrency(selected.advance)} came in during {selected.label} for later months. It is counted in those months, not here.</strong>}
+          A fee paid in advance is counted in its own fee month. A fee paid late is counted in the month it came in. Outstanding = unpaid amount on
+          challans issued for {selected.label} {year}. Net = collected minus expenses.
         </p>
       </div>
     );

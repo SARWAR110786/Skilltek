@@ -1,3 +1,4 @@
+import { LinkedText } from "@/components/linked-text";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
@@ -105,7 +106,7 @@ export default async function TeacherAssignmentDetailPage({
                 <tr key={s.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{s.student.user.name}</p>
-                    {s.note && <p className="text-sm text-slate-500">{s.note}</p>}
+                    {s.note && <p className="whitespace-pre-line break-words text-base text-slate-600"><LinkedText>{s.note}</LinkedText></p>}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-col gap-1">

@@ -44,6 +44,8 @@ export async function readUploadedFiles(formData: FormData): Promise<UploadResul
 }
 
 export const UPLOAD_ERROR_TEXT: Record<string, string> = {
+  link: "This link does not work. Copy the full link and paste it again, like https://drive.google.com/...",
+  nothing: "Please add a link or a file with your work.",
   filesize: "Files are too large. The total upload limit is 6 MB — photos are reduced automatically, but large PDFs or videos must be smaller.",
   filetype: "That file type is not allowed. Please upload documents, images, PDFs or ZIP files.",
   filecount: "Too many files. You can upload up to 5 files at a time.",

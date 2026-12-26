@@ -1,3 +1,5 @@
+import { LinkedText } from "@/components/linked-text";
+import { atLinks } from "@/lib/links";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -92,8 +94,8 @@ export default async function TeacherAssignmentSubmissionsPage({
                     {s.student.user.name}
                   </p>
                   {s.note && (
-                    <p className="max-w-[220px] text-sm text-slate-500">
-                      {s.note}
+                    <p className="max-w-[260px] whitespace-pre-line break-words text-base text-slate-600">
+                      <LinkedText>{s.note}</LinkedText>
                     </p>
                   )}
                 </td>
@@ -121,7 +123,7 @@ export default async function TeacherAssignmentSubmissionsPage({
                       </div>
                     ))}
                     {s.files.length === 0 && (
-                      <span className="text-sm text-slate-500">No files</span>
+                      <span className="text-sm text-slate-500">{s.note && atLinks(s.note).length > 1 ? "Sent as a link" : "No files"}</span>
                     )}
                   </div>
                 </td>

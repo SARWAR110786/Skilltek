@@ -42,7 +42,7 @@ async function compressImage(file: File): Promise<File> {
  * upload, and an over-limit selection is blocked with a clear message instead
  * of failing on the server.
  */
-export function SmartFileInput({ name = "files" }: { name?: string }) {
+export function SmartFileInput({ name = "files", required = false }: { name?: string; required?: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{ tone: "info" | "ok" | "error"; text: string } | null>(null);
 
@@ -98,6 +98,7 @@ export function SmartFileInput({ name = "files" }: { name?: string }) {
         type="file"
         name={name}
         multiple
+        required={required}
         onChange={onChange}
         className="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-2 text-base text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-white"
       />
