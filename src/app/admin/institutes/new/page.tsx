@@ -14,7 +14,7 @@ export default async function Page() {
   if (error) return <Alert tone="error">{error}</Alert>;
   return (
     <div>
-      <PageHeader title="Add an institute" subtitle="It starts with a 14-day trial. Its data stays separate from SkillTek and from every other institute." />
+      <PageHeader title="Add an institute" subtitle="It starts with one free month. After that it works when you save a payment. Its data stays separate from SkillTek and from every other institute." />
       <Card className="max-w-4xl"><NewInstituteForm year={rollYear()} plans={plans} /></Card>
     </div>
   );

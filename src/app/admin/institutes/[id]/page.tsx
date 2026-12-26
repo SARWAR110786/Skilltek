@@ -24,7 +24,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const remind = renewalLink(i, formatDate);
   const paused = i.status === "SUSPENDED";
   // The next payment starts the day after the last one ended, for one month or one year.
-  const from = paidUntil ? new Date(Date.parse(paidUntil) + 1000) : new Date();
+  // Who pays during the free month still gets the whole month.
+  const freeUntil = i.trialEndsAt && Date.parse(i.trialEndsAt) > Date.now() ? i.trialEndsAt : null;
+  const from = paidUntil ? new Date(Date.parse(paidUntil) + 1000) : freeUntil ? new Date(Date.parse(freeUntil) + 86_400_000) : new Date();
   const after = (months: number) => {
     const [y, m, d] = day(from).split("-").map(Number);
     const end = new Date(Date.UTC(y, m - 1 + months, 1));

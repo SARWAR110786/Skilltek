@@ -74,8 +74,8 @@ export function stateOf(i: Pick<Institute, "status" | "cancelledAt" | "sub">): {
   const left = daysLeft !== null && daysLeft <= 1 ? "ends within 1 day" : `${daysLeft} days left`;
   if (i.status === "SUSPENDED") return { text: "Paused", tone: "gray" };
   if (i.cancelledAt) return { text: phase === "closed" ? "Left" : "Cancelled", tone: "gray" };
-  if (phase === "closed") return { text: "View only", tone: "red" };
-  if (phase === "grace") return { text: i.status === "TRIAL" ? "Trial ended" : "Payment due", tone: "red" };
+  if (phase === "closed") return { text: i.sub.billing ? "View only" : "Trial ended", tone: "red" };
+  if (phase === "grace") return { text: "Payment due", tone: "red" };
   if (i.status === "TRIAL") return { text: daysLeft === null ? "Trial" : `Trial, ${left}`, tone: "blue" };
   return phase === "soon" ? { text: `Paid, ${left}`, tone: "blue" } : { text: "Active", tone: "green" };
 }
