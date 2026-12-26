@@ -2,12 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
-import { prisma } from "@/lib/prisma";
-import { requireUser, getStudentProfile } from "@/lib/guard";
-import { Alert, Card, CardHeader, PageHeader } from "@/components/ui";
+import { quizOf, secondsLeft, studentInQuiz } from "@/lib/quiz";
+import { requireUser } from "@/lib/guard";
+import { Card, CardHeader, PageHeader } from "@/components/ui";
 import { QuizRunner } from "@/components/quiz-runner";
 import { QuizResult } from "@/components/quiz-result";
-import { submitQuiz } from "../actions";
 
 function optionsOf(q: { optionA: string; optionB: string; optionC: string | null; optionD: string | null }) {
   return [
@@ -24,22 +23,11 @@ export default async function StudentQuizPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireUser("STUDENT");
-  const student = await getStudentProfile(user.id);
-  const { id } = await params;
-
-  if (!student) notFound();
   await connection();
-
-  const quiz = await prisma.quiz.findUnique({
-    where: { id },
-    include: { course: true, questions: { orderBy: { order: "asc" }, include: { question: true } } },
-  });
-
-  if (!quiz || quiz.status !== "ASSIGNED" || quiz.courseId !== student.courseId) notFound();
-
-  const attempt = await prisma.quizAttempt.findUnique({
-    where: { quizId_studentId: { quizId: quiz.id, studentId: student.id } },
-  });
+  const { id } = await params;
+  const [quiz, student] = await Promise.all([quizOf(id), studentInQuiz(user.id, id)]);
+  if (!quiz || !student || quiz.status !== "ASSIGNED" || quiz.courseId !== student.courseId) notFound();
+  const attempt = student.quizAttempts[0], start = student.quizStarts[0];
 
   return (
     <div>
@@ -50,13 +38,16 @@ export default async function StudentQuizPage({
       {attempt ? (
         <QuizResult score={attempt.score} total={attempt.total} violated={attempt.violated} />
       ) : (
-        <>
-          <PageHeader
-            title={quiz.title}
-            subtitle={`${quiz.course.title}, ${quiz.questions.length} questions, ${quiz.totalMarks} marks, ${quiz.durationMinutes} min`}
-          />
-          {quiz.description && <p className="mb-6 text-base text-slate-500">{quiz.description}</p>}
-          <QuizRunner action={submitQuiz} quizId={quiz.id} durationMinutes={quiz.durationMinutes}>
+        <QuizRunner
+          quizId={quiz.id} storeKey={`quiz-${quiz.id}-${student.id}`} minutes={quiz.durationMinutes}
+          started={start ? { left: Math.max(0, secondsLeft(start.startedAt, quiz.durationMinutes)), leaves: start.leaves, answers: (start.answers ?? {}) as Record<string, string> } : null}
+          head={
+            <>
+              <PageHeader title={quiz.title} subtitle={`${quiz.course.title}, ${quiz.questions.length} questions, ${quiz.totalMarks} marks, ${quiz.durationMinutes} min`} />
+              {quiz.description && <p className="mb-6 text-base text-slate-500">{quiz.description}</p>}
+            </>
+          }
+        >
             <div className="space-y-4">
               {quiz.questions.map((qq, i) => (
                 <Card key={qq.id}>
@@ -75,8 +66,7 @@ export default async function StudentQuizPage({
                 </Card>
               ))}
             </div>
-          </QuizRunner>
-        </>
+        </QuizRunner>
       )}
     </div>
   );

@@ -147,6 +147,7 @@ model Student {
   attendance Attendance[]
   challans   Challan[]
   quizAttempts QuizAttempt[]
+  quizStarts   QuizStart[]
   assignmentSubmissions AssignmentSubmission[]
   assessmentMarks       AssessmentMark[]
 }
@@ -396,6 +397,7 @@ model Quiz {
   teacher   Teacher        @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   questions QuizQuestion[]
   attempts  QuizAttempt[]
+  starts    QuizStart[]
 
   @@index([courseId])
   @@index([teacherId])
@@ -411,6 +413,21 @@ model QuizQuestion {
   question QuizBankQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@unique([quizId, questionId])
+}
+
+/// When a student started a quiz, and the answers so far. The time is counted from here.
+model QuizStart {
+  quizId      String
+  studentId   String
+  startedAt   DateTime @default(now())
+  answers     Json?
+  leaves      Int      @default(0)
+
+  quiz    Quiz    @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([quizId, studentId])
+  @@index([studentId])
 }
 
 model QuizAttempt {

@@ -17,7 +17,7 @@ export function QuizResult({ score, total, violated }: { score: number; total: n
       <div>
         <h1 className="text-3xl font-bold text-slate-900">Quiz complete</h1>
         <p className="mt-2 text-slate-500">
-          {violated ? "Quiz was ended due to violation (switched away/full-screen exit)." : passed ? "Well done! You passed this quiz." : "Keep practicing — you can do better next time."}
+          {violated ? "You left the quiz two times, so it ended with 0 marks." : passed ? "Well done! You passed this quiz." : "Keep practicing — you can do better next time."}
         </p>
       </div>
       <div className="grid w-full max-w-sm gap-4 sm:grid-cols-3">
