@@ -25,15 +25,24 @@ export function academyDostPublicKey() {
   return { kty, crv, x };
 }
 
+export type Plan = { id: string; name: string; maxStudents: number | null; monthlyPrice: number | null };
+/** Worked out by Academy Dost, so both portals always say the same. */
+export type Subscription = {
+  plan: Plan | null; limit: number | null; next: Plan | null; billing: "MONTHLY" | "YEARLY" | null; expiresAt: string | null; daysLeft: number | null; closesAt: string | null;
+  phase: "open" | "soon" | "grace" | "closed"; limitState: "ok" | "near" | "over"; upgradeBy: string | null;
+};
 export type Institute = {
-  id: string; name: string; slug: string; code: string; city: string | null; phone: string | null;
+  id: string; name: string; slug: string; code: string; city: string | null; phone: string | null; planId: string | null;
   status: "TRIAL" | "ACTIVE" | "SUSPENDED"; trialEndsAt: string | null; studentLimit: number | null; createdAt: string; students: number;
+  cancelledAt: string | null; endsAt: string | null; refundDue: number | null; sub: Subscription;
 };
 export type InstituteRow = Institute & { paidUntil: string | null };
 export type InstituteFull = Institute & {
   codeLocked: boolean;
   admins: { id: string; name: string; email: string }[];
   payments: { id: string; amount: number; periodStart: string; periodEnd: string; paidAt: string | null; method: string | null }[];
+  bigger: { id: string; name: string; price: number }[];
+  leaving: { endsAt: string; refund: number; months: number; paid: number } | null;
 };
 export type NewLogin = { institute: string; email: string; password: string; phone: string | null; id: string };
 
@@ -60,13 +69,23 @@ export async function academyDost<T>(action: string, data: Record<string, string
 }
 
 /** One plain answer to "how is this institute doing?" */
-export function stateOf(i: { status: string; trialEndsAt: string | null; paidUntil: string | null }): { text: string; tone: "green" | "blue" | "red" | "gray" } {
-  const days = (d: string) => Math.ceil((Date.parse(d) - Date.now()) / 86_400_000);
+export function stateOf(i: Pick<Institute, "status" | "cancelledAt" | "sub">): { text: string; tone: "green" | "blue" | "red" | "gray" } {
+  const { phase, daysLeft } = i.sub;
+  const left = daysLeft !== null && daysLeft <= 1 ? "ends within 1 day" : `${daysLeft} days left`;
   if (i.status === "SUSPENDED") return { text: "Paused", tone: "gray" };
-  if (i.status === "TRIAL") {
-    const left = i.trialEndsAt ? days(i.trialEndsAt) : 0;
-    return left > 0 ? { text: `Trial, ${left} day${left === 1 ? "" : "s"} left`, tone: "blue" } : { text: "Trial ended", tone: "red" };
-  }
-  if (i.paidUntil && days(i.paidUntil) <= -1) return { text: "Payment due", tone: "red" };
-  return { text: "Active", tone: "green" };
+  if (i.cancelledAt) return { text: phase === "closed" ? "Left" : "Cancelled", tone: "gray" };
+  if (phase === "closed") return { text: "View only", tone: "red" };
+  if (phase === "grace") return { text: i.status === "TRIAL" ? "Trial ended" : "Payment due", tone: "red" };
+  if (i.status === "TRIAL") return { text: daysLeft === null ? "Trial" : `Trial, ${left}`, tone: "blue" };
+  return phase === "soon" ? { text: `Paid, ${left}`, tone: "blue" } : { text: "Active", tone: "green" };
+}
+
+/** The renewal reminder, typed in WhatsApp. A person presses send. Null when it is not needed or there is no phone. */
+export function renewalLink(i: Institute, date: (d: string) => string): string | null {
+  const { expiresAt, phase, plan, billing } = i.sub;
+  if (!i.phone || !expiresAt || phase === "open" || i.cancelledAt || i.status === "SUSPENDED") return null;
+  const price = plan?.monthlyPrice ? ` The ${plan.name} plan is Rs ${plan.monthlyPrice.toLocaleString("en-US")} a month, or Rs ${(plan.monthlyPrice * 10).toLocaleString("en-US")} a year.` : "";
+  const what = billing ? "Academy Dost plan" : "free trial of Academy Dost";
+  const text = `Assalam o alaikum. The ${what} for ${i.name} ${phase === "soon" ? "ends" : "ended"} on ${date(expiresAt)}.${price} Please ${billing ? "renew it" : "choose a plan"} so your work does not stop. Your data is safe. Thank you, SkillTek.`;
+  return `https://wa.me/92${i.phone.replace(/\D/g, "").replace(/^(0092|92|0)/, "")}?text=${encodeURIComponent(text)}`;
 }

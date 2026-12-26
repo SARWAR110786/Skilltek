@@ -23,3 +23,6 @@ export async function updateInstitute(_: FormState, form: FormData) { return sen
 export async function addPayment(_: FormState, form: FormData) { return send<FormState>("addPayment", form); }
 export async function deletePayment(_: FormState, form: FormData) { return send<FormState>("deletePayment", form); }
 export async function setInstituteStatus(_: FormState, form: FormData) { return send<FormState>("setStatus", form); }
+export async function upgradePlan(_: FormState, form: FormData) { return send<FormState>("upgrade", form); }
+export async function cancelPlan(_: FormState, form: FormData) { return send<FormState>("cancel", form); }
+export async function keepPlan(_: FormState, form: FormData) { return send<FormState>("keep", form); }
