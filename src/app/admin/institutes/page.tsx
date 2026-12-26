@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Alert, Badge, Card, CardHeader, EmptyState, PageHeader, StatCard, Table } from "@/components/ui";
@@ -8,6 +9,7 @@ import { formatDate } from "@/lib/utils";
 export const instant = false;
 
 export default async function Page() {
+  await connection();
   await requireUser("ADMIN");
   const { institutes = [], error } = await academyDost<{ institutes: InstituteRow[] }>("list");
   const running = institutes.filter((i) => i.status !== "SUSPENDED");

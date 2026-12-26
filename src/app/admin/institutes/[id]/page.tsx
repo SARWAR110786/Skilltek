@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, Badge, Card, CardHeader, PageHeader, StatCard, Table } from "@/components/ui";
@@ -13,6 +14,7 @@ export const instant = false;
 const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(d);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   await requireUser("ADMIN");
   const { institute: i, plans = [], error } = await academyDost<{ institute: InstituteFull | null; plans: Plan[] }>("read", { id: (await params).id });
   if (error) return <Alert tone="error">{error}</Alert>;
