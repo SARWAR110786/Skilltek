@@ -25,6 +25,8 @@ export type VerifiedStudent = {
   courseCode: string | null;
   durationMonths: number | null;
   admissionDate: Date;
+  /** Certificates given by the office. Cards are not listed. */
+  certificates: { title: string; date: Date; completion: boolean }[];
 };
 
 /**
@@ -43,6 +45,7 @@ export async function findStudentByRoll(
       admissionDate: true,
       user: { select: { name: true, status: true } },
       course: { select: { title: true, code: true, durationMonths: true } },
+      issuedCards: { where: { certificate: true }, select: { title: true, date: true, kind: true }, orderBy: { date: "desc" } },
     },
   });
   if (!student) return null;
@@ -64,5 +67,6 @@ export async function findStudentByRoll(
     courseCode: student.course?.code ?? null,
     durationMonths: student.course?.durationMonths ?? null,
     admissionDate: student.admissionDate,
+    certificates: student.issuedCards.map((c) => ({ title: c.title, date: c.date, completion: c.kind === "completion" })),
   };
 }

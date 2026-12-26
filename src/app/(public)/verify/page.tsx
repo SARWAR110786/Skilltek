@@ -12,6 +12,7 @@ import {
   type VerifyStatus,
 } from "@/lib/certificate";
 import { rateLimit } from "@/lib/rate-limit";
+import { formatDate } from "@/lib/utils";
 
 export const metadata = {
   title: "Verify Student Status or Certificate | SkillTek Institute",
@@ -205,8 +206,15 @@ function StatusCard({ student }: { student: VerifiedStudent }) {
       )}
 
       <p className="mt-5 border-t border-slate-200 pt-5 text-lg leading-relaxed text-slate-700">
-        {ui.note}
+        {/* The general note must not say "no certificate yet" above a list with one. */}
+        {student.certificates.some((c) => c.completion) && student.status !== "DROPOUT" ? "Course completed. The completion certificate below is genuine." : ui.note}
       </p>
+      {student.certificates.length > 0 && (
+        <div className="mt-5 border-t border-slate-200 pt-5">
+          <h4 className="text-lg font-semibold text-slate-900">Certificates from SkillTek</h4>
+          <ul className="mt-2 space-y-1 text-lg text-slate-700">{student.certificates.map((c, i) => <li key={i} className="flex flex-wrap justify-between gap-x-6"><span>{c.title}</span><span>{formatDate(c.date)}</span></li>)}</ul>
+        </div>
+      )}
     </div>
   );
 }

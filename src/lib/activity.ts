@@ -8,6 +8,7 @@ export const AREAS = {
   expenses: "Expenses",
   salaries: "Salaries",
   letters: "Employee letters",
+  cards: "Cards and certificates",
   students: "Students",
   teachers: "Teachers",
   courses: "Courses",
@@ -175,6 +176,15 @@ export const letterDeleted: Describe = async (f) => {
   return l && { area: "letters", action: "Deleted a letter", subject: `${l.toName}, ${l.subject}`, detail: l.refNo, removed: true };
 };
 export const letterheadSaved: Describe = (f) => ({ area: "letters", action: "Changed the letterhead", subject: (f.get("file") as File | null)?.size ? "New file" : "Settings" });
+export const cardsIssued: Describe = (f) => { const n = f.getAll("student").length; return { area: "cards", action: "Issued", subject: `${text(f, "title")}, ${n} ${n === 1 ? "student" : "students"}` }; };
+export const cardDeleted: Describe = async (f) => {
+  const list = await prisma.issuedCard.findMany({ where: text(f, "batch") ? { batch: text(f, "batch") } : { id: text(f, "id") }, select: { title: true, student: { select: { admissionNo: true, user: { select: { name: true } } } } } });
+  return list.length ? { area: "cards", action: "Deleted", subject: `${list[0].title}, ${list.length === 1 ? `${list[0].student.user.name} (${list[0].student.admissionNo})` : `${list.length} students`}`, removed: true } : null;
+};
+export const signSaved: Describe = (f) => ({ area: "cards", action: "Changed the signature", subject: text(f, "name") || "Signature" });
+export const photosSaved: Describe = (f) => { const n = f.getAll("student").length; return { area: "cards", action: "Added photos", subject: `${n} ${n === 1 ? "student" : "students"}` }; };
+export const photoDeleted: Describe = async (f) => { const s = await prisma.student.findUnique({ where: { id: text(f, "id") }, select: { admissionNo: true, user: { select: { name: true } } } }); return s && { area: "cards", action: "Deleted a photo", subject: `${s.user.name} (${s.admissionNo})`, removed: true }; };
+
 
 // ---------------------------------------------------------------- teaching
 export const attendanceSaved: Describe = async (f) => {

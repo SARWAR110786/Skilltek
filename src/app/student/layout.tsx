@@ -10,6 +10,7 @@ const NAV: NavItem[] = [
   { href: "/student/challans", label: "Fees", quick: true, icon: "challans", group: "My record" },
   { href: "/student/attendance", label: "Attendance", icon: "attendance" },
   { href: "/student/assessments", label: "Results", icon: "assessment" },
+  { href: "/student/cards", label: "Cards", icon: "cards" },
   { href: "/student/notices", label: "Notices", icon: "notices" },
 ];
 

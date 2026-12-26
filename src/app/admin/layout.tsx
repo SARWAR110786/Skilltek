@@ -21,6 +21,7 @@ const NAV: NavItem[] = [
     group: "Office",
     match: ["/admin/challans", "/admin/expenses", "/admin/salaries", "/admin/letters", "/admin/reports"],
   },
+  { href: "/admin/cards", label: "Cards", icon: "cards" },
   { href: "/admin/notices", label: "Notices", icon: "notices" },
   { href: "/admin/testimonials", label: "Student stories", icon: "stories" },
   { href: "/admin/enquiries", label: "Admissions", icon: "enquiries" },

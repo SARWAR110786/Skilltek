@@ -150,6 +150,8 @@ model Student {
   quizStarts   QuizStart[]
   assignmentSubmissions AssignmentSubmission[]
   assessmentMarks       AssessmentMark[]
+  photo       StudentPhoto?
+  issuedCards IssuedCard[]
 }
 
 model Challan {
@@ -582,6 +584,52 @@ model Setting {
   paymentInstructions String?
   aiEnabled     Boolean  @default(false)
   updatedAt     DateTime @updatedAt
+}
+
+// ------------------------- CARDS AND CERTIFICATES -------------------------
+
+// A small JPG picture of a student, for cards and certificates.
+model StudentPhoto {
+  studentId   String   @id
+  data        Bytes
+  updatedAt   DateTime @default(now()) @updatedAt
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+// The last choice for each kind, so next time the office only picks the students.
+model CardStyle {
+  kind        String @id
+  look        Json
+}
+
+// Who signs. A change adds a new row, so a certificate keeps the signature it was given with.
+model CardSign {
+  id          String   @id @default(cuid())
+  name        String   @default("")
+  job         String   @default("")
+  data        Bytes?
+  createdAt   DateTime @default(now())
+  cards       IssuedCard[]
+}
+
+// A card or certificate given to a student. Look and facts are kept as they were on that day.
+model IssuedCard {
+  id          String   @id @default(cuid())
+  studentId   String
+  kind        String
+  certificate Boolean
+  title       String
+  look        Json
+  facts       Json
+  date        DateTime
+  batch       String
+  signId      String?
+  createdAt   DateTime @default(now())
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  sign        CardSign? @relation(fields: [signId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([batch])
 }
 
 // ------------------------- ACTIVITY RECORD -------------------------
