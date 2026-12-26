@@ -124,6 +124,7 @@ model Teacher {
   bankQuestions QuizBankQuestion[]
   quizzes       Quiz[]
   assignments   Assignment[]
+  staff         Staff?
 }
 
 model Student {
@@ -210,6 +211,110 @@ model Attendance {
 }
 
 // ------------------------- CONTENT -------------------------
+
+// ------------------------- SALARIES -------------------------
+
+// Everybody the institute pays. A teacher is linked to the login; other employees have no login.
+model Staff {
+  id            String   @id @default(cuid())
+  teacherId     String?  @unique
+  name          String
+  job           String   @default("")
+  phone         String?
+  joiningDate   DateTime?
+  active        Boolean  @default(true)
+  payFixed      Float?   // rupees a month
+  payPercent    Float?   // % of the fees received from the teacher's own courses
+  payPerStudent Float?   // rupees for each student of the teacher's own courses
+  payProfit     Float?   // % of what is left after expenses and all other salaries
+  /// Per student: count all active students, not only those who paid this month
+  countAllStudents Boolean @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  teacher  Teacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  salaries Salary[]
+  letters  Letter[]
+
+}
+
+model Salary {
+  id         String    @id @default(cuid())
+  staffId    String
+  month      Int
+  year       Int
+  bonus      Float     @default(0)
+  advance    Float     @default(0)
+  deduction  Float     @default(0)
+  note       String?
+  lines      Json?
+  name       String?
+  job        String?
+  earned     Float?
+  net        Float?
+  approvedAt DateTime?
+  approvedBy String?
+  paid       Float     @default(0)
+  paidAt     DateTime?
+  paidMethod String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
+
+  @@unique([staffId, year, month])
+  @@index([year, month])
+}
+
+// ------------------------- EMPLOYEE LETTERS -------------------------
+
+model Letter {
+  id         String   @id @default(cuid())
+  staffId    String?
+  kind       String   // OFFER, APPOINTMENT, EXPERIENCE, WARNING
+  refNo      String
+  date       DateTime
+  toTitle    String   @default("")
+  toName     String
+  job        String   @default("")
+  subject    String
+  body       String
+  signName   String
+  signJob    String   @default("")
+  /// What was typed in the form, so it can be opened again
+  details    Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  staff Staff? @relation(fields: [staffId], references: [id], onDelete: SetNull)
+
+  @@unique([refNo])
+  @@index([date])
+  @@index([staffId])
+}
+
+// One page as PDF or JPG that the institute uploaded. Without it, src/lib/letter-pdf.ts draws one.
+model Letterhead {
+  id          String   @id @default("own")
+  data        Bytes
+  type        String   // pdf, jpg
+  fileName    String   @default("")
+  useOwn      Boolean  @default(true)
+  topCm       Float    @default(5)
+  bottomCm    Float    @default(3)
+  updatedAt   DateTime @updatedAt
+}
+
+// The expense that the approval of a month made. The key is "2026-12".
+model SalaryMonth {
+  key       String @id
+  expenseId String @unique
+}
+
+model FeeReminder {
+  studentId String   @id
+  at        DateTime
+}
 
 model Notice {
   id          String       @id @default(cuid())

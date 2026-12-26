@@ -1,3 +1,4 @@
+import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { AddPanel } from "@/components/add-panel";
@@ -78,6 +79,7 @@ export default async function CoursesPage({
           <DownloadForm action="/api/export/courses" fields={[]} />
         </div>
       </AddPanel>
+            <ImportPanel kind="courses" />
             <AddPanel title="Add a course" label="Add course" notice={error && <Alert tone="error">{error}</Alert>} subtitle="The course code for roll numbers is set automatically" id="add" open={Boolean(error) && sp.error !== "inuse"}>
           <form action={createCourse} className="grid gap-4 sm:grid-cols-2">
             <Field label="Title" required>

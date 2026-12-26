@@ -1,3 +1,4 @@
+import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { AddPanel } from "@/components/add-panel";
@@ -17,7 +18,7 @@ import {
   StatCard,
   Table,
 } from "@/components/ui";
-import { formatCurrency, dateInputValue } from "@/lib/utils";
+import { formatCurrency, formatDate, dateInputValue } from "@/lib/utils";
 import {
   CHALLAN_STATUS_META,
   MONTHS,
@@ -29,12 +30,14 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { StudentsAutoSearch } from "@/components/students-auto-search";
 import { createChallan, deleteChallan, markChallanPaid } from "./actions";
 import { FeeItems } from "@/components/fee-items";
+import { Remind } from "@/components/remind";
+import { reminderText, whatsappNumber } from "@/lib/reminder";
 import { FinanceTabs } from "@/components/finance-tabs";
 import { ChallanStudentPicker } from "@/components/challan-student-picker";
 
 async function getData() {
   await connection();
-  const [challans, students, courses] = await Promise.all([
+  const [challans, students, courses, setting, reminders] = await Promise.all([
     prisma.challan.findMany({
       orderBy: { createdAt: "desc" },
       include: {
@@ -46,8 +49,10 @@ async function getData() {
       include: { user: true, course: { select: { title: true } } },
     }),
     prisma.course.findMany({ orderBy: { title: "asc" } }),
+    prisma.setting.findFirst({ select: { instituteName: true } }),
+    prisma.feeReminder.findMany(),
   ]);
-  return { challans, students, courses };
+  return { challans, students, courses, institute: setting?.instituteName ?? "SkillTek", reminded: new Map(reminders.map((r) => [r.studentId, r.at])) };
 }
 
 type ChallanRow = Awaited<ReturnType<typeof getData>>["challans"][number];
@@ -99,7 +104,7 @@ export default async function ChallansPage({
     course?: string;
   }>;
 }) {
-  const { challans, students, courses } = await getData();
+  const { challans, students, courses, institute, reminded } = await getData();
   const sp = await searchParams;
   const error = sp.error ? ERRORS[sp.error] : null;
   const createdCount = Math.max(0, Math.floor(Number(sp.created) || 0));
@@ -158,6 +163,26 @@ export default async function ChallansPage({
       ? allHref
       : listHref;
 
+  /** Reminds about everything this student still owes, not only about one slip. */
+  function remindCell(studentId: string) {
+    const student = students.find((s) => s.id === studentId);
+    const owed = challans.filter((c) => c.studentId === studentId && c.status !== "PAID");
+    if (!student || owed.length === 0) return null;
+    const last = reminded.get(studentId);
+    return (
+      <Remind
+        studentId={studentId} name={student.user.name} to={whatsappNumber(student.guardianPhone, student.user.phone)}
+        text={reminderText(student.user.name, institute, owed.map((c) => ({ month: periodOf(c).label, amount: payableAmount(c) - c.paidAmount, dueDate: c.dueDate })))}
+        last={last ? formatDate(last) : null} today={Boolean(last && dateInputValue(last) === dateInputValue(new Date()))}
+      />
+    );
+  }
+
+  function remindedLine(studentId: string) {
+    const last = reminded.get(studentId);
+    return last ? <p className="text-sm text-slate-500">Last reminded {formatDate(last)}</p> : null;
+  }
+
   function actionCell(c: ChallanRow) {
     return (
       <div className="flex flex-wrap items-center gap-2">
@@ -175,6 +200,7 @@ export default async function ChallansPage({
             </AskButton>
           </form>
         )}
+        {c.status !== "PAID" && remindCell(c.studentId)}
         <a href={`/api/challan/${c.id}/pdf`} target="_blank" rel="noreferrer" className="btn-row">
           Open PDF
         </a>
@@ -227,6 +253,8 @@ export default async function ChallansPage({
         }
       
         action={
+          <>
+          <ImportPanel kind="challans" />
           <AddPanel title="Issue a fee challan" subtitle="For one student or a whole course" label="Issue challans" id="add" notice={error && <Alert tone="error">{error}</Alert>} open={Boolean(error) && sp.error !== "inuse"}>
         <form action={createChallan} className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
@@ -298,6 +326,7 @@ export default async function ChallansPage({
           </div>
         </form>
       </AddPanel>
+          </>
         }
       />
 
@@ -412,6 +441,7 @@ export default async function ChallansPage({
                       {c.student.admissionNo}
                       {c.student.course ? `, ${c.student.course.title}` : ""}
                     </p>
+                    {c.status !== "PAID" && remindedLine(c.studentId)}
                   </td>
                   <td className="px-4 py-3 text-slate-600">{c.title}</td>
                   <td className="px-4 py-3 font-medium text-slate-800">
@@ -461,18 +491,22 @@ export default async function ChallansPage({
                     <p className="text-sm text-slate-500">
                       {s.admissionNo}{s.course ? `, ${s.course.title}` : ""}
                     </p>
+                    {due > 0 && remindedLine(s.id)}
                   </td>
                   <td className="px-4 py-3">
                     {own.length}
                   </td>
                   <td className="px-4 py-3 font-medium text-slate-800">{formatCurrency(due)}</td>
                   <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                    {remindCell(s.id)}
                     <Link
                       href={`/admin/challans?student=${s.id}${listQuery.toString() ? `&${listQuery}` : ""}`}
                       className="btn-row"
                     >
                       View challans
                     </Link>
+                    </div>
                   </td>
                 </tr>
               );

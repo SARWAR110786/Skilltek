@@ -1,3 +1,4 @@
+import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { AddPanel } from "@/components/add-panel";
@@ -90,6 +91,8 @@ export default async function TeachersPage({
         title="Teachers"
         subtitle={`${teachers.length} teacher${teachers.length === 1 ? "" : "s"}`}
         action={
+          <>
+          <ImportPanel kind="teachers" />
           <AddPanel title="Add a teacher" label="Add teacher" subtitle="This also makes the login" notice={error && <Alert tone="error">{error}</Alert>} id="add" open={Boolean(error) && sp.error !== "inuse"}>
           {courses.length === 0 && (
             <div className="px-5 pt-4">
@@ -161,6 +164,7 @@ export default async function TeachersPage({
             </div>
           </form>
         </AddPanel>
+          </>
         }
       />
 
@@ -275,6 +279,7 @@ export default async function TeachersPage({
                   >
                     Edit
                   </Link>
+                  <Link href={`/admin/salaries/people?teacher=${t.id}`} className="btn-row">Salary</Link>
                   <ConfirmDelete
                     action={deleteTeacher}
                     message={`Delete ${t.user.name}? This will remove their login and unassign their courses.`}

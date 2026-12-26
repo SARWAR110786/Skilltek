@@ -193,3 +193,11 @@ export async function markChallanPaid(...args: Parameters<typeof markChallanPaid
 export async function deleteChallan(...args: Parameters<typeof deleteChallan__impl>) {
   return guard(() => recorded(challanDeleted, args[0], () => deleteChallan__impl(...args)));
 }
+
+/** Notes that the office opened a reminder for this student, so nobody is messaged twice by mistake. */
+export async function noteReminder(studentId: string) {
+  await requireUser("ADMIN");
+  if (typeof studentId !== "string" || !(await prisma.student.count({ where: { id: studentId } }))) return;
+  await prisma.feeReminder.upsert({ where: { studentId }, create: { studentId, at: new Date() }, update: { at: new Date() } });
+  revalidatePath("/admin/challans");
+}

@@ -1,3 +1,4 @@
+import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { AddPanel } from "@/components/add-panel";
@@ -55,6 +56,7 @@ export default async function ExpensesPage({
     ? (sp.category as string)
     : "";
 
+  const madeBy = new Map((await prisma.salaryMonth.findMany()).map((m) => [m.expenseId, m.key]));
   const all = await prisma.expense.findMany({
     where: {
       date: {
@@ -117,6 +119,7 @@ export default async function ExpensesPage({
             >
               Export PDF
             </a>
+            <ImportPanel kind="expenses" />
             <AddPanel title="Add an expense" label="Add expense" id="add" notice={sp.error && <Alert tone="error">Title, category, a positive amount and a date are required.</Alert>} open={Boolean(sp.error)}>
         <form action={createExpense} className="grid gap-4 sm:grid-cols-2 ">
           <input type="hidden" name="back" value={back} />
@@ -243,6 +246,7 @@ export default async function ExpensesPage({
                   {formatCurrency(e.amount)}
                 </td>
                 <td className="px-4 py-3 text-right">
+                  {madeBy.has(e.id) ? <Link href={`/admin/salaries?year=${madeBy.get(e.id)!.slice(0, 4)}&month=${Number(madeBy.get(e.id)!.slice(5))}`} className="btn-row">Open salaries</Link> : (
                   <ConfirmDelete
                     action={deleteExpense}
                     message={`Delete expense "${e.title}" (${formatCurrency(e.amount)})? This cannot be undone.`}
@@ -255,6 +259,7 @@ export default async function ExpensesPage({
                   >
                     <Trash2 className="h-4 w-4" />
                   </ConfirmDelete>
+                  )}
                 </td>
               </tr>
             ))}

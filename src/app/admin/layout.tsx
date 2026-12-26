@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { DashboardShell, type NavItem } from "@/components/dashboard-shell";
+import { PortalLoading } from "@/components/page-loading";
 import { requireUser } from "@/lib/guard";
 
 const NAV: NavItem[] = [
@@ -14,10 +16,10 @@ const NAV: NavItem[] = [
   { href: "/admin/performance", label: "Performance", icon: "performance" },
   {
     href: "/admin/challans",
-    label: "Finance", quick: true,
+    label: "HR/Finance", quick: true,
     icon: "finance",
     group: "Office",
-    match: ["/admin/challans", "/admin/expenses", "/admin/reports"],
+    match: ["/admin/challans", "/admin/expenses", "/admin/salaries", "/admin/letters", "/admin/reports"],
   },
   { href: "/admin/notices", label: "Notices", icon: "notices" },
   { href: "/admin/testimonials", label: "Student stories", icon: "stories" },
@@ -26,11 +28,11 @@ const NAV: NavItem[] = [
   { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<PortalLoading path="/admin" />}><Portal>{children}</Portal></Suspense>;
+}
+
+async function Portal({ children }: { children: React.ReactNode }) {
   const user = await requireUser("ADMIN");
   return (
     <DashboardShell

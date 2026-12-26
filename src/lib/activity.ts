@@ -6,6 +6,8 @@ import { payableAmount } from "@/lib/challan";
 export const AREAS = {
   fees: "Fees",
   expenses: "Expenses",
+  salaries: "Salaries",
+  letters: "Employee letters",
   students: "Students",
   teachers: "Teachers",
   courses: "Courses",
@@ -145,6 +147,34 @@ export const topPublished = top("Published the top students");
 export const topRemoved = top("Removed the top students from the website");
 export const settingsChanged: Describe = () => ({ area: "settings", action: "Changed the settings", subject: "Institute profile and bank details" });
 export const passwordChanged: Describe = () => ({ area: "settings", action: "Changed the admin password", subject: "Own account" });
+
+// ---------------------------------------------------------------- salaries
+const monthOf = (y: number | string, m: number | string) => `${m}/${y}`;
+export const staffChanged: Describe = async (f) => {
+  const old = text(f, "id") ? await prisma.staff.findUnique({ where: { id: text(f, "id") } }) : null;
+  const teacher = text(f, "teacherId") ? await prisma.teacher.findUnique({ where: { id: text(f, "teacherId") }, select: { user: { select: { name: true } } } }) : null;
+  const pay = (p: [string, unknown, string][]) => p.filter(([, v]) => Number(v)).map(([k, v, u]) => `${k} ${v}${u}`).join(", ") || "no pay";
+  const now = pay([["full", text(f, "payFixed"), ""], ["percentage", text(f, "payPercent"), "%"], ["per student", text(f, "payPerStudent"), ""], ["profit share", text(f, "payProfit"), "%"]]);
+  const was = old && pay([["full", old.payFixed, ""], ["percentage", old.payPercent, "%"], ["per student", old.payPerStudent, ""], ["profit share", old.payProfit, "%"]]);
+  return { area: "salaries", action: old ? "Changed how a person is paid" : "Set how a person is paid", subject: teacher?.user.name || old?.name || text(f, "name"), detail: was && was !== now ? `${was} → ${now}` : now };
+};
+export const salaryChanged: Describe = async (f) => {
+  const s = await prisma.staff.findUnique({ where: { id: text(f, "staffId") }, select: { name: true } });
+  return s && { area: "salaries", action: "Changed a salary by hand", subject: `${s.name}, ${monthOf(text(f, "year"), text(f, "month"))}`, detail: `Bonus ${text(f, "bonus") || 0}, advance ${text(f, "advance") || 0}, deduction ${text(f, "deduction") || 0}${text(f, "note") ? `. ${text(f, "note")}` : ""}` };
+};
+export const salaryApproved: Describe = (f) => ({ area: "salaries", action: "Approved the salaries", subject: monthOf(text(f, "year"), text(f, "month")), amount: Number(f.get("seen")) || null });
+export const salaryPaid: Describe = async (f) => {
+  const s = await prisma.salary.findUnique({ where: { id: text(f, "id") } });
+  return s && { area: "salaries", action: "Paid a salary", subject: `${s.name}, ${monthOf(s.year, s.month)}`, detail: text(f, "method") || null, amount: Number(f.get("amount")) || null };
+};
+
+// ---------------------------------------------------------------- employee letters
+export const letterSaved: Describe = (f) => ({ area: "letters", action: text(f, "id") ? "Changed a letter" : "Wrote a letter", subject: `${text(f, "toName")}, ${text(f, "subject")}` });
+export const letterDeleted: Describe = async (f) => {
+  const l = await prisma.letter.findUnique({ where: { id: text(f, "id") }, select: { toName: true, subject: true, refNo: true } });
+  return l && { area: "letters", action: "Deleted a letter", subject: `${l.toName}, ${l.subject}`, detail: l.refNo, removed: true };
+};
+export const letterheadSaved: Describe = (f) => ({ area: "letters", action: "Changed the letterhead", subject: (f.get("file") as File | null)?.size ? "New file" : "Settings" });
 
 // ---------------------------------------------------------------- teaching
 export const attendanceSaved: Describe = async (f) => {

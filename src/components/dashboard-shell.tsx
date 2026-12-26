@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bell,
   Building2,
@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { SignOut } from "@/components/ask";
 import { Logo } from "@/components/logo";
+import { PageLoading } from "@/components/page-loading";
 import { cn, initials } from "@/lib/utils";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -77,11 +78,33 @@ export function DashboardShell({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // On a slow connection the old page would stay until the new one answers, as if the click did nothing.
+  // So the loading page of the clicked link is shown at once, until the address changes.
+  const [going, setGoing] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [at, setAt] = useState(pathname);
+  if (at !== pathname) { setAt(pathname); setGoing(null); }
+  useEffect(() => () => clearTimeout(timer.current), [pathname]);
+  function follow(e: React.MouseEvent) {
+    const a = (e.target as Element).closest?.("a");
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute("download") || a.origin !== location.origin) return;
+    clearTimeout(timer.current);
+    const to = a.pathname;
+    if (to === pathname || !/^\/(admin|teacher|student)(\/|$)/.test(to)) return setGoing(null);
+    timer.current = setTimeout(() => {
+      setGoing(to);
+      window.scrollTo(0, 0);
+      // The page did not come (no internet, or it was sent back): show the old one again.
+      timer.current = setTimeout(() => setGoing(null), 30_000);
+    }, 120);
+  }
+
   // A portal's root link ("/admin", "/teacher", "/student") is only
   // active on that exact page; deeper links also match their sub-pages.
+  const shown = going ?? pathname;
   const isActive = (item: NavItem) =>
     [item.href, ...(item.match ?? [])].some(
-      (p) => pathname === p || (p.split("/").length > 2 && pathname.startsWith(p + "/")),
+      (p) => shown === p || (p.split("/").length > 2 && shown.startsWith(p + "/")),
     );
 
   const signOut = (
@@ -137,7 +160,7 @@ export function DashboardShell({
     cn("-mt-px flex min-h-15 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 border-t-2 text-xs leading-none", active ? "border-brand-600 font-semibold text-brand-700" : "border-transparent text-slate-600");
 
   return (
-    <div className="portal flex min-h-screen">
+    <div className="portal flex min-h-screen" onClick={follow}>
       <aside className="hidden w-62 shrink-0 lg:block">
         <div className="sticky top-0 h-screen">{sidebar}</div>
       </aside>
@@ -166,7 +189,10 @@ export function DashboardShell({
           </Link>
           {signOut}
         </header>
-        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-26 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">{children}</main>
+        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-26 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">
+          {going && <PageLoading path={going} />}
+          <div hidden={Boolean(going)}>{children}</div>
+        </main>
       </div>
 
       <nav

@@ -186,11 +186,10 @@ export default async function StudentsPage({
             <Field label="Full name" required>
               <Input name="name" required minLength={2} maxLength={80} autoComplete="name" placeholder="e.g. Ali Khan" />
             </Field>
-            <Field label="CNIC" required hint="Type the 13 digits. The dashes are added for you.">
+            <Field label="CNIC" hint="Leave it empty if the student has none.">
               <NumericInput
                 mode="cnic"
                 name="cnic"
-                required
                 maxLength={15}
                 pattern="[0-9]{5}-?[0-9]{7}-?[0-9]"
                 title="Enter a 13-digit CNIC, e.g. 41409-1234567-1."
@@ -281,12 +280,11 @@ export default async function StudentsPage({
             <Field label="Full name" required>
               <Input name="name" defaultValue={editing.user.name} required minLength={2} maxLength={80} autoComplete="name" />
             </Field>
-            <Field label="CNIC" required hint="Type the 13 digits. The dashes are added for you.">
+            <Field label="CNIC" hint="Leave it empty if the student has none.">
               <NumericInput
                 mode="cnic"
                 name="cnic"
                 defaultValue={editing.cnic ?? ""}
-                required
                 maxLength={15}
                 pattern="[0-9]{5}-?[0-9]{7}-?[0-9]"
                 title="Enter a 13-digit CNIC, e.g. 41409-1234567-1."

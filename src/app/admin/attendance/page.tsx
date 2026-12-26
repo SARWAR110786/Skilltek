@@ -1,3 +1,4 @@
+import { ImportPanel } from "@/components/import-panel";
 import { connection } from "next/server";
 import { AddPanel } from "@/components/add-panel";
 import { prisma } from "@/lib/prisma";
@@ -57,7 +58,7 @@ export default async function AdminAttendancePage({
 
   return (
     <div>
-      <PageHeader title="Attendance" subtitle="Mark and review attendance course-wise" action={<AddPanel title="Download attendance" subtitle="One day or a whole month" label="Download" icon="download">
+      <PageHeader title="Attendance" subtitle="Mark and review attendance course-wise" action={<><ImportPanel kind="attendance" /><AddPanel title="Download attendance" subtitle="One day or a whole month" label="Download" icon="download">
         <div className="p-5">
           <DownloadForm
             action="/api/export/attendance"
@@ -89,7 +90,7 @@ export default async function AdminAttendancePage({
             ]}
           />
         </div>
-        </AddPanel>} />
+        </AddPanel></>} />
       {(sp.error === "future" || (sp as any).future) && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-base text-red-700">
           Attendance cannot be marked for future dates.

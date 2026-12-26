@@ -6,6 +6,7 @@ import { AlertCircle, X } from "lucide-react";
 const MESSAGES: Record<string, string> = {
   duplicate:
     "This already exists — for example the email, CNIC, code or title is already in use. Please change it and try again.",
+  locked: "These salaries are approved, so they cannot change. Write a correction in the next month.",
   notfound: "That item was already removed or changed by someone else. The page has been refreshed.",
   inuse: "This can't be deleted because other records are linked to it (for example a course that still has students). Remove those first.",
   busy: "The connection to the server dropped or it was busy for a moment. Please try again.",

@@ -58,7 +58,6 @@ function validateStudent(input: StudentInput, requirePassword: boolean): string 
     !input.name ||
     !input.email ||
     !input.phone ||
-    !input.cnic ||
     !input.gender ||
     !input.courseId ||
     !input.guardianName ||
@@ -78,7 +77,8 @@ function validateStudent(input: StudentInput, requirePassword: boolean): string 
     return "password";
   }
   if (!normalizePhone(input.phone)) return "phone";
-  if (!normalizeCnic(input.cnic)) return "cnic";
+  // Many students have no CNIC yet. If one is written, it must be correct.
+  if (input.cnic && !normalizeCnic(input.cnic)) return "cnic";
   if (!GENDERS.includes(input.gender)) return "gender";
   if (input.guardianName.length < 2 || input.guardianName.length > 80) {
     return "guardian";

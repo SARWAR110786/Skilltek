@@ -1,3 +1,4 @@
+import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -117,19 +118,20 @@ export async function AssessmentDetail({
           title="Marks sheet"
           subtitle="Type the marks, or choose absent / not submitted. Leave a row empty to skip that student."
           action={
-            <div className="flex shrink-0 gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <a
                 href={`/api/export/assessment/${assessment.id}?format=csv`}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-900/10 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+                className="btn-row min-h-11"
               >
                 <Download className="h-3.5 w-3.5" /> CSV
               </a>
               <a
                 href={`/api/export/assessment/${assessment.id}?format=pdf`}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-900/10 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
+                className="btn-row min-h-11"
               >
                 <Download className="h-3.5 w-3.5" /> PDF
               </a>
+              {students.length > 0 && <ImportPanel kind="marks" id={assessment.id} template={`/api/export/assessment/${assessment.id}?format=csv`} />}
             </div>
           }
         />

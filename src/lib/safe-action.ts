@@ -2,12 +2,13 @@ import { headers } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 
 /** Problem codes shown as a friendly banner (see components/problem-banner.tsx). */
-export type ProblemCode = "duplicate" | "notfound" | "inuse" | "busy" | "failed";
+export type ProblemCode = "duplicate" | "notfound" | "inuse" | "busy" | "failed" | "locked";
 
 function classify(err: unknown): ProblemCode {
   const e = err as { code?: string; message?: string; cause?: { code?: string } };
   const code = e?.code ?? "";
   const msg = `${e?.message ?? ""} ${e?.cause?.code ?? ""}`;
+  if (/approved salary is locked/.test(msg)) return "locked";
   if (code === "P2002") return "duplicate"; // unique value already used
   if (code === "P2025" || code === "P2001" || code === "P2018") return "notfound"; // already deleted / changed
   if (code === "P2003" || code === "P2014") return "inuse"; // linked records exist

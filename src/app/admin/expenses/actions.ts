@@ -67,6 +67,8 @@ async function deleteExpense__impl(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
+  // The expense of approved salaries belongs to those salaries.
+  if (await prisma.salaryMonth.count({ where: { expenseId: id } })) return;
   await prisma.expense.deleteMany({ where: { id } });
 
   revalidatePath("/admin/expenses");
