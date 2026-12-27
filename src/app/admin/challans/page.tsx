@@ -425,15 +425,15 @@ export default async function ChallansPage({
         />
       </div>
 
-      <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-5">
-        <div className="lg:hidden">
+      <div className="xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-start xl:gap-5">
+        <div className="xl:hidden">
           <ScrollTabs label="Fee month" active={feeMonth || "all"}>
             {[{ key: "", label: "All months" }, ...months].map((m) => (
               <Link key={m.key || "all"} href={monthHref(m.key)} scroll={false} aria-current={m.key === feeMonth ? "page" : undefined} className={`-mb-px flex min-h-11 items-center whitespace-nowrap border-b-2 font-semibold transition-colors ${m.key === feeMonth ? "border-brand-600 text-brand-700" : "border-transparent text-slate-600 hover:text-slate-900"}`}>{m.label}</Link>
             ))}
           </ScrollTabs>
         </div>
-        <aside className="hidden lg:sticky lg:top-4 lg:block" aria-label="Fee month">
+        <aside className="hidden xl:sticky xl:top-4 xl:block" aria-label="Fee month">
           <Card>
             <p className="border-b border-slate-200 px-4 py-3 font-semibold text-slate-900">Fee month</p>
             <nav className="max-h-[70vh] overflow-y-auto p-2">
