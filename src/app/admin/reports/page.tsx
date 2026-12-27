@@ -351,7 +351,7 @@ export default async function ReportsPage({
               <dt className="font-semibold text-slate-800">
                 {selected.net < 0 ? "Net loss" : "Net profit"}
               </dt>
-              <dd className="text-lg font-bold">
+              <dd className="text-lg font-semibold">
                 <Money value={selected.net} tone="net" />
               </dd>
             </div>

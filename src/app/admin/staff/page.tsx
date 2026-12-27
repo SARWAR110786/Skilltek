@@ -30,7 +30,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const edit = staff.find((s) => s.id === sp.edit), notice = error && <Alert tone="error">{error}</Alert>;
   return (
     <div>
-      <PageHeader title="Staff logins" subtitle="Each person gets an own login and opens only what you allow" action={<AddPanel title="Add a staff login" subtitle="For office people. Teachers get their login in Teachers" label="Add staff login" id="add" open={Boolean(error) && !edit} notice={!edit && notice}><StaffForm /></AddPanel>} />
+      <PageHeader title="Staff logins" subtitle="Each person gets their own login and opens only what you allow" action={<AddPanel title="Add a staff login" subtitle="For office people. Teachers get their login in Teachers" label="Add staff login" id="add" open={Boolean(error) && !edit} notice={!edit && notice}><StaffForm /></AddPanel>} />
       {sp.created && <Alert tone="success">Staff login added. Give the person the email and the password.</Alert>}
       {sp.updated && <Alert tone="success">Saved. The change works at once.</Alert>}
       {sp.deleted && <Alert tone="success">Staff login deleted. This person cannot sign in any more.</Alert>}

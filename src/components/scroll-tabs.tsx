@@ -21,6 +21,7 @@ export function ScrollTabs({ label, active, children }: { label: string; active:
   }, [active]);
   const slide = (d: number) => { const el = row.current; if (el) el.scrollBy({ left: d * Math.max(140, el.clientWidth * 0.6), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   // The tabs fade out under an arrow, so it is clear that there are more.
+  // 21st-review-disable-next-line design-hardcoded-color -- mask alpha only, no colour is drawn
   const fade = `linear-gradient(to right, ${side.left ? "transparent 0, #000 56px" : "#000 0"}, ${side.right ? "#000 calc(100% - 56px), transparent 100%" : "#000 100%"})`;
   const arrow = "absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:border-brand-500 hover:text-brand-700";
   return (

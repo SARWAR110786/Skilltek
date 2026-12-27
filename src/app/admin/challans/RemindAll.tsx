@@ -38,7 +38,7 @@ export function RemindAll({ people, courses }: { people: Debtor[]; courses: { id
       <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
         {list.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
-            <span className="min-w-0"><span className="block font-medium text-slate-900">{p.name}</span><span className="block text-[15px] text-slate-500">{p.roll}, {p.owes}</span></span>
+            <span className="min-w-0"><span className="block font-medium text-slate-900">{p.name}</span><span className="block text-sm text-slate-500">{p.roll}, {p.owes}</span></span>
             <span className={p === next ? "font-semibold text-brand-700" : "text-slate-500"}>{state(p)}</span>
           </li>
         ))}
