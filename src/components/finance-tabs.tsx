@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { ScrollTabs } from "@/components/scroll-tabs";
 import { FileText, Mail, Receipt, Users, Wallet } from "lucide-react";
 import { useMayOpen } from "@/components/access";
 import { cn } from "@/lib/utils";
@@ -15,15 +15,9 @@ const TABS = [
 ] as const;
 
 export function FinanceTabs({ active }: { active: (typeof TABS)[number]["key"] }) {
-  // On a phone the row is wider than the screen: bring the open tab into view.
   const may = useMayOpen();
-  const row = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const nav = row.current, tab = nav?.querySelector<HTMLElement>("[aria-current]");
-    if (nav && tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-  }, [active]);
   return (
-    <nav ref={row} aria-label="HR and finance" className="no-scrollbar mb-5 flex gap-6 overflow-x-auto border-b border-slate-300">
+    <ScrollTabs label="HR and finance" active={active}>
       {TABS.filter((t) => may(t.href)).map((t) => {
         const Icon = t.icon;
         return (
@@ -43,6 +37,6 @@ export function FinanceTabs({ active }: { active: (typeof TABS)[number]["key"] }
           </Link>
         );
       })}
-    </nav>
+    </ScrollTabs>
   );
 }

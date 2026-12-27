@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { csvResponse, getExportAuth, pdfResponse, type Cell } from "@/lib/export";
 import { MONTHS } from "@/lib/challan";
-import { formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 import {
   buildFinanceReport,
   buildMonthDetail,
@@ -32,7 +32,7 @@ export async function GET(req: Request) {
       ...payments.map((c): Cell[] => [
         formatDate(c.receivedOn),
         c.advance ? "Fee received in advance" : "Fee received",
-        `${c.challanNo} · ${c.title}`,
+        `${c.challanNo}, ${c.title}`,
         `${c.student.user.name} (${c.student.admissionNo})`,
         c.paidAmount,
         "",
@@ -54,8 +54,9 @@ export async function GET(req: Request) {
     const filename = `finance-report-${monthKey(year, month)}`;
     if (format === "pdf") {
       return pdfResponse(filename, {
-        title: "SkillTek Institute · Monthly Finance Report",
+        title: "SkillTek · Monthly Finance Report",
         subtitle: `${label} · amounts in PKR`,
+        summary: [{ label: "Fees collected", value: formatCurrency(row.collected) }, { label: "Expenses", value: formatCurrency(row.expenses) }, { label: row.net < 0 ? "Net loss" : "Net profit", value: formatCurrency(row.net) }, { label: "Still outstanding", value: formatCurrency(row.outstanding) }],
         headers,
         rows,
       });
@@ -91,8 +92,9 @@ export async function GET(req: Request) {
 
   if (format === "pdf") {
     return pdfResponse(`finance-report-${year}`, {
-      title: "SkillTek Institute · Yearly Finance Report",
+      title: "SkillTek · Yearly Finance Report",
       subtitle: `Year ${year} · amounts in PKR`,
+      summary: [{ label: "Fees collected", value: formatCurrency(totals.collected) }, { label: "Expenses", value: formatCurrency(totals.expenses) }, { label: totals.net < 0 ? "Net loss" : "Net profit", value: formatCurrency(totals.net) }, { label: "Still outstanding", value: formatCurrency(totals.outstanding) }],
       headers,
       rows,
     });
