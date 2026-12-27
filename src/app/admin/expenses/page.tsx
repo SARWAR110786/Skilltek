@@ -32,7 +32,7 @@ import {
   readMonth,
   readYear,
 } from "@/lib/finance";
-import { createExpense, deleteExpense } from "./actions";
+import { createExpense, deleteExpense , updateExpense } from "./actions";
 
 export default async function ExpensesPage({
   searchParams,
@@ -43,6 +43,8 @@ export default async function ExpensesPage({
     category?: string;
     added?: string;
     deleted?: string;
+    changed?: string;
+    edit?: string;
     error?: string;
   }>;
 }) {
@@ -101,6 +103,10 @@ export default async function ExpensesPage({
       ? `${monthKey(year, month)}-01`
       : today;
 
+  const found = sp.edit ? await prisma.expense.findUnique({ where: { id: sp.edit } }) : null;
+  const editing = found && !madeBy.has(found.id) ? found : null;
+  const editBack = back;
+  const editHref = (id: string) => `${back}${back.includes("?") ? "&" : "?"}edit=${id}`;
   return (
     <div>
       <FinanceTabs active="expenses" />
@@ -169,6 +175,7 @@ export default async function ExpensesPage({
         <Alert tone="error">Title, category, a positive amount and a date are required.</Alert>
       )}
       {sp.added === "1" && <Alert tone="success">Expense added.</Alert>}
+      {sp.changed && <Alert tone="success">Expense changed.</Alert>}
       {sp.deleted === "1" && <Alert tone="success">Expense deleted.</Alert>}
 
       <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">
@@ -249,6 +256,7 @@ export default async function ExpensesPage({
                 </td>
                 <td className="px-4 py-3 text-right">
                   {madeBy.has(e.id) ? <Link href={`/admin/salaries?year=${madeBy.get(e.id)!.slice(0, 4)}&month=${Number(madeBy.get(e.id)!.slice(5))}`} className="btn-row">Open salaries</Link> : (
+                  <span className="inline-flex items-center gap-2"><Link href={editHref(e.id)} scroll={false} className="btn-row" aria-label={`Edit ${e.title}`}>Edit</Link>
                   <ConfirmDelete
                     action={deleteExpense}
                     message={`Delete expense "${e.title}" (${formatCurrency(e.amount)})? This cannot be undone.`}
@@ -260,7 +268,7 @@ export default async function ExpensesPage({
                     }
                   >
                     <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>
+                  </ConfirmDelete></span>
                   )}
                 </td>
               </tr>
@@ -309,6 +317,29 @@ export default async function ExpensesPage({
           </div>
         </Card>
       </div>
+      {editing && (
+        <AddPanel key={editing.id} title="Change expense" subtitle={editing.title} back={editBack} notice={sp.error && <Alert tone="error">Title, category, a positive amount and a date are required.</Alert>}>
+          <form action={updateExpense} className="grid gap-4 sm:grid-cols-2">
+            <input type="hidden" name="id" value={editing.id} />
+            <input type="hidden" name="back" value={editBack} />
+            <Field label="Title" required><Input name="title" defaultValue={editing.title} maxLength={120} required /></Field>
+            <Field label="Category" required>
+              <Select name="category" defaultValue={editing.category} required>
+                {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </Select>
+            </Field>
+            <Field label="Amount" required><Input name="amount" type="number" min={1} step="any" defaultValue={editing.amount} required /></Field>
+            <Field label="Date" required><Input name="date" type="date" defaultValue={dateInputValue(editing.date)} required /></Field>
+            <Field label="Paid by">
+              <Select name="paymentMethod" defaultValue={editing.paymentMethod ?? "Cash"}>
+                {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
+              </Select>
+            </Field>
+            <Field label="Notes"><Input name="notes" defaultValue={editing.notes ?? ""} maxLength={500} /></Field>
+            <div className="form-end"><AskButton ask="Save the changes?" yes="Yes, save" review>Save changes</AskButton></div>
+          </form>
+        </AddPanel>
+      )}
     </div>
   );
 }

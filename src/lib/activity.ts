@@ -84,6 +84,11 @@ export const challanPaid: Describe = async (f) => {
   if (!c || c.status === "PAID") return null;
   return { area: "fees", action: "Marked as paid", subject: `${c.challanNo}, ${label(c.student)}`, detail: c.title, amount: payableAmount(c) };
 };
+export const challanChanged: Describe = async (f) => {
+  const c = await challan(text(f, "id"));
+  return c && { area: "fees", action: "Changed a challan", subject: `${c.challanNo}, ${label(c.student)}`, detail: `Before: ${c.title}, ${formatCurrency(c.amount)}${c.lateFee ? ` + ${formatCurrency(c.lateFee)} late fee` : ""}, due ${formatDate(c.dueDate)}`, amount: c.amount };
+};
+export const expenseChanged: Describe = (f) => ({ area: "expenses", action: "Changed an expense", subject: text(f, "title"), detail: `${text(f, "category")}, ${text(f, "date")}`, amount: Number(f.get("amount")) || null });
 export const challanDeleted: Describe = async (f) => {
   const c = await challan(text(f, "id"));
   return c && { area: "fees", action: "Deleted a challan", subject: `${c.challanNo}, ${label(c.student)}`, detail: `${c.title}. It was ${c.status === "PAID" ? `paid, ${formatCurrency(c.paidAmount)}` : "not paid"}.`, amount: c.amount, removed: true };

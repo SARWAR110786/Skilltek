@@ -2,7 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
-import { recorded, challanIssued, challanPaid, challanDeleted } from "@/lib/activity";
+import { recorded, challanIssued, challanPaid, challanDeleted, challanChanged } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -166,6 +166,46 @@ async function markChallanPaid__impl(formData: FormData) {
   redirect(backWithMessage(String(formData.get("back") ?? ""), "paid"));
 }
 
+/** Changes a challan. A paid challan keeps its money and month; only the due date and notes can change. */
+async function updateChallan__impl(formData: FormData) {
+  await requireUser("ADMIN", "fees");
+  const id = String(formData.get("id") ?? "");
+  const back = String(formData.get("back") ?? "");
+  const c = id ? await prisma.challan.findUnique({ where: { id } }) : null;
+  if (!c) redirect(backWithMessage(back, "missing"));
+  const again = (key: string) => { const b = backWithMessage(back, "x").replace(/[?&]x=1$/, ""); return `${b}${b.includes("?") ? "&" : "?"}edit=${id}&error=${key}`; };
+  const dueDate = String(formData.get("dueDate") ?? "");
+  const notes = String(formData.get("notes") ?? "").trim().slice(0, 500) || null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(dueDate))) redirect(again("editdue"));
+  const data: Record<string, unknown> = { dueDate: parseDateInput(dueDate), notes };
+  if (c.status !== "PAID") {
+    const feeMonth = Number(formData.get("feeMonth") ?? 0), feeYear = Number(formData.get("feeYear") ?? 0);
+    const lateFee = readAmount(formData.get("lateFee"));
+    const labels = formData.getAll("feeLabel").map((v) => String(v).trim());
+    const amounts = formData.getAll("feeAmount").map((v) => readAmount(v));
+    const items: { label: string; amount: number }[] = [];
+    for (let i = 0; i < Math.max(labels.length, amounts.length); i++) {
+      const amount = amounts[i] ?? 0;
+      if (amount > 0) items.push({ label: (labels[i] || "Fee").slice(0, 80), amount });
+    }
+    const amount = Math.round(items.reduce((n, it) => n + it.amount, 0) * 100) / 100;
+    const okMonth = Number.isInteger(feeMonth) && feeMonth >= 1 && feeMonth <= 12 && Number.isInteger(feeYear) && feeYear >= 2000 && feeYear <= 2100;
+    if (!okMonth || !items.length || items.length > 20 || amount > MAX_AMOUNT || lateFee > MAX_AMOUNT) redirect(again("editamount"));
+    // Money already received cannot become more than the new amount.
+    if (amount + lateFee < c.paidAmount - 0.5) redirect(again("editless"));
+    const due = parseDateInput(dueDate);
+    const payable = payableAmount({ amount, lateFee, status: "UNPAID", dueDate: due });
+    const status = c.paidAmount <= 0 ? "UNPAID" : c.paidAmount >= payable - 0.5 ? "PAID" : "PARTIAL";
+    Object.assign(data, { items, amount, lateFee, feeMonth, feeYear, title: `${items.map((it) => it.label).join(", ")} - ${monthName(feeMonth - 1)} ${feeYear}`, status, ...(status === "PAID" ? { paidDate: c.paidDate ?? new Date() } : {}) });
+  }
+  // Only if nobody changed it in the meantime.
+  const { count } = await prisma.challan.updateMany({ where: { id, updatedAt: c.updatedAt }, data });
+  revalidatePath("/admin/challans");
+  revalidatePath("/student/challans");
+  revalidatePath("/admin/reports");
+  redirect(count ? backWithMessage(back, "changed") : again("editchanged"));
+}
+
 async function deleteChallan__impl(formData: FormData) {
   await requireUser("ADMIN", "fees", true);
 
@@ -201,4 +241,8 @@ export async function noteReminder(studentId: string) {
   if (typeof studentId !== "string" || !(await prisma.student.count({ where: { id: studentId } }))) return;
   await prisma.feeReminder.upsert({ where: { studentId }, create: { studentId, at: new Date() }, update: { at: new Date() } });
   revalidatePath("/admin/challans");
+}
+
+export async function updateChallan(f: FormData) {
+  return guard(() => recorded(challanChanged, f, () => updateChallan__impl(f)));
 }

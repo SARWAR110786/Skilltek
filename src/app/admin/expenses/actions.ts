@@ -2,7 +2,7 @@
 
 
 import { guard } from "@/lib/safe-action";
-import { recorded, expenseAdded, expenseDeleted } from "@/lib/activity";
+import { recorded, expenseAdded, expenseDeleted, expenseChanged } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -18,7 +18,7 @@ function backTo(target: FormDataEntryValue | null, key: string): string {
   const safe =
     raw.startsWith("/admin/expenses") && !raw.startsWith("//") && !raw.includes("\\");
   const base = safe ? raw : "/admin/expenses";
-  const clean = base.replace(/([?&])(added|deleted|error)=[^&]*/g, "$1").replace(/[?&]+$/, "");
+  const clean = base.replace(/([?&])(added|deleted|changed|error|edit)=[^&]*/g, "$1").replace(/&&+/g, "&").replace(/\?&/, "?").replace(/[?&]+$/, "");
   const sep = clean.includes("?") ? "&" : "?";
   return `${clean}${sep}${key}`;
 }
@@ -61,6 +61,28 @@ async function createExpense__impl(formData: FormData) {
   redirect(backTo(back, "added=1"));
 }
 
+async function updateExpense__impl(formData: FormData) {
+  await requireUser("ADMIN", "money");
+  const id = String(formData.get("id") ?? "");
+  const title = String(formData.get("title") ?? "").trim().slice(0, 120);
+  const category = String(formData.get("category") ?? "");
+  const amount = Math.round(Number(formData.get("amount") ?? 0) * 100) / 100;
+  const date = String(formData.get("date") ?? "");
+  const method = String(formData.get("paymentMethod") ?? "");
+  const notes = String(formData.get("notes") ?? "").trim().slice(0, 500);
+  const back = formData.get("back");
+  if (!id || !title || !(EXPENSE_CATEGORIES as readonly string[]).includes(category) || !Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    redirect(backTo(back, `edit=${encodeURIComponent(id)}&error=required`));
+  }
+  const data = { title, category, amount, date: parseDateInput(date), paymentMethod: (PAYMENT_METHODS as readonly string[]).includes(method) ? method : null, notes: notes || null };
+  // The expense of approved salaries belongs to those salaries.
+  if (await prisma.salaryMonth.count({ where: { expenseId: id } })) redirect(backTo(back, "error=salary"));
+  await prisma.expense.updateMany({ where: { id }, data });
+  revalidatePath("/admin/expenses");
+  revalidatePath("/admin/reports");
+  redirect(backTo(back, "changed=1"));
+}
+
 async function deleteExpense__impl(formData: FormData) {
   await requireUser("ADMIN", "money", true);
 
@@ -83,4 +105,8 @@ export async function createExpense(...args: Parameters<typeof createExpense__im
 
 export async function deleteExpense(...args: Parameters<typeof deleteExpense__impl>) {
   return guard(() => recorded(expenseDeleted, args[0], () => deleteExpense__impl(...args)));
+}
+
+export async function updateExpense(f: FormData) {
+  return guard(() => recorded(expenseChanged, f, () => updateExpense__impl(f)));
 }

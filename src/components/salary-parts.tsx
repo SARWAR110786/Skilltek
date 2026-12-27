@@ -15,6 +15,7 @@ export function SalaryLines({ lines, hand, note }: { lines: Line[]; hand: { bonu
 }
 
 export function PaidBadge({ net, paid }: { net: number; paid: number }) {
+  if (net <= 0) return <Badge tone="gray">Nothing to pay</Badge>;
   if (paid >= net - 0.5) return <Badge tone="green">Paid</Badge>;
   return paid > 0 ? <Badge tone="blue">{formatCurrency(net - paid)} left</Badge> : <Badge tone="red">Not paid yet</Badge>;
 }

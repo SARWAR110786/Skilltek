@@ -94,7 +94,9 @@ async function approveMonth__impl(f: FormData) {
     prisma.expense.create({ data: { id: expenseId, title: `Salaries, ${m.label}`, category: "Salaries", amount: Math.max(cost, 0), date: parseDateInput(last < today ? last : today), notes: `${m.rows.length} ${m.rows.length === 1 ? "person" : "people"}, made by the approval` } }),
   ]);
   refresh();
-  redirect(page(year, month, "&approved=1"));
+  const payFor = text(f, "payFor");
+  const opened = payFor ? await prisma.salary.findUnique({ where: { staffId_year_month: { staffId: payFor, year, month } }, select: { id: true } }) : null;
+  redirect(page(year, month, `&approved=1${opened ? `&pay=${opened.id}` : ""}`));
 }
 
 async function paySalary__impl(f: FormData) {

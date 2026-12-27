@@ -18,11 +18,13 @@ const OTHER = "__other__";
 
 type Row = { key: number; label: string; custom: string; amount: string };
 
-export function FeeItems() {
-  const [rows, setRows] = useState<Row[]>([
-    { key: 0, label: "Monthly Fee", custom: "", amount: "" },
-  ]);
-  const [next, setNext] = useState(1);
+export function FeeItems({ start }: { start?: { label: string; amount: number }[] } = {}) {
+  const [rows, setRows] = useState<Row[]>(
+    start?.length
+      ? start.map((it, i) => (FEES.includes(it.label) ? { key: i, label: it.label, custom: "", amount: String(it.amount) } : { key: i, label: OTHER, custom: it.label, amount: String(it.amount) }))
+      : [{ key: 0, label: "Monthly Fee", custom: "", amount: "" }],
+  );
+  const [next, setNext] = useState(start?.length ?? 1);
 
   const total = rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
 
