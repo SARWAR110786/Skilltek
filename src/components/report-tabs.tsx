@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useMayOpen } from "@/components/access";
 import { cn } from "@/lib/utils";
 
-const TABS = [["/admin/reports", "Finance"], ["/admin/reports/students", "Students"], ["/admin/reports/attendance", "Attendance"], ["/admin/reports/assignments", "Assignments"], ["/admin/reports/assessments", "Assessments"], ["/admin/reports/quizzes", "Quizzes"]] as const;
+const TABS = [["/admin/reports", "Finance"], ["/admin/reports/outstanding", "Outstanding"], ["/admin/reports/students", "Students"], ["/admin/reports/attendance", "Attendance"], ["/admin/reports/assignments", "Assignments"], ["/admin/reports/assessments", "Assessments"], ["/admin/reports/quizzes", "Quizzes"]] as const;
 
 /** The month and the class stay the same when another report is opened. */
 export function ReportTabs({ path }: { path: string }) {

@@ -34,7 +34,7 @@ export function LoginForm() {
         {state.error && <p role="alert" className="rounded-2xl bg-rose-50 px-5 py-4 text-lg text-rose-700">{state.error}</p>}
         <label className="block">
           <span className="mb-1.5 block text-lg font-semibold text-slate-900">Email</span>
-          <input
+          <input maxLength={120}
             name="email" type="email" autoComplete="email" required value={email} className={FIELD}
             onFocus={() => { pip.focus = "email"; active(); }}
             onBlur={(e) => { if (pip.focus === "email") pip.focus = null; const v = e.currentTarget.value.trim(); if (v && !EMAIL_OK.test(v)) pip.errorAt = now(); }}
@@ -44,7 +44,7 @@ export function LoginForm() {
         <div>
           <label htmlFor="password" className="mb-1.5 block text-lg font-semibold text-slate-900">Password</label>
           <div className="relative">
-            <input
+            <input maxLength={72}
               id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required className={`${FIELD} pr-16`}
               onFocus={() => { pip.focus = "password"; active(); }} onBlur={() => { if (pip.focus === "password") pip.focus = null; }} onInput={active}
             />

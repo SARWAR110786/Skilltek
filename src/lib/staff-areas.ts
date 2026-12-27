@@ -6,7 +6,7 @@ export const AREAS = [
   { key: "courses", name: "Courses", pages: ["/admin/courses"] },
   { key: "attendance", name: "Attendance", pages: ["/admin/attendance", "/admin/reports/attendance"] },
   { key: "tests", name: "Quizzes, assignments and results", pages: ["/admin/quizzes", "/admin/assignments", "/admin/assessments", "/admin/performance", "/admin/reports/assignments", "/admin/reports/assessments", "/admin/reports/quizzes"] },
-  { key: "fees", name: "Fee challans", pages: ["/admin/challans"] },
+  { key: "fees", name: "Fee challans", pages: ["/admin/reports/outstanding", "/admin/challans"] },
   { key: "money", name: "Expenses, salaries, letters and finance report", pages: ["/admin/expenses", "/admin/salaries", "/admin/letters", "/admin/reports"] },
   { key: "cards", name: "Cards and certificates", pages: ["/admin/cards"] },
   { key: "notices", name: "Notices and student stories", pages: ["/admin/notices", "/admin/testimonials"] },

@@ -27,6 +27,7 @@ const PAGES: Record<string, [title: string, shape: Shape, tab?: Tab]> = {
   "/admin/salaries/people": ["People and pay", "table", "people"],
   "/admin/letters": ["Employee letters", "table", "letters"],
   "/admin/reports": ["Monthly finance report", "overview"],
+  "/admin/reports/outstanding": ["Outstanding fees", "table"],
   "/admin/reports/students": ["Student reports", "table"],
   "/admin/reports/attendance": ["Attendance report", "table"],
   "/admin/reports/assignments": ["Assignments report", "table"],

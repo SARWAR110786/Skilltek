@@ -68,7 +68,7 @@ export default async function TeacherAssignmentsPage({
           <Field label="Deadline (days after creation)"><Input name="days" type="number" min={1} defaultValue={7} /></Field>
           <div className="sm:col-span-2">
             <Field label="Description / instructions">
-              <textarea
+              <textarea maxLength={2000}
                 name="description"
                 rows={3}
                 placeholder="What should students do?"

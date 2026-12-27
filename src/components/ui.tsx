@@ -7,6 +7,7 @@ import type {
 } from "react";
 import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { cn } from "@/lib/utils";
+import { PasswordInput } from "@/components/password-input";
 import { SortableTable } from "@/components/sortable-table";
 
 export function Card({
@@ -203,12 +204,24 @@ export function Button({
   );
 }
 
+/** Every box has a limit, so nobody can type a 5,000-letter name or a 40-digit phone number. A form can still set its own. */
+const PHONE = /phone|whatsapp|mobile/i;
+function limits(p: InputHTMLAttributes<HTMLInputElement>): InputHTMLAttributes<HTMLInputElement> {
+  const type = p.type ?? "text";
+  if (type === "number") return { min: 0, max: 9999999, ...p };
+  if (type === "tel" || PHONE.test(String(p.name ?? ""))) return { maxLength: 20, inputMode: "tel", pattern: "[0-9+\\(\\)\\-\\s]{7,20}", title: "Digits only, 7 to 20, like 0300 1234567", ...p };
+  const max = ({ email: 120, password: 72, search: 100, url: 300 } as Record<string, number>)[type] ?? 200;
+  return ["text", "email", "password", "search", "url"].includes(type) ? { maxLength: max, ...p } : p;
+}
+
 export function Input({
   className,
   ...props
 }: InputHTMLAttributes<HTMLInputElement>) {
+  props = limits(props);
+  const Box = props.type === "password" ? PasswordInput : "input";
   return (
-    <input
+    <Box
       className={cn(
         "min-h-11 w-full rounded-lg border border-slate-400/70 bg-white px-3.5 py-2 text-base text-slate-900 outline-none transition focus:border-brand-500 focus:ring-3 focus:ring-brand-200 placeholder:text-slate-400",
         className,
@@ -222,6 +235,7 @@ export function Textarea({
   className,
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  props = { maxLength: 2000, ...props };
   return (
     <textarea
       className={cn(

@@ -32,7 +32,7 @@ export function AiToolsDirectory() {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <label className="relative block min-w-0 flex-[1_1_320px]">
           <Search aria-hidden="true" className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
-          <input value={query} onChange={(e) => { setQuery(e.target.value); reset(); }} placeholder="Search by name or by work, like video" aria-label="Search AI tools" className="min-h-14 w-full rounded-full border border-slate-400 bg-white pl-13 pr-14 text-lg text-slate-900 placeholder:text-slate-600" />
+          <input maxLength={100} value={query} onChange={(e) => { setQuery(e.target.value); reset(); }} placeholder="Search by name or by work, like video" aria-label="Search AI tools" className="min-h-14 w-full rounded-full border border-slate-400 bg-white pl-13 pr-14 text-lg text-slate-900 placeholder:text-slate-600" />
           {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-slate-700 hover:bg-brand-50"><X className="h-5 w-5" /></button>}
         </label>
         <div role="group" aria-label="Price" className="flex flex-wrap gap-1 rounded-full bg-brand-50 p-1.5">

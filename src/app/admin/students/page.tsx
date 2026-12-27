@@ -205,7 +205,7 @@ export default async function StudentsPage({
                 required
                 minLength={7}
                 maxLength={20}
-                pattern="[0-9+()\-\s]{7,20}"
+                pattern="[0-9+\(\)\-\s]{7,20}"
                 title="Digits only (7–20); +, -, spaces and parentheses allowed."
                 autoComplete="tel"
                 placeholder="0300-1234567"
@@ -253,7 +253,7 @@ export default async function StudentsPage({
                 required
                 minLength={7}
                 maxLength={20}
-                pattern="[0-9+()\-\s]{7,20}"
+                pattern="[0-9+\(\)\-\s]{7,20}"
                 title="Digits only (7–20); +, -, spaces and parentheses allowed."
                 placeholder="0300-7654321"
               />
@@ -301,7 +301,7 @@ export default async function StudentsPage({
                 required
                 minLength={7}
                 maxLength={20}
-                pattern="[0-9+()\-\s]{7,20}"
+                pattern="[0-9+\(\)\-\s]{7,20}"
                 title="Digits only (7–20); +, -, spaces and parentheses allowed."
                 autoComplete="tel"
                 placeholder="0300-1234567"
@@ -354,7 +354,7 @@ export default async function StudentsPage({
                 required
                 minLength={7}
                 maxLength={20}
-                pattern="[0-9+()\-\s]{7,20}"
+                pattern="[0-9+\(\)\-\s]{7,20}"
                 title="Digits only (7–20); +, -, spaces and parentheses allowed."
                 placeholder="0300-7654321"
               />

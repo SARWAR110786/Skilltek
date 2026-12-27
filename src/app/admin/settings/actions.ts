@@ -59,19 +59,19 @@ async function changePassword__impl(
 async function updateSettings__impl(formData: FormData) {
   await requireUser("ADMIN");
   const data = {
-    instituteName: String(formData.get("instituteName") ?? "SkillTek").trim(),
-    tagline: String(formData.get("tagline") ?? "").trim(),
-    email: String(formData.get("email") ?? "").trim(),
-    phone: String(formData.get("phone") ?? "").trim(),
-    address: String(formData.get("address") ?? "").trim(),
-    currency: String(formData.get("currency") ?? "PKR").trim(),
-    bankName: String(formData.get("bankName") ?? "").trim() || null,
-    bankBranch: String(formData.get("bankBranch") ?? "").trim() || null,
-    bankAccountTitle: String(formData.get("bankAccountTitle") ?? "").trim() || null,
-    bankAccountNumber: String(formData.get("bankAccountNumber") ?? "").trim() || null,
-    bankIban: String(formData.get("bankIban") ?? "").trim() || null,
+    instituteName: String(formData.get("instituteName") ?? "SkillTek").trim().slice(0, 120),
+    tagline: String(formData.get("tagline") ?? "").trim().slice(0, 200),
+    email: String(formData.get("email") ?? "").trim().slice(0, 120),
+    phone: String(formData.get("phone") ?? "").trim().slice(0, 20),
+    address: String(formData.get("address") ?? "").trim().slice(0, 200),
+    currency: String(formData.get("currency") ?? "PKR").trim().slice(0, 10),
+    bankName: String(formData.get("bankName") ?? "").trim().slice(0, 100) || null,
+    bankBranch: String(formData.get("bankBranch") ?? "").trim().slice(0, 100) || null,
+    bankAccountTitle: String(formData.get("bankAccountTitle") ?? "").trim().slice(0, 100) || null,
+    bankAccountNumber: String(formData.get("bankAccountNumber") ?? "").trim().slice(0, 40) || null,
+    bankIban: String(formData.get("bankIban") ?? "").trim().slice(0, 40) || null,
     paymentInstructions:
-      String(formData.get("paymentInstructions") ?? "").trim() || null,
+      String(formData.get("paymentInstructions") ?? "").trim().slice(0, 1000) || null,
   };
 
   await prisma.setting.upsert({

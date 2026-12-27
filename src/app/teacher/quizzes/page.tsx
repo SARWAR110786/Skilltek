@@ -83,7 +83,7 @@ export default async function TeacherQuizzesPage({
           </Field>
           <div className="sm:col-span-2">
             <Field label="Description">
-              <textarea
+              <textarea maxLength={2000}
                 name="description"
                 rows={2}
                 placeholder="Optional instructions for students"

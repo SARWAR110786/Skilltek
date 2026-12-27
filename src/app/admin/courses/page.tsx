@@ -91,7 +91,7 @@ export default async function CoursesPage({
             <CourseDates />
             <div className="sm:col-span-2">
               <Field label="Description" required>
-                <textarea
+                <textarea maxLength={2000}
                   name="description"
                   rows={3}
                   required
@@ -131,7 +131,7 @@ export default async function CoursesPage({
             />
             <div className="sm:col-span-2">
               <Field label="Description" required>
-                <textarea
+                <textarea maxLength={2000}
                   name="description"
                   rows={3}
                   required
