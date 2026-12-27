@@ -1,8 +1,8 @@
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { csvResponse } from "@/lib/export";
 
 export async function GET() {
-  const session = await getSession();
+  const session = await sessionFor("students");
   if (!session || session.role !== "ADMIN") {
     return new Response("Unauthorized", { status: 401 });
   }

@@ -1,12 +1,25 @@
 import { redirect } from "next/navigation";
-import { getSession, type SessionUser, type Role } from "@/lib/auth";
+import { forArea, getSession, type SessionUser, type Role } from "@/lib/auth";
+import type { AreaKey } from "@/lib/staff-areas";
 import { prisma } from "@/lib/prisma";
 
-export async function requireUser(role: Role): Promise<SessionUser> {
+/**
+ * Who may be here. For the office also say which area it is, and `true` when something is deleted: a staff login gets in
+ * only with that area. Without an area the page is for the owner only.
+ */
+export async function requireUser(role: Role, area?: AreaKey, deleting = false): Promise<SessionUser> {
   const user = await getSession();
-  if (!user || user.role !== role) {
-    redirect("/login");
-  }
+  if (!user) redirect("/login");
+  const as = area ? forArea(user, area, deleting) : user;
+  if (as.role === role) return as;
+  if (role === "ADMIN" && user.role === "STAFF") redirect(area && deleting && user.areas?.includes(area) ? "/admin?no=delete" : "/admin?no=page");
+  redirect("/login");
+}
+
+/** The owner or any staff login. Only for things that show nothing of the institute, like the menu. */
+export async function requireOffice(): Promise<SessionUser> {
+  const user = await getSession();
+  if (!user || (user.role !== "ADMIN" && user.role !== "STAFF")) redirect("/login");
   return user;
 }
 

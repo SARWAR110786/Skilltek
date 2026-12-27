@@ -1,4 +1,4 @@
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { DESIGNS, kindOf, type Facts } from "@/lib/card-kinds";
 import { draw } from "@/lib/card-draw";
 import { measure, toSvg } from "@/lib/card-out";
@@ -11,7 +11,7 @@ const date = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? parseDa
 
 /** All designs with the choices of the office, drawn for one student. Nothing is saved. */
 export async function GET(req: Request) {
-  const user = await getSession();
+  const user = await sessionFor("cards");
   if (!user || user.role !== "ADMIN") return new Response("Unauthorized", { status: 401 });
   const q = new URL(req.url).searchParams, id = q.get("student") ?? "";
   const [o, sign, student] = await Promise.all([office(), lastSign(), id ? prisma.student.findUnique({ where: { id }, select: { ...studentFacts, photo: { select: { updatedAt: true } } } }) : null]);

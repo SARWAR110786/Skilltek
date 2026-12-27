@@ -78,7 +78,7 @@ async function coursesExist(courseIds: string[]): Promise<boolean> {
 }
 
 async function createTeacher__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "teachers");
 
   const input = readTeacherForm(formData);
   const error = validateTeacher(input, true);
@@ -125,7 +125,7 @@ async function createTeacher__impl(formData: FormData) {
 }
 
 async function deleteTeacher__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "teachers", true);
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const teacher = await prisma.teacher.findUnique({
@@ -149,7 +149,7 @@ async function deleteTeacher__impl(formData: FormData) {
 }
 
 async function updateTeacher__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "teachers");
 
   const teacherId = String(formData.get("id") ?? "");
   if (!teacherId) return;

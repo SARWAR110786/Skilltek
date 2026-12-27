@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { BarChart3, FileText, Mail, Receipt, Users, Wallet } from "lucide-react";
+import { FileText, Mail, Receipt, Users, Wallet } from "lucide-react";
+import { useMayOpen } from "@/components/access";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -11,11 +12,11 @@ const TABS = [
   { key: "salaries", href: "/admin/salaries", label: "Salaries", icon: Wallet },
   { key: "people", href: "/admin/salaries/people", label: "People and pay", icon: Users },
   { key: "letters", href: "/admin/letters", label: "Employee letters", icon: Mail },
-  { key: "reports", href: "/admin/reports", label: "Monthly report", icon: BarChart3 },
 ] as const;
 
 export function FinanceTabs({ active }: { active: (typeof TABS)[number]["key"] }) {
   // On a phone the row is wider than the screen: bring the open tab into view.
+  const may = useMayOpen();
   const row = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = row.current, tab = nav?.querySelector<HTMLElement>("[aria-current]");
@@ -23,7 +24,7 @@ export function FinanceTabs({ active }: { active: (typeof TABS)[number]["key"] }
   }, [active]);
   return (
     <nav ref={row} aria-label="HR and finance" className="no-scrollbar mb-5 flex gap-6 overflow-x-auto border-b border-slate-300">
-      {TABS.map((t) => {
+      {TABS.filter((t) => may(t.href)).map((t) => {
         const Icon = t.icon;
         return (
           <Link

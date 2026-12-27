@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { MONTHS, amountInWords } from "@/lib/challan";
 import { drawLogo, pdfLogo } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
@@ -10,7 +10,7 @@ const INK = rgb(0.04, 0.05, 0.07), GREY = rgb(0.23, 0.25, 0.3), RULE = rgb(0.8, 
 
 /** The salary slip. The office can open every slip, a teacher only the own ones. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getSession();
+  const user = await sessionFor("money");
   if (!user || user.role === "STUDENT") return new Response("Unauthorized", { status: 401 });
   const [s, setting] = await Promise.all([
     prisma.salary.findFirst({ where: { id: (await params).id, approvedAt: { not: null }, ...(user.role === "ADMIN" ? {} : { staff: { teacher: { userId: user.id } } }) } }),

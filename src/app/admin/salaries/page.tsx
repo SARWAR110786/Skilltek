@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/guard";
 import Link from "next/link";
 import { connection } from "next/server";
 import { AddPanel } from "@/components/add-panel";
@@ -23,6 +24,7 @@ const ERRORS: Record<string, string> = {
 type Search = Partial<Record<"year" | "month" | "edit" | "pay" | "error" | "saved" | "approved" | "paid", string>>;
 
 export default async function SalariesPage({ searchParams }: { searchParams: Promise<Search> }) {
+  await requireUser("ADMIN", "money");
   await connection();
   const sp = await searchParams;
   const today = dateInputValue();

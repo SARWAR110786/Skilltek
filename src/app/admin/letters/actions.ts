@@ -22,7 +22,7 @@ async function nextRef(): Promise<string> {
 }
 
 async function saveLetter__impl(f: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "money");
   const id = text(f, "id", 40), kind = text(f, "kind", 20), date = text(f, "date", 10), title = text(f, "toTitle", 10);
   const back = (error: string) => redirect(`${PAGE}?error=${error}${id ? `&edit=${id}` : ""}`);
   if (!isLetterKind(kind)) return back("required");
@@ -51,7 +51,7 @@ async function saveLetter__impl(f: FormData) {
 }
 
 async function deleteLetter__impl(f: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "money", true);
   await prisma.letter.deleteMany({ where: { id: text(f, "id", 40) } });
   revalidatePath(PAGE);
   redirect(`${PAGE}?deleted=1`);
@@ -60,7 +60,7 @@ async function deleteLetter__impl(f: FormData) {
 const cm = (f: FormData, k: string, low: number, high: number, usual: number) => { const n = Number(text(f, k, 6)); return Number.isFinite(n) && n >= low && n <= high ? n : usual; };
 
 async function saveLetterhead__impl(f: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "money");
   const file = f.get("file"), room = { topCm: cm(f, "topCm", 1, 15, 5), bottomCm: cm(f, "bottomCm", 1, 10, 3), useOwn: f.get("useOwn") !== "no" };
   if (file instanceof File && file.size > 0) {
     if (file.size > 4_000_000) redirect(`${PAGE}?error=bigfile&letterhead=1`);

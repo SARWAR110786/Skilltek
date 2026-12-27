@@ -7,7 +7,7 @@ import { Photos } from "./Photos";
 
 export default async function PhotosPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   await connection();
-  const [, sp] = await Promise.all([requireUser("ADMIN"), searchParams]);
+  const [, sp] = await Promise.all([requireUser("ADMIN", "cards"), searchParams]);
   const students = await prisma.student.findMany({ select: { id: true, admissionNo: true, user: { select: { name: true } }, course: { select: { title: true } }, photo: { select: { updatedAt: true } } }, orderBy: { admissionNo: "asc" } });
   return (
     <div>

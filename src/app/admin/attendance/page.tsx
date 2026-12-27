@@ -51,7 +51,7 @@ export default async function AdminAttendancePage({
 }) {
   // Default date uses new Date(), so defer this page to request time first.
   await connection();
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "attendance");
   const sp = await searchParams;
   const dateValue = sp.date ?? dateInputValue();
   const { courses, courseId, students, statusMap } = await getData(sp.course, dateValue);

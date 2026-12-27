@@ -1,4 +1,5 @@
 import { CardTabs } from "@/components/card-tabs";
+import { ReportTabs } from "@/components/report-tabs";
 import { FinanceTabs } from "@/components/finance-tabs";
 import { Card, PageHeader } from "@/components/ui";
 
@@ -25,11 +26,18 @@ const PAGES: Record<string, [title: string, shape: Shape, tab?: Tab]> = {
   "/admin/salaries": ["Salaries", "table", "salaries"],
   "/admin/salaries/people": ["People and pay", "table", "people"],
   "/admin/letters": ["Employee letters", "table", "letters"],
-  "/admin/reports": ["Monthly finance report", "overview", "reports"],
+  "/admin/reports": ["Monthly finance report", "overview"],
+  "/admin/reports/students": ["Student reports", "table"],
+  "/admin/reports/attendance": ["Attendance report", "table"],
+  "/admin/reports/assignments": ["Assignments report", "table"],
+  "/admin/reports/assessments": ["Assessments report", "table"],
+  "/admin/reports/quizzes": ["Quizzes report", "table"],
   "/admin/cards": ["Cards", "form"],
   "/admin/cards/certificates": ["Certificates", "form"],
   "/admin/cards/issued": ["Issued", "table"],
   "/admin/cards/photos": ["Student photos", "table"],
+  "/admin/staff": ["Staff logins", "table"],
+  "/admin/password": ["My password", "form"],
   "/admin/notices": ["Notices", "table"],
   "/admin/testimonials": ["Student stories", "table"],
   "/admin/enquiries": ["Admissions", "table"],
@@ -107,6 +115,7 @@ export function PageLoading({ path }: { path: string }) {
     <div aria-busy="true" data-loading={path}>
       <p role="status" className="sr-only">Loading</p>
       {tab && <FinanceTabs active={tab} />}
+      {path.startsWith("/admin/reports") && <ReportTabs path={path} />}
       {path.startsWith("/admin/cards") && <CardTabs path={path} />}
       {title ? <PageHeader title={title} action={shape === "table" ? <Skeleton className="h-11 w-32" /> : undefined} /> : <div className="mb-5"><Skeleton className="h-9 w-56" /><Skeleton className="mt-2 h-4 w-72 max-w-full" /></div>}
       <Body shape={shape} />

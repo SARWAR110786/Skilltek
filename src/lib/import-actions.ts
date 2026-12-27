@@ -5,14 +5,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { recorded, type Area } from "@/lib/activity";
 import { manageableCourses } from "@/lib/assessments";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { normalizeRollInput } from "@/lib/certificate";
 import { monthName } from "@/lib/challan";
 import { nextNumericCourseCode } from "@/lib/course-code";
 import { MAX_COURSE_MONTHS, courseMonths } from "@/lib/course-duration";
 import { dateOrder, readCsv, readDate, readMoney, readMonthYear } from "@/lib/csv";
 import { EXPENSE_CATEGORIES, PAYMENT_METHODS } from "@/lib/finance";
-import { IMPORTS, headKey, isImportKind, type ImportKind } from "@/lib/import-kinds";
+import { IMPORTS, IMPORT_AREA, headKey, isImportKind, type ImportKind } from "@/lib/import-kinds";
 import { prisma } from "@/lib/prisma";
 import { guard } from "@/lib/safe-action";
 import { formatDate, parseDateInput, todayStart } from "@/lib/utils";
@@ -255,8 +255,8 @@ async function plan(kind: ImportKind, rows: Row[], date: (s: string) => string |
 const AREA: Record<ImportKind, Area> = { courses: "courses", teachers: "teachers", challans: "fees", expenses: "expenses", attendance: "attendance", admissions: "students", marks: "tests", employees: "salaries" };
 
 async function run(kindText: string, text: string, fileName: string, id: string, save: boolean): Promise<ImportResult> {
-  const user = await getSession();
   const kind = String(kindText);
+  const user = isImportKind(kind) ? await sessionFor(IMPORT_AREA[kind]) : null;
   if (!user || !isImportKind(kind) || !(user.role === "ADMIN" || (user.role === "TEACHER" && kind === "marks"))) redirect("/login");
   if (kind === "marks") {
     const paper = await prisma.assessment.findUnique({ where: { id: String(id) }, select: { courseId: true } });

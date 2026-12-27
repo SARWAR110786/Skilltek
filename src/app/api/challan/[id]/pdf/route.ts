@@ -1,28 +1,24 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { pdfLogo } from "@/lib/brand";
-import { challanItems, feePeriodLabel, payableAmount } from "@/lib/challan";
 import { challanPdf } from "@/lib/challan-pdf";
+import { slipColour, slipOf, slipParts } from "@/lib/challan-slip";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const user = await getSession();
+  const user = await sessionFor("fees");
   if (!user) return new NextResponse("Unauthorized", { status: 401 });
 
   const { id } = await params;
   const [challan, setting] = await Promise.all([
     prisma.challan.findUnique({
       where: { id },
-      include: {
-        student: {
-          include: { user: true, course: { select: { title: true } } },
-        },
-      },
+      include: slipParts,
     }),
-    prisma.setting.findUnique({ where: { id: "singleton" } }),
+    prisma.setting.findFirst(),
   ]);
 
   if (!challan) return new NextResponse("Not found", { status: 404 });
@@ -38,14 +34,7 @@ export async function GET(
     }
   }
 
-  const s = challan.student;
-  const bytes = await challanPdf({
-    institute: { name: setting?.instituteName || "SkillTek", address: setting?.address ?? "", phone: setting?.phone ?? "", email: setting?.email ?? "" },
-    bank: { name: setting?.bankName ?? "", branch: setting?.bankBranch ?? "", title: setting?.bankAccountTitle ?? "", number: setting?.bankAccountNumber ?? "", iban: setting?.bankIban ?? "", note: setting?.paymentInstructions ?? "" },
-    student: { name: s.user.name, father: s.guardianName ?? "", roll: s.admissionNo, course: s.course?.title ?? "" },
-    challanNo: challan.challanNo, month: feePeriodLabel(challan), issued: challan.createdAt, due: challan.dueDate, items: challanItems(challan),
-    amount: challan.amount, lateFee: challan.lateFee, paid: challan.paidAmount, owed: payableAmount(challan) - challan.paidAmount, paidOn: challan.paidDate, done: challan.status === "PAID", currency: setting?.currency ?? "PKR",
-  }, "#0a5fe0", pdfLogo);
+  const bytes = await challanPdf(slipOf(challan, setting), slipColour(setting), pdfLogo);
 
   return new Response(Buffer.from(bytes), {
     headers: {

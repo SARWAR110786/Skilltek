@@ -22,6 +22,7 @@ export function ReportFilter({
   showViewToggle = true,
   courses,
   course = "",
+  student,
 }: {
   view: "year" | "month";
   year: number;
@@ -32,6 +33,8 @@ export function ReportFilter({
   /** Optional course picker ("" = all courses). */
   courses?: { id: string; title: string }[];
   course?: string;
+  /** The student whose report is open: it stays when only the month changes. */
+  student?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -50,6 +53,7 @@ export function ReportFilter({
     if (showViewToggle) qs.set("view", v);
     const c = next.course ?? course;
     if (courses && c) qs.set("course", c);
+    if (student && next.course === undefined) { qs.set("student", student); qs.delete("course"); }
     startTransition(() => router.push(`${basePath}?${qs}`));
   }
 

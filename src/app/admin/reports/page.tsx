@@ -1,8 +1,9 @@
+import { requireUser } from "@/lib/guard";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Badge, Card, CardHeader, PageHeader, StatCard, Table } from "@/components/ui";
 import { BarsChart } from "@/components/charts";
-import { FinanceTabs } from "@/components/finance-tabs";
+import { ReportTabs } from "@/components/report-tabs";
 import { ReportFilter } from "@/components/report-filter";
 import { cn, dateInputValue, formatCurrency, formatDate } from "@/lib/utils";
 import {
@@ -32,6 +33,7 @@ export default async function ReportsPage({
 }: {
   searchParams: Promise<{ view?: string; year?: string; month?: string }>;
 }) {
+  await requireUser("ADMIN", "money");
   await connection();
   const sp = await searchParams;
   const today = dateInputValue();
@@ -60,18 +62,8 @@ export default async function ReportsPage({
   const exportQs = `view=${view}&year=${year}&month=${month}`;
   const exportLinks = (
     <>
-      <a
-        href={`/api/export/finance-report?${exportQs}&format=csv`}
-        className="btn-row"
-      >
-        Export CSV
-      </a>
-      <a
-        href={`/api/export/finance-report?${exportQs}&format=pdf`}
-        className="btn-row"
-      >
-        Export PDF
-      </a>
+      <a href={`/api/export/finance-report?${exportQs}&format=pdf`} className="btn-row min-h-11">PDF</a>
+      <a href={`/api/export/finance-report?${exportQs}&format=csv`} className="btn-row min-h-11">Excel</a>
     </>
   );
   const header = (
@@ -94,7 +86,7 @@ export default async function ReportsPage({
   if (view === "month" && detail) {
     return (
       <div>
-        <FinanceTabs active="reports" />
+        <ReportTabs path="/admin/reports" />
         {header}
 
         <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">
@@ -233,7 +225,7 @@ export default async function ReportsPage({
 
   return (
     <div>
-      <FinanceTabs active="reports" />
+      <ReportTabs path="/admin/reports" />
       {header}
 
       <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">

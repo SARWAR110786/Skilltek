@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 
 const AiKind = z.enum([
   "assignment",
@@ -104,7 +104,7 @@ function templateMcq(topic: string): Mcq {
 }
 
 export async function POST(req: Request) {
-  const session = await getSession();
+  const session = await sessionFor("tests");
   if (!session) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   }

@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/guard";
 import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
@@ -80,6 +81,7 @@ export default async function TeachersPage({
     edit?: string;
   }>;
 }) {
+  await requireUser("ADMIN", "teachers");
   const sp = await searchParams;
   const { teachers, courses } = await getData();
   const error = sp.error ? ERRORS[sp.error] : null;

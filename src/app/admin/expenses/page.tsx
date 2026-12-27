@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/guard";
 import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
@@ -45,6 +46,7 @@ export default async function ExpensesPage({
     error?: string;
   }>;
 }) {
+  await requireUser("ADMIN", "money");
   await connection();
   const sp = await searchParams;
   const today = dateInputValue();

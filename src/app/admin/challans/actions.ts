@@ -37,7 +37,7 @@ function backWithMessage(target: string, key: string): string {
 const MAX_BATCH = 500;
 
 async function createChallan__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "fees");
 
   // Several students can be ticked at once; "studentId" is the old single field.
   const studentIds = Array.from(
@@ -99,7 +99,7 @@ async function createChallan__impl(formData: FormData) {
   const title = `${items.map((it) => it.label).join(", ")} - ${monthName(feeMonth - 1)} ${feeYear}`;
   const due = parseDateInput(dueDate);
 
-  let created = 0;
+  let created = 0, range = "";
   for (let attempt = 0; attempt < 3 && created === 0; attempt++) {
     // Reserve a run of sequential numbers starting from the next free one.
     const first = await nextChallanNo();
@@ -120,6 +120,7 @@ async function createChallan__impl(formData: FormData) {
         })),
       });
       created = result.count;
+      range = `&from=${prefix}${String(start).padStart(4, "0")}&to=${prefix}${String(start + eligible.length - 1).padStart(4, "0")}`;
     } catch (e) {
       // Someone else took one of the numbers meanwhile: nothing was saved
       // (createMany is a single statement), so try again with fresh numbers.
@@ -134,11 +135,11 @@ async function createChallan__impl(formData: FormData) {
   revalidatePath("/admin/challans");
   revalidatePath("/student/challans");
   revalidatePath("/admin/reports");
-  redirect(`/admin/challans?created=${created}${skipped ? `&skipped=${skipped}` : ""}`);
+  redirect(`/admin/challans?created=${created}${skipped ? `&skipped=${skipped}` : ""}${range}`);
 }
 
 async function markChallanPaid__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "fees");
 
   const id = String(formData.get("id") ?? "");
   if (!id) return;
@@ -166,7 +167,7 @@ async function markChallanPaid__impl(formData: FormData) {
 }
 
 async function deleteChallan__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "fees", true);
 
   const id = String(formData.get("id") ?? "");
   if (!id) return;
@@ -196,7 +197,7 @@ export async function deleteChallan(...args: Parameters<typeof deleteChallan__im
 
 /** Notes that the office opened a reminder for this student, so nobody is messaged twice by mistake. */
 export async function noteReminder(studentId: string) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "fees");
   if (typeof studentId !== "string" || !(await prisma.student.count({ where: { id: studentId } }))) return;
   await prisma.feeReminder.upsert({ where: { studentId }, create: { studentId, at: new Date() }, update: { at: new Date() } });
   revalidatePath("/admin/challans");

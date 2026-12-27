@@ -10,7 +10,7 @@ export default async function AssessmentPage({
   searchParams: Promise<{ created?: string; saved?: string; updated?: string; error?: string }>;
 }) {
   await connection();
-  const user = await requireUser("ADMIN");
+  const user = await requireUser("ADMIN", "tests");
   const { id } = await params;
   return <AssessmentDetail user={user} id={id} sp={await searchParams} />;
 }

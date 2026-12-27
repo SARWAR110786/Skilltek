@@ -85,6 +85,7 @@ model User {
   teacher Teacher?
   student Student?
   notices Notice[] @relation("NoticeCreatedBy")
+  staffLogin StaffLogin?
   markedAttendance Attendance[] @relation("AttendanceMarkedBy")
 }
 
@@ -630,6 +631,18 @@ model IssuedCard {
 
   @@index([studentId])
   @@index([batch])
+}
+
+// ------------------------- STAFF LOGINS -------------------------
+
+// Limits of an office login. The user has the role ADMIN; one without a row here is the owner.
+model StaffLogin {
+  userId      String   @id
+  job         String   @default("")
+  areas       String[] @default([])
+  mayDelete   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // ------------------------- ACTIVITY RECORD -------------------------

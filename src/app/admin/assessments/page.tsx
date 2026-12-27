@@ -8,6 +8,6 @@ export default async function AssessmentsPage({
   searchParams: Promise<{ course?: string; error?: string; deleted?: string }>;
 }) {
   await connection();
-  const user = await requireUser("ADMIN");
+  const user = await requireUser("ADMIN", "tests");
   return <AssessmentsList user={user} sp={await searchParams} />;
 }

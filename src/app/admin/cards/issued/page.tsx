@@ -13,7 +13,7 @@ const people = (n: number) => `${n} ${n === 1 ? "student" : "students"}`;
 
 export default async function IssuedPage({ searchParams }: { searchParams: Promise<Search> }) {
   await connection();
-  const [, sp] = await Promise.all([requireUser("ADMIN"), searchParams]), q = (sp.q ?? "").trim().slice(0, 80);
+  const [, sp] = await Promise.all([requireUser("ADMIN", "cards"), searchParams]), q = (sp.q ?? "").trim().slice(0, 80);
   const rows = await prisma.issuedCard.findMany({
     where: q ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { student: { admissionNo: { contains: q, mode: "insensitive" } } }, { student: { user: { name: { contains: q, mode: "insensitive" } } } }] } : undefined,
     select: { id: true, title: true, date: true, batch: true, certificate: true, student: { select: { admissionNo: true, user: { select: { name: true } } } } }, orderBy: [{ createdAt: "desc" }, { student: { admissionNo: "asc" } }], take: 3000,

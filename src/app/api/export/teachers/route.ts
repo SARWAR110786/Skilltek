@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getExportAuth, csvResponse, pdfResponse, type Cell } from "@/lib/export";
 
 export async function GET(req: NextRequest) {
-  const user = await getExportAuth();
+  const user = await getExportAuth("teachers");
   if (!user || user.role !== "ADMIN") {
     return new Response("Unauthorized", { status: 401 });
   }

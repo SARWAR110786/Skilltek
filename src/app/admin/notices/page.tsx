@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/guard";
 import { AskButton } from "@/components/ask";
 import { connection } from "next/server";
 import { AddPanel } from "@/components/add-panel";
@@ -36,6 +37,7 @@ export default async function NoticesPage({
 }: {
   searchParams: Promise<{ error?: string; created?: string; deleted?: string }>;
 }) {
+  await requireUser("ADMIN", "notices");
   const { notices } = await getData();
   const sp = await searchParams;
 

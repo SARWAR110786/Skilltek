@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Ask } from "@/components/ask";
+import { useMayDelete } from "@/components/access";
 import { Button } from "@/components/ui";
 
 export function ConfirmDelete({
@@ -20,10 +21,12 @@ export function ConfirmDelete({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const allowed = useMayDelete();
   const cut = message.indexOf("?") + 1;
   const title = cut > 0 ? message.slice(0, cut) : "Delete this?";
   const rest = (cut > 0 ? message.slice(cut) : message).trim();
 
+  if (!allowed) return null;
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={triggerClassName} aria-label={triggerClassName.includes("btn-bin") ? "Delete" : undefined} title="Delete">

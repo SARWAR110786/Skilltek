@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { getTeacherProfile, getStudentProfile } from "@/lib/guard";
 
 const SAFE_INLINE_TYPES = new Set([
@@ -13,7 +13,7 @@ const SAFE_INLINE_TYPES = new Set([
 ]);
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getSession();
+  const user = await sessionFor("tests");
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   const { id } = await params;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { csvResponse, pdfResponse, type Cell } from "@/lib/export";
 import { formatDateTime } from "@/lib/utils";
 
@@ -13,7 +13,7 @@ const STATUS: Record<string, string> = {
 
 /** Admission forms (or service requests) from the website: admins only. */
 export async function GET(req: Request) {
-  const user = await getSession();
+  const user = await sessionFor("admissions");
   if (!user || user.role !== "ADMIN") {
     return new NextResponse("Unauthorized", { status: 401 });
   }

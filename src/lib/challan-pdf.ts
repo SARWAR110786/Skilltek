@@ -40,10 +40,21 @@ export type ChallanSlip = {
   challanNo: string; month: string; issued: Date; due: Date; items: ChallanItem[]; amount: number; lateFee: number; paid: number; owed: number; paidOn: Date | null; done: boolean; currency: string;
 };
 
+type LogoOf = (doc: PDFDocument) => Promise<PDFImage | null>;
+
 /** One landscape A4 page with three equal copies side by side, to print and cut. `colour` is the institute's own colour. */
-export async function challanPdf(c: ChallanSlip, colour: string, logoOf: (doc: PDFDocument) => Promise<PDFImage | null>): Promise<Uint8Array> {
+export const challanPdf = (c: ChallanSlip, colour: string, logoOf: LogoOf) => challansPdf([c], colour, logoOf, `Fee challan ${c.challanNo}`);
+
+/** Many students in one file, a page for each. */
+export async function challansPdf(slips: ChallanSlip[], colour: string, logoOf: LogoOf, title: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const [font, bold, logo] = await Promise.all([doc.embedFont(StandardFonts.Helvetica), doc.embedFont(StandardFonts.HelveticaBold), logoOf(doc)]);
+  for (const c of slips) drawSlip(doc, c, colour, font, bold, logo);
+  doc.setTitle(title);
+  return doc.save();
+}
+
+function drawSlip(doc: PDFDocument, c: ChallanSlip, colour: string, font: PDFFont, bold: PDFFont, logo: PDFImage | null) {
   const page = doc.addPage([W, H]);
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255);
   const main = rgb(r, g, b), tint = rgb(r + (1 - r) * 0.9, g + (1 - g) * 0.9, b + (1 - b) * 0.9);
@@ -136,6 +147,4 @@ export async function challanPdf(c: ChallanSlip, colour: string, logoOf: (doc: P
     // Where to cut
     if (n < 2) page.drawLine({ start: { x: right + GAP / 2, y: 8 }, end: { x: right + GAP / 2, y: H - 8 }, thickness: 0.7, color: RULE, dashArray: [5, 4] });
   });
-  doc.setTitle(`Fee challan ${c.challanNo}`);
-  return doc.save();
 }

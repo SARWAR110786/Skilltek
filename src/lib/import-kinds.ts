@@ -1,3 +1,5 @@
+import type { AreaKey } from "@/lib/staff-areas";
+
 /** What each import file looks like. Used by the page, the template and the reader. */
 export type Column = { key: string; name: string; also?: string[]; need?: boolean; example: string; help?: string };
 export type ImportKind = "courses" | "teachers" | "challans" | "expenses" | "attendance" | "admissions" | "marks" | "employees";
@@ -100,5 +102,7 @@ export const IMPORTS: Record<ImportKind, Kind> = {
     notes: ["Teachers are in the list already, so leave them out."],
   },
 };
+/** The part of the office an import belongs to, for staff logins with limits. */
+export const IMPORT_AREA: Record<ImportKind, AreaKey> = { courses: "courses", teachers: "teachers", challans: "fees", expenses: "money", attendance: "attendance", admissions: "admissions", marks: "tests", employees: "money" };
 export const isImportKind = (k: string): k is ImportKind => Object.hasOwn(IMPORTS, k);
 export const headKey = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");

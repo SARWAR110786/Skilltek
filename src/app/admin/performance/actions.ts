@@ -47,7 +47,7 @@ async function save(courses: PublishedCourse[], month: number, year: number) {
  *  - Without a course ("All courses"): every course is replaced by this month.
  */
 async function publishTopStudents__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "tests");
 
   const year = readYear(String(formData.get("year") ?? ""));
   const month = readMonth(String(formData.get("month") ?? ""));
@@ -92,7 +92,7 @@ async function publishTopStudents__impl(formData: FormData) {
 
 /** Take one course (or, without a course, every course) off the website. */
 async function unpublishTopStudents__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "tests");
 
   const year = readYear(String(formData.get("year") ?? ""));
   const month = readMonth(String(formData.get("month") ?? ""));

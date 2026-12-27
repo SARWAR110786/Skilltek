@@ -32,7 +32,7 @@ export default async function AdminQuizzesPage({
 }: {
   searchParams: Promise<{ course?: string; quiz?: string }>;
 }) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "tests");
   const sp = await searchParams;
   const courseFilter = sp.course ?? "";
   const { courses, quizzes } = await getData();

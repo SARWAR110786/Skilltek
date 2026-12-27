@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { requireUser } from "@/lib/guard";
 import { AskButton } from "@/components/ask";
 import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
@@ -39,6 +40,7 @@ export default async function TestimonialsAdminPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  await requireUser("ADMIN", "notices");
   const items = await getData();
   const sp = await searchParams;
   const live = items.filter((t) => t.published).length;

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { BookOpen, GraduationCap, MessageSquare, Plus, Users } from "lucide-react";
+import { BookOpen, ChevronRight, GraduationCap, MessageSquare, Plus, Users } from "lucide-react";
+import { requireOffice } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
-import { Badge, Button, Card, CardHeader, PageHeader } from "@/components/ui";
+import { AREAS } from "@/lib/staff-areas";
+import { Alert, Badge, Button, Card, CardHeader, PageHeader } from "@/components/ui";
 import { BarsChart } from "@/components/charts";
 import { dateInputValue, formatCurrency, formatDate } from "@/lib/utils";
 import { MONTHS, isOverdue, payableAmount } from "@/lib/challan";
@@ -106,7 +108,25 @@ function change(now: number, before: number | undefined) {
   return Math.round(((now - before) / before) * 100);
 }
 
-export default async function AdminDashboard() {
+/** The first page of a staff login: its own pages, and no money or numbers of the institute. */
+function StaffHome({ name, areas, no }: { name: string; areas: string[]; no?: string }) {
+  const mine = AREAS.filter((a) => areas.includes(a.key));
+  return (
+    <div>
+      {no === "page" && <Alert tone="error">This page is not open for your login. Ask the owner if you need it.</Alert>}
+      {no === "delete" && <Alert tone="error">Your login cannot delete. Ask the owner.</Alert>}
+      <PageHeader title={`Welcome, ${name}`} subtitle={mine.length ? "These parts of the portal are open for you" : "Nothing is open for your login yet. Ask the owner."} />
+      {mine.length > 0 && (
+        <Card><ul className="divide-y divide-slate-200">{mine.map((a) => <li key={a.key}><Link href={a.pages[0]} className="flex min-h-16 items-center justify-between gap-4 px-5 text-lg font-semibold text-slate-900 transition-colors hover:bg-slate-50 hover:text-brand-700">{a.name}<ChevronRight className="h-5 w-5 shrink-0 text-slate-400" /></Link></li>)}</ul></Card>
+      )}
+    </div>
+  );
+}
+
+export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ no?: string }> }) {
+  await connection();
+  const user = await requireOffice();
+  if (user.role === "STAFF") return <StaffHome name={user.name} areas={user.areas ?? []} no={(await searchParams).no} />;
   const s = await getStats();
   const collectedChange = change(s.current.collected, s.previous?.collected);
   const expenseChange = change(s.current.expenses, s.previous?.expenses);

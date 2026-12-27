@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { csvResponse, pdfResponse, type Cell } from "@/lib/export";
 import { formatDate } from "@/lib/utils";
 import { MARK_STATUS_LABEL, manageableCourses, percentOf } from "@/lib/assessments";
@@ -10,7 +10,7 @@ export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const user = await getSession();
+  const user = await sessionFor("tests");
   if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) {
     return new NextResponse("Unauthorized", { status: 401 });
   }

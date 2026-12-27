@@ -1,11 +1,11 @@
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { letterPdf } from "@/lib/letter-pdf";
 import { writeLetter, type LetterKind } from "@/lib/letters";
 import { prisma } from "@/lib/prisma";
 
 /** A letter as PDF, only for the office. The id "sample" shows the letterhead with example words. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getSession();
+  const user = await sessionFor("money");
   if (!user || user.role !== "ADMIN") return new Response("Unauthorized", { status: 401 });
   const { id } = await params;
   let pdf: Uint8Array, name = "letterhead";

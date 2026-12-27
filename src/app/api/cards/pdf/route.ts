@@ -1,4 +1,4 @@
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { toPdf } from "@/lib/card-out";
 import { sheetsOf } from "@/lib/cards";
 import { prisma } from "@/lib/prisma";
@@ -7,7 +7,7 @@ const fileName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").repl
 
 /** ?batch= everything that was issued together (cards on A4), ?id= one card or certificate. A student gets only the student's own. */
 export async function GET(req: Request) {
-  const user = await getSession();
+  const user = await sessionFor("cards");
   if (!user || (user.role !== "ADMIN" && user.role !== "STUDENT")) return new Response("Unauthorized", { status: 401 });
   const q = new URL(req.url).searchParams, id = q.get("id") ?? "", batch = q.get("batch") ?? "";
   let where: Parameters<typeof sheetsOf>[0];

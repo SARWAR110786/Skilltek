@@ -13,7 +13,10 @@ import {
   FileText,
   GraduationCap,
   History,
+  BarChart3,
   IdCard,
+  KeyRound,
+  UserCog,
   LayoutDashboard,
   Library,
   ListChecks,
@@ -29,6 +32,7 @@ import {
 } from "lucide-react";
 import { SignOut } from "@/components/ask";
 import { Logo } from "@/components/logo";
+import { AccessProvider } from "@/components/access";
 import { PageLoading } from "@/components/page-loading";
 import { cn, initials } from "@/lib/utils";
 
@@ -51,6 +55,9 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   stories: Video,
   activity: History,
   cards: IdCard,
+  reports: BarChart3,
+  staff: UserCog,
+  password: KeyRound,
   institutes: Building2,
 };
 
@@ -70,11 +77,14 @@ export function DashboardShell({
   user,
   nav,
   roleLabel,
+  access = { areas: null, mayDelete: true },
   children,
 }: {
   user: { name: string; email: string };
   nav: NavItem[];
   roleLabel: string;
+  /** The limits of a staff login. */
+  access?: { areas: string[] | null; mayDelete: boolean };
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -192,8 +202,10 @@ export function DashboardShell({
           {signOut}
         </header>
         <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-26 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">
-          {going && <PageLoading path={going} />}
-          <div hidden={Boolean(going)}>{children}</div>
+          <AccessProvider {...access}>
+            {going && <PageLoading path={going} />}
+            <div hidden={Boolean(going)}>{children}</div>
+          </AccessProvider>
         </main>
       </div>
 

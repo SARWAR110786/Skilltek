@@ -8,7 +8,7 @@ import { formatDate, formatCurrency } from "@/lib/utils";
 const STATUSES = ["UNPAID", "PARTIAL", "PAID"] as const;
 
 export async function GET(req: Request) {
-  const user = await getExportAuth();
+  const user = await getExportAuth("fees");
   // Fee records are private financial data: admins only.
   if (!user || user.role !== "ADMIN") {
     return new NextResponse("Unauthorized", { status: 401 });

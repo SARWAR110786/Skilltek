@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/utils";
 
 /** All approved salaries of a year, or of every year with ?year=all. Only for the office. */
 export async function GET(req: Request) {
-  const user = await getExportAuth();
+  const user = await getExportAuth("money");
   if (!user || user.role !== "ADMIN") return new Response("Unauthorized", { status: 401 });
   const asked = new URL(req.url).searchParams.get("year");
   const year = asked === "all" ? null : readYear(asked);

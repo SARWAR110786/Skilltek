@@ -11,7 +11,7 @@ const VALID = ["NEW", "CONTACTED", "ADMITTED", "CLOSED"] as const;
 type Status = (typeof VALID)[number];
 
 async function updateEnquiryStatus__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "admissions");
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "NEW") as Status;
   if (!id || !VALID.includes(status)) return;
@@ -21,7 +21,7 @@ async function updateEnquiryStatus__impl(formData: FormData) {
 }
 
 async function deleteEnquiry__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "admissions", true);
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   await prisma.enquiry.delete({ where: { id } });

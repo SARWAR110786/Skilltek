@@ -25,7 +25,7 @@ type Search = Partial<Record<"edit" | "error" | "saved" | "deleted" | "letterhea
 
 export default async function LettersPage({ searchParams }: { searchParams: Promise<Search> }) {
   await connection();
-  const [user, sp] = await Promise.all([requireUser("ADMIN"), searchParams]);
+  const [user, sp] = await Promise.all([requireUser("ADMIN", "money"), searchParams]);
   const [letters, staff, teachers, setting, own] = await Promise.all([
     prisma.letter.findMany({ orderBy: [{ date: "desc" }, { createdAt: "desc" }] }),
     prisma.staff.findMany({ orderBy: { name: "asc" }, include: { teacher: { select: { joiningDate: true, user: { select: { name: true } } } } } }),

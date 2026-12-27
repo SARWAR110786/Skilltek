@@ -6,7 +6,7 @@ import { recorded, settingsChanged, passwordChanged } from "@/lib/activity";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/guard";
+import { requireOffice, requireUser } from "@/lib/guard";
 
 export type PasswordState = { error?: string; success?: string };
 
@@ -14,7 +14,8 @@ async function changePassword__impl(
   _prev: PasswordState,
   formData: FormData,
 ): Promise<PasswordState> {
-  const session = await requireUser("ADMIN");
+  // Everybody of the office changes the own password here, also a staff login.
+  const session = await requireOffice();
 
   const current = String(formData.get("currentPassword") ?? "");
   const next = String(formData.get("newPassword") ?? "");

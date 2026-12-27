@@ -8,7 +8,7 @@ function slug(value: string): string {
 }
 
 export async function GET(req: NextRequest) {
-  const user = await getExportAuth();
+  const user = await getExportAuth("attendance");
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   const sp = req.nextUrl.searchParams;

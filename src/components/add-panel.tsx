@@ -1,11 +1,11 @@
 "use client";
 
-import { Download, Plus, Upload, X } from "lucide-react";
+import { Download, MessageCircle, Plus, Printer, Upload, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui";
 
-const ICONS = { add: Plus, download: Download, upload: Upload };
+const ICONS = { add: Plus, download: Download, upload: Upload, print: Printer, message: MessageCircle };
 
 /**
  * A button that opens its form in a panel at the side of the screen, so the list stays in view behind it.

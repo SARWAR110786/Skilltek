@@ -148,7 +148,7 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 async function createStudent__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "students");
 
   const input = readStudentForm(formData);
   const state = readStudentState(formData);
@@ -213,7 +213,7 @@ async function createStudent__impl(formData: FormData) {
 }
 
 async function deleteStudent__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "students", true);
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const student = await prisma.student.findUnique({
@@ -246,7 +246,7 @@ async function deleteStudent__impl(formData: FormData) {
 }
 
 async function updateStudent__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "students");
 
   const id = String(formData.get("id") ?? "");
   if (!id) return;
@@ -367,7 +367,7 @@ function parseCsv(text: string): string[][] {
 }
 
 async function importStudents__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "students");
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {

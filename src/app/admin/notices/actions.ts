@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guard";
 
 async function createNotice__impl(formData: FormData) {
-  const admin = await requireUser("ADMIN");
+  const admin = await requireUser("ADMIN", "notices");
   const title = String(formData.get("title") ?? "").trim();
   // The form's field is "message" ("body" kept for older forms).
   const body = String(formData.get("message") ?? formData.get("body") ?? "").trim();
@@ -41,7 +41,7 @@ async function createNotice__impl(formData: FormData) {
 }
 
 async function deleteNotice__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "notices", true);
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   await prisma.notice.deleteMany({ where: { id } });

@@ -15,7 +15,7 @@ function refresh() {
 }
 
 async function createTestimonial__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "notices");
   const name = String(formData.get("name") ?? "").trim();
   const role = String(formData.get("role") ?? "").trim() || null;
   const quote = String(formData.get("quote") ?? "").trim() || null;
@@ -38,7 +38,7 @@ async function createTestimonial__impl(formData: FormData) {
 }
 
 async function setPublished__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "notices");
   const id = String(formData.get("id") ?? "");
   const published = formData.get("published") === "1";
   if (id) await prisma.testimonial.updateMany({ where: { id }, data: { published } });
@@ -47,7 +47,7 @@ async function setPublished__impl(formData: FormData) {
 }
 
 async function setFeatured__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "notices");
   const id = String(formData.get("id") ?? "");
   const featured = formData.get("featured") === "1";
   if (id) await prisma.testimonial.updateMany({ where: { id }, data: { featured } });
@@ -56,7 +56,7 @@ async function setFeatured__impl(formData: FormData) {
 }
 
 async function deleteTestimonial__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "notices", true);
   const id = String(formData.get("id") ?? "");
   if (id) await prisma.testimonial.deleteMany({ where: { id } });
   refresh();

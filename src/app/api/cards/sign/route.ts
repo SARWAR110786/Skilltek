@@ -1,9 +1,9 @@
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 /** The signature picture, for the office. */
 export async function GET(req: Request) {
-  const user = await getSession();
+  const user = await sessionFor("cards");
   if (!user || (user.role !== "ADMIN" && user.role !== "STUDENT")) return new Response("Unauthorized", { status: 401 });
   const id = new URL(req.url).searchParams.get("v") ?? "";
   // A student sees only a signature that is on one of the student's own cards.

@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/guard";
 import { ImportPanel } from "@/components/import-panel";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -40,6 +41,7 @@ function Fields({ p, teacher }: { p?: Person; teacher: boolean }) {
 }
 
 export default async function PeoplePage({ searchParams }: { searchParams: Promise<Partial<Record<"edit" | "teacher" | "error" | "saved", string>>> }) {
+  await requireUser("ADMIN", "money");
   await connection();
   const sp = await searchParams;
   const [staff, teachers] = await Promise.all([

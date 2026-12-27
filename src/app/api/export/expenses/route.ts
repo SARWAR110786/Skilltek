@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/utils";
 import { EXPENSE_CATEGORIES, monthKey, monthKeyOf, readMonth, readYear } from "@/lib/finance";
 
 export async function GET(req: Request) {
-  const user = await getExportAuth();
+  const user = await getExportAuth("money");
   // Institute finances: admins only.
   if (!user || user.role !== "ADMIN") {
     return new NextResponse("Unauthorized", { status: 401 });

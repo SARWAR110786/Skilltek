@@ -24,7 +24,7 @@ function backTo(target: FormDataEntryValue | null, key: string): string {
 }
 
 async function createExpense__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "money");
 
   const title = String(formData.get("title") ?? "").trim().slice(0, 120);
   const category = String(formData.get("category") ?? "");
@@ -62,7 +62,7 @@ async function createExpense__impl(formData: FormData) {
 }
 
 async function deleteExpense__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "money", true);
 
   const id = String(formData.get("id") ?? "");
   if (!id) return;

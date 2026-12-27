@@ -1,9 +1,9 @@
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 /** A student's photo: for the office and for the student. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getSession();
+  const user = await sessionFor("cards");
   if (!user || (user.role !== "ADMIN" && user.role !== "STUDENT")) return new Response("Unauthorized", { status: 401 });
   const photo = await prisma.studentPhoto.findFirst({ where: { studentId: (await params).id, ...(user.role === "STUDENT" ? { student: { userId: user.id } } : {}) }, select: { data: true } });
   if (!photo) return new Response("Not found", { status: 404 });

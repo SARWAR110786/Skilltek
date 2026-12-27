@@ -16,7 +16,7 @@ const text = (f: FormData, k: string, max = 400) => String(f.get(k) ?? "").trim(
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 
 async function issue__impl(f: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "cards");
   const kind = kindOf(text(f, "kind", 40)), page = kind?.group === "certificate" ? "/admin/cards/certificates" : "/admin/cards";
   const back = (error: string) => redirect(`${page}?error=${error}${kind ? `&kind=${kind.key}` : ""}`);
   const [o, sign] = await Promise.all([office(), lastSign()]), read = readLook((k) => text(f, k), o.colour), date = text(f, "date", 10), valid = text(f, "valid", 10);
@@ -40,7 +40,7 @@ async function issue__impl(f: FormData) {
 }
 
 async function remove__impl(f: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "cards", true);
   const batch = text(f, "batch", 60), id = text(f, "id", 60);
   if (batch || id) await prisma.issuedCard.deleteMany({ where: batch ? { batch } : { id } });
   revalidatePath("/admin/cards", "layout");
@@ -48,7 +48,7 @@ async function remove__impl(f: FormData) {
 }
 
 async function saveSign__impl(f: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "cards");
   const page = text(f, "page", 40) === "certificates" ? "/admin/cards/certificates" : "/admin/cards", kind = kindOf(text(f, "kind", 40))?.key, q = kind ? `&kind=${kind}` : "";
   const file = f.get("file"), old = await lastSign();
   let data: Uint8Array<ArrayBuffer> | null = f.get("remove") === "yes" ? null : old?.data ? new Uint8Array(old.data) : null;
@@ -64,7 +64,7 @@ async function saveSign__impl(f: FormData) {
 
 /** Small pictures, made ready by the page. The students and the files are in the same order. */
 async function savePhotos__impl(f: FormData): Promise<{ error?: string }> {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "cards");
   const ids = f.getAll("student").map(String), files = f.getAll("photo");
   if (!ids.length || ids.length !== files.length || ids.length > 25) return { error: "Please choose the photos again." };
   const known = new Set((await prisma.student.findMany({ where: { id: { in: ids } }, select: { id: true } })).map((s) => s.id));
@@ -80,7 +80,7 @@ async function savePhotos__impl(f: FormData): Promise<{ error?: string }> {
   return {};
 }
 async function deletePhoto__impl(f: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "cards", true);
   await prisma.studentPhoto.deleteMany({ where: { studentId: text(f, "id", 60) } });
   revalidatePath("/admin/cards", "layout");
   redirect("/admin/cards/photos?deleted=1");

@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/guard";
 import { AskButton } from "@/components/ask";
 import { connection } from "next/server";
 import { Globe, Trophy } from "lucide-react";
@@ -98,6 +99,7 @@ export default async function PerformancePage({
     error?: string;
   }>;
 }) {
+  await requireUser("ADMIN", "tests");
   await connection();
   const sp = await searchParams;
   const today = dateInputValue();

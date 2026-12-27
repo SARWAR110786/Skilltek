@@ -6,11 +6,11 @@ import { recorded, attendanceSaved } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { parseDateInput, todayStart } from "@/lib/utils";
 
 async function saveAttendance__impl(formData: FormData) {
-  const user = await getSession();
+  const user = await sessionFor("attendance");
   if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) {
     redirect("/login");
   }

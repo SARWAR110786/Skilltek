@@ -33,7 +33,7 @@ export default async function AdminAssignmentsPage({
 }: {
   searchParams: Promise<{ course?: string; assignment?: string }>;
 }) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "tests");
   const sp = await searchParams;
   const courseFilter = sp.course ?? "";
   const { courses, assignments } = await getData();

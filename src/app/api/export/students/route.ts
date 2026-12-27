@@ -4,7 +4,7 @@ import { getExportAuth, csvResponse, pdfResponse, type Cell } from "@/lib/export
 import { studentStatusLabel } from "@/lib/student-status";
 
 export async function GET(req: NextRequest) {
-  const user = await getExportAuth();
+  const user = await getExportAuth("students");
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   const sp = req.nextUrl.searchParams;

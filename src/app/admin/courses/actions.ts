@@ -43,7 +43,7 @@ async function titleExists(title: string, excludeId?: string) {
 }
 
 async function createCourse__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "courses");
   const title = String(formData.get("title") ?? "")
     .trim()
     .replace(/\s+/g, " ");
@@ -78,7 +78,7 @@ async function createCourse__impl(formData: FormData) {
 }
 
 async function updateCourse__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "courses");
   const id = String(formData.get("id") ?? "");
   const title = String(formData.get("title") ?? "")
     .trim()
@@ -124,7 +124,7 @@ async function updateCourse__impl(formData: FormData) {
 }
 
 async function deleteCourse__impl(formData: FormData) {
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "courses", true);
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const course = await prisma.course.findUnique({

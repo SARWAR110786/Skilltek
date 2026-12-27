@@ -21,7 +21,7 @@ export type Search = Partial<Record<"kind" | "error" | "signed", string>>;
 
 export async function MakerPage({ group, sp }: { group: Group; sp: Search }) {
   await connection();
-  await requireUser("ADMIN");
+  await requireUser("ADMIN", "cards");
   const asked = kindOf(sp.kind ?? ""), kind = asked?.group === group ? asked : KINDS.find((k) => k.group === group)!, page = group === "card" ? "cards" : "certificates";
   const [o, sign, students, courses, style] = await Promise.all([
     office(), lastSign(),

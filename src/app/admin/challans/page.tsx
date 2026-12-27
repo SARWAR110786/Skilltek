@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/guard";
 import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
@@ -30,6 +31,8 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { StudentsAutoSearch } from "@/components/students-auto-search";
 import { createChallan, deleteChallan, markChallanPaid } from "./actions";
 import { FeeItems } from "@/components/fee-items";
+import { PrintMany } from "./PrintMany";
+import { RemindAll, type Debtor } from "./RemindAll";
 import { Remind } from "@/components/remind";
 import { reminderText, whatsappNumber } from "@/lib/reminder";
 import { FinanceTabs } from "@/components/finance-tabs";
@@ -96,6 +99,8 @@ export default async function ChallansPage({
     error?: string;
     created?: string;
     skipped?: string;
+    from?: string;
+    to?: string;
     paid?: string;
     deleted?: string;
     q?: string;
@@ -104,6 +109,7 @@ export default async function ChallansPage({
     course?: string;
   }>;
 }) {
+  await requireUser("ADMIN", "fees");
   const { challans, students, courses, institute, reminded } = await getData();
   const sp = await searchParams;
   const error = sp.error ? ERRORS[sp.error] : null;
@@ -177,6 +183,18 @@ export default async function ChallansPage({
       />
     );
   }
+
+  const courseList = courses.map((c) => ({ id: c.id, title: c.title }));
+  const debtors: Debtor[] = students.flatMap((s) => {
+    const owed = challans.filter((c) => c.studentId === s.id && c.status !== "PAID");
+    if (!owed.length) return [];
+    const last = reminded.get(s.id);
+    return [{
+      id: s.id, name: s.user.name, roll: s.admissionNo, courseId: s.courseId ?? "", late: owed.some(isOverdue), to: whatsappNumber(s.guardianPhone, s.user.phone),
+      owes: formatCurrency(owed.reduce((n, c) => n + payableAmount(c) - c.paidAmount, 0)), today: Boolean(last && dateInputValue(last) === dateInputValue(new Date())),
+      text: reminderText(s.user.name, institute, owed.map((c) => ({ month: periodOf(c).label, amount: payableAmount(c) - c.paidAmount, dueDate: c.dueDate }))),
+    }];
+  });
 
   function remindedLine(studentId: string) {
     const last = reminded.get(studentId);
@@ -255,6 +273,8 @@ export default async function ChallansPage({
         action={
           <>
           <ImportPanel kind="challans" />
+          <AddPanel title="Print challans" subtitle="For a whole class in one PDF" label="Print class" icon="print" id="print"><div className="px-5 py-5 sm:px-7"><PrintMany slips={challans.map((c) => { const p = periodOf(c); return { month: p.key, label: p.label, courseId: c.student.courseId ?? "", unpaid: c.status !== "PAID" }; })} courses={courseList} start={dateInputValue().slice(0, 7)} /></div></AddPanel>
+          <AddPanel title="Remind everyone" subtitle="Students who still owe a fee" label="Remind all" icon="message" id="remind"><div className="px-5 py-5 sm:px-7"><RemindAll people={debtors} courses={courseList} /></div></AddPanel>
           <AddPanel title="Issue a fee challan" subtitle="For one student or a whole course" label="Issue challans" id="add" notice={error && <Alert tone="error">{error}</Alert>} open={Boolean(error) && sp.error !== "inuse"}>
         <form action={createChallan} className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
@@ -338,6 +358,7 @@ export default async function ChallansPage({
             : `${createdCount} challans created successfully.`}
           {skippedCount > 0 &&
             ` ${skippedCount} dropout/passout student${skippedCount === 1 ? " was" : "s were"} skipped.`}
+          {sp.from && sp.to && <> <a href={`/api/challan/pdf?${new URLSearchParams({ from: sp.from, to: sp.to })}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">Print {createdCount === 1 ? "it" : "all"} now</a></>}
         </Alert>
       )}
       {sp.paid === "1" && <Alert tone="success">Payment recorded. The challan is marked as paid.</Alert>}

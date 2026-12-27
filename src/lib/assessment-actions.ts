@@ -6,14 +6,14 @@ import { recorded, paperAdded, paperChanged, paperMarked, paperDeleted } from "@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { parseDateInput } from "@/lib/utils";
 import { ASSESSMENT_TYPES, assessmentsPath, manageableCourses } from "@/lib/assessments";
 
 const MAX_TOTAL = 10_000;
 
 async function requireManager() {
-  const user = await getSession();
+  const user = await sessionFor("tests");
   if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) redirect("/login");
   const courses = (await manageableCourses(user)) ?? [];
   return { user, base: assessmentsPath(user.role), courseIds: new Set(courses.map((c) => c.id)) };

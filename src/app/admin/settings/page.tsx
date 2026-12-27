@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/guard";
 import { AskButton } from "@/components/ask";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -19,6 +20,7 @@ async function getSettings() {
 }
 
 export default async function SettingsPage() {
+  await requireUser("ADMIN");
   const s = await getSettings();
 
   return (
