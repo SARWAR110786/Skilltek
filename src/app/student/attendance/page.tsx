@@ -13,6 +13,7 @@ async function getAttendance(studentId: string, offset: number) {
     orderBy: { date: "desc" },
     skip: offset,
     take: 20,
+    include: { batch: { select: { name: true, course: { select: { title: true } } } } },
   });
 }
 
@@ -37,11 +38,14 @@ export default async function StudentAttendancePage({
     return <Card><p className="p-10 text-center text-base text-slate-500">Your student profile is not set up yet. Please contact the administration.</p></Card>;
   }
 
-  const [records, total, all] = await Promise.all([
+  const [records, total, all, batchCount] = await Promise.all([
     getAttendance(student.id, offset),
     countAttendance(student.id),
     prisma.attendance.findMany({ where: { studentId: student.id }, select: { status: true } }),
+    prisma.batchStudent.count({ where: { studentId: student.id } }),
   ]);
+  // A student in more than one batch sees which class each day was for.
+  const showClass = batchCount > 1;
   const present = all.filter((r) => r.status === "PRESENT").length;
   const pct = percent(present, all.length);
   const totalPages = Math.max(1, Math.ceil(total / take));
@@ -60,17 +64,18 @@ export default async function StudentAttendancePage({
 
       <Card>
         <CardHeader title="History" subtitle={`Page ${page} of ${totalPages}`} />
-        <Table head={["Date", "Status"]}>
+        <Table head={showClass ? ["Date", "Class", "Status"] : ["Date", "Status"]}>
           {records.map((r) => (
             <tr key={r.id} className="hover:bg-slate-50">
               <td className="px-4 py-3 text-slate-700">{formatDate(r.date)}</td>
+              {showClass && <td className="px-4 py-3 text-slate-600">{r.batch ? `${r.batch.course.title}, ${r.batch.name}` : student.course?.title ?? "—"}</td>}
               <td className="px-4 py-3">
                 <Badge tone={r.status === "PRESENT" ? "green" : "red"}>{r.status}</Badge>
               </td>
             </tr>
           ))}
           {records.length === 0 && (
-            <tr><td colSpan={2} className="px-4 py-10 text-center text-base text-slate-500">No attendance records yet.</td></tr>
+            <tr><td colSpan={showClass ? 3 : 2} className="px-4 py-10 text-center text-base text-slate-500">No attendance records yet.</td></tr>
           )}
         </Table>
         {total > take && (

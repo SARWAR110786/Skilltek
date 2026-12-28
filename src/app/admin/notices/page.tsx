@@ -20,16 +20,20 @@ import {
 import { formatDateTime } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { createNotice, deleteNotice } from "./actions";
+import { classList } from "@/lib/batches";
 
 const AUDIENCE = { ALL: "Everyone", STUDENTS: "Students", TEACHERS: "Teachers" } as const;
 
 async function getData() {
   await connection();
-  const notices = await prisma.notice.findMany({
-    orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
-    include: { createdBy: true },
-  });
-  return { notices };
+  const [notices, classes] = await Promise.all([
+    prisma.notice.findMany({
+      orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
+      include: { createdBy: true, batch: { select: { name: true, course: { select: { title: true } } } } },
+    }),
+    classList(),
+  ]);
+  return { notices, classes: classes.filter((c) => !c.completed) };
 }
 
 export default async function NoticesPage({
@@ -38,7 +42,7 @@ export default async function NoticesPage({
   searchParams: Promise<{ error?: string; created?: string; deleted?: string }>;
 }) {
   await requireUser("ADMIN", "notices");
-  const { notices } = await getData();
+  const { notices, classes } = await getData();
   const sp = await searchParams;
 
   return (
@@ -53,6 +57,14 @@ export default async function NoticesPage({
               <option value="ALL">Everyone (students &amp; teachers)</option>
               <option value="STUDENTS">All students</option>
               <option value="TEACHERS">All teachers</option>
+            </Select>
+          </Field>
+          <Field label="Batch" hint="Pick one batch to send it only to its students and its teacher">
+            <Select name="batchId" defaultValue="">
+              <option value="">All batches</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>{c.title}</option>
+              ))}
             </Select>
           </Field>
           <div className="sm:col-span-2">
@@ -101,6 +113,7 @@ export default async function NoticesPage({
               </td>
               <td className="px-4 py-3">
                 <Badge tone="brand">{AUDIENCE[n.target]}</Badge>
+                {n.batch && <p className="mt-1 text-sm text-slate-500">{n.batch.course.title}, {n.batch.name}</p>}
               </td>
               <td className="px-4 py-3 text-slate-600">{n.createdBy?.name ?? "—"}</td>
               <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(n.createdAt)}</td>

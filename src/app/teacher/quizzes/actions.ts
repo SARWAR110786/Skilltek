@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { mayEdit } from "@/lib/batches";
+import { readClass } from "@/lib/work-class";
 
 async function gatherQuestions(teacherId: string, formData: FormData) {
   const questionIds = formData.getAll("questionIds").map(String).filter(Boolean);
@@ -25,11 +27,11 @@ async function createQuiz__impl(formData: FormData) {
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
-  const courseId = String(formData.get("courseId") ?? "");
-  const durationMinutes = Math.max(1, Number(formData.get("durationMinutes") ?? 15) || 15);
-  const courseIds = teacher.courses.map((c) => c.id);
-
-  if (!title || !courseIds.includes(courseId)) redirect("/teacher/quizzes?error=required");
+  const durationMinutes = Math.min(600, Math.max(1, Number(formData.get("durationMinutes") ?? 15) || 15));
+  // One of this teacher's running batches.
+  const cls = readClass(String(formData.get("classId") ?? ""), teacher.scope);
+  if (!title || !cls) redirect("/teacher/quizzes?error=required");
+  const { courseId, batchId } = cls;
 
   const { questions, totalMarks } = await gatherQuestions(teacher.id, formData);
   if (questions.length === 0) redirect("/teacher/quizzes?error=noquestions");
@@ -39,6 +41,7 @@ async function createQuiz__impl(formData: FormData) {
       title,
       description: description || null,
       courseId,
+      batchId,
       teacherId: teacher.id,
       durationMinutes,
       totalMarks,
@@ -62,18 +65,17 @@ async function updateQuiz__impl(formData: FormData) {
     where: { id },
     include: { _count: { select: { attempts: true } } },
   });
-  if (!quiz || quiz.teacherId !== teacher.id) redirect("/teacher/quizzes?error=notfound");
+  if (!quiz || !mayEdit(teacher.scope, quiz)) redirect("/teacher/quizzes?error=notfound");
   // Once students have attempted a quiz its questions, course and marks are
   // locked; otherwise saved scores would no longer match the quiz.
   if (quiz._count.attempts > 0) redirect(`/teacher/quizzes/${id}?error=locked`);
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
-  const courseId = String(formData.get("courseId") ?? "");
-  const durationMinutes = Math.max(1, Number(formData.get("durationMinutes") ?? 15) || 15);
-  const courseIds = teacher.courses.map((c) => c.id);
-
-  if (!title || !courseIds.includes(courseId)) redirect(`/teacher/quizzes/${id}?error=required`);
+  const durationMinutes = Math.min(600, Math.max(1, Number(formData.get("durationMinutes") ?? 15) || 15));
+  const cls = readClass(String(formData.get("classId") ?? ""), teacher.scope, { batchId: quiz.batchId, courseId: quiz.courseId, courseTitle: "" });
+  if (!title || !cls) redirect(`/teacher/quizzes/${id}?error=required`);
+  const { courseId, batchId } = cls;
 
   const { questions, totalMarks } = await gatherQuestions(teacher.id, formData);
   if (questions.length === 0) redirect(`/teacher/quizzes/${id}?error=noquestions`);
@@ -84,6 +86,7 @@ async function updateQuiz__impl(formData: FormData) {
       title,
       description: description || null,
       courseId,
+      batchId,
       durationMinutes,
       totalMarks,
       questions: {
@@ -104,7 +107,7 @@ async function toggleQuizStatus__impl(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!teacher || !id) return;
   const quiz = await prisma.quiz.findUnique({ where: { id } });
-  if (!quiz || quiz.teacherId !== teacher.id) return;
+  if (!quiz || !mayEdit(teacher.scope, quiz)) return;
   await prisma.quiz.update({
     where: { id },
     data: { status: quiz.status === "ASSIGNED" ? "DRAFT" : "ASSIGNED" },
@@ -120,7 +123,7 @@ async function deleteQuiz__impl(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!teacher || !id) return;
   const quiz = await prisma.quiz.findUnique({ where: { id } });
-  if (!quiz || quiz.teacherId !== teacher.id) return;
+  if (!quiz || !mayEdit(teacher.scope, quiz)) return;
   await prisma.quiz.delete({ where: { id } });
   revalidatePath("/teacher/quizzes");
   revalidatePath("/teacher");

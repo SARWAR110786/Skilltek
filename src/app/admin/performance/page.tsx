@@ -1,3 +1,4 @@
+import { OPEN_COURSE } from "@/lib/batches";
 import { requireUser } from "@/lib/guard";
 import { AskButton } from "@/components/ask";
 import { connection } from "next/server";
@@ -110,7 +111,7 @@ export default async function PerformancePage({
   const [rows, live, courseList] = await Promise.all([
     monthlyPerformance(year, month),
     prisma.topStudentsPublication.findUnique({ where: { id: "current" } }),
-    prisma.course.findMany({ orderBy: { title: "asc" }, select: { id: true, title: true } }),
+    prisma.course.findMany({ where: OPEN_COURSE, orderBy: { title: "asc" }, select: { id: true, title: true } }),
   ]);
   const course = courseList.some((c) => c.id === sp.course) ? (sp.course as string) : "";
   const groups = groupByCourse(rows).filter((g) => !course || g.courseId === course);

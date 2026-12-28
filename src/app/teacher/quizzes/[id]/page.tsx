@@ -6,6 +6,8 @@ import { connection } from "next/server";
 import { ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { NO_SCOPE, mayEdit, scopeStudentIds } from "@/lib/batches";
+import { classOptions, classValue } from "@/lib/work-class";
 import {
   Alert,
   Badge,
@@ -30,6 +32,7 @@ async function getData(id: string, teacherId: string, courseIds: string[]) {
       where: { id },
       include: {
         course: true,
+        batch: { select: { name: true } },
         questions: { orderBy: { order: "asc" }, include: { question: true } },
         attempts: { include: { student: { include: { user: true } } }, orderBy: { submittedAt: "desc" } },
       },
@@ -55,7 +58,15 @@ export default async function TeacherQuizDetailPage({
   const courseIds = teacher?.courses.map((c) => c.id) ?? [];
   const { quiz, courses, bank } = await getData(id, teacherId, courseIds);
 
-  if (!quiz || quiz.teacherId !== teacherId) notFound();
+  const scope = teacher?.scope ?? NO_SCOPE;
+  // Open only for a quiz of this teacher's batches, or made for all batches of their course.
+  const visible = quiz && (quiz.batchId ? scope.batchIds.includes(quiz.batchId) : scope.courseIds.includes(quiz.courseId));
+  if (!quiz || !visible) notFound();
+  const canEdit = mayEdit(scope, quiz);
+  // A quiz for all batches: this teacher sees only their own students' results.
+  const mine = quiz.batchId ? null : new Set(await scopeStudentIds(scope, quiz.courseId));
+  const attempts = mine ? quiz.attempts.filter((a) => mine.has(a.studentId)) : quiz.attempts;
+  const classes = classOptions(scope.batches, { batchId: quiz.batchId, courseId: quiz.courseId, courseTitle: quiz.course.title });
 
   const selected = new Set(quiz.questions.map((q) => q.questionId));
   const groups = [
@@ -63,8 +74,8 @@ export default async function TeacherQuizDetailPage({
     ...courses.map((c) => ({ key: c.id, label: c.title, items: bank.filter((q) => q.courseId === c.id) })),
   ].filter((g) => g.items.length > 0);
 
-  const avgScore = quiz.attempts.length
-    ? Math.round(quiz.attempts.reduce((s, a) => s + a.score, 0) / quiz.attempts.length)
+  const avgScore = attempts.length
+    ? Math.round(attempts.reduce((s, a) => s + a.score, 0) / attempts.length)
     : 0;
 
   return (
@@ -74,8 +85,8 @@ export default async function TeacherQuizDetailPage({
       </Link>
       <PageHeader
         title={quiz.title}
-        subtitle={`${quiz.course.title}, ${quiz.totalMarks} marks, ${quiz.durationMinutes} min`}
-        action={
+        subtitle={`${quiz.batch ? `${quiz.course.title}, ${quiz.batch.name}` : `${quiz.course.title}, all batches`}, ${quiz.totalMarks} marks, ${quiz.durationMinutes} min`}
+        action={canEdit &&
           <div className="flex items-center gap-2">
             <form action={toggleQuizStatus}>
               <input type="hidden" name="id" value={quiz.id} />
@@ -92,7 +103,7 @@ export default async function TeacherQuizDetailPage({
 
       {sp.created && <Alert tone="success">Quiz created.</Alert>}
       {sp.updated && <Alert tone="success">Quiz updated.</Alert>}
-      {sp.error === "required" && <Alert tone="error">Please provide a title and a valid course.</Alert>}
+      {sp.error === "required" && <Alert tone="error">Please provide a title and choose one of your classes.</Alert>}
       {sp.error === "noquestions" && <Alert tone="error">Select at least one question.</Alert>}
       {sp.error === "locked" && (
         <Alert tone="error">
@@ -102,21 +113,21 @@ export default async function TeacherQuizDetailPage({
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Badge tone={quiz.status === "ASSIGNED" ? "green" : "gray"}>{quiz.status}</Badge>
-        <span className="text-base text-slate-500">{quiz.attempts.length} attempt{quiz.attempts.length === 1 ? "" : "s"}</span>
-        {quiz.attempts.length > 0 && <span className="text-base text-slate-500">Average score: {avgScore}/{quiz.totalMarks}</span>}
+        <span className="text-base text-slate-500">{attempts.length} attempt{attempts.length === 1 ? "" : "s"}</span>
+        {attempts.length > 0 && <span className="text-base text-slate-500">Average score: {avgScore}/{quiz.totalMarks}</span>}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        {canEdit ? <Card>
           <CardHeader title="Edit quiz" />
           <form action={updateQuiz} className="grid gap-4 p-5">
             <input type="hidden" name="id" value={quiz.id} />
             <Field label="Title"><Input name="title" defaultValue={quiz.title} required /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Course">
-                <Select name="courseId" defaultValue={quiz.courseId} required>
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id}>{c.title}</option>
+              <Field label="Class">
+                <Select name="classId" defaultValue={classValue(quiz)} required>
+                  {classes.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </Select>
               </Field>
@@ -134,12 +145,12 @@ export default async function TeacherQuizDetailPage({
             </div>
             <AskButton ask="Save these changes?" yes="Yes, save" review><CheckCircle2 className="h-4 w-4" /> Save changes</AskButton>
           </form>
-        </Card>
+        </Card> : <Card><CardHeader title="Made for all batches" subtitle="Another teacher or the office made this quiz. You see your own students' results." /></Card>}
 
         <Card>
-          <CardHeader title="Attempts" subtitle={`${quiz.attempts.length} submission${quiz.attempts.length === 1 ? "" : "s"}`} />
+          <CardHeader title="Attempts" subtitle={`${attempts.length} submission${attempts.length === 1 ? "" : "s"}`} />
           <Table head={["Student", "Score", "Status", "Submitted"]}>
-            {quiz.attempts.map((a) => (
+            {attempts.map((a) => (
               <tr key={a.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 font-medium text-slate-800">{a.student.user.name}</td>
                 <td className="px-4 py-3 text-slate-600">{a.score}/{a.total}</td>
@@ -151,7 +162,7 @@ export default async function TeacherQuizDetailPage({
                 <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(a.submittedAt)}</td>
               </tr>
             ))}
-            {quiz.attempts.length === 0 && (
+            {attempts.length === 0 && (
               <tr><td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">No attempts yet.</td></tr>
             )}
           </Table>

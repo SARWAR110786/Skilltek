@@ -1,19 +1,20 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser, getTeacherProfile } from "@/lib/guard";
-import { Badge, Card, CardHeader, PageHeader, Table } from "@/components/ui";
+import { requireUser } from "@/lib/guard";
+import { Alert, Badge, Card, CardHeader, PageHeader, Table } from "@/components/ui";
 import { StudentsAutoSearch } from "@/components/students-auto-search";
 import { studentStatusLabel, studentStatusTone } from "@/lib/student-status";
+import { teacherScope } from "@/lib/batches";
 import type { Prisma } from "@/generated/prisma/client";
 
-async function getStudents(courseIds: string[], courseParam?: string, query?: string) {
+/** Students of the teacher's own batches only: the batch decides, not the course. */
+async function getStudents(batchIds: string[], query?: string) {
   await connection();
-  const scoped = courseParam && courseIds.includes(courseParam) ? [courseParam] : courseIds;
   const q = query?.trim();
-
+  const inBatch: Prisma.StudentWhereInput = { batches: { some: { batchId: { in: batchIds }, leftAt: null } } };
   const where: Prisma.StudentWhereInput = q
     ? {
-        courseId: { in: scoped },
+        ...inBatch,
         OR: [
           { admissionNo: { contains: q, mode: "insensitive" } },
           { cnic: { contains: q, mode: "insensitive" } },
@@ -25,13 +26,13 @@ async function getStudents(courseIds: string[], courseParam?: string, query?: st
           { course: { title: { contains: q, mode: "insensitive" } } },
         ],
       }
-    : { courseId: { in: scoped } };
+    : inBatch;
 
   return prisma.student.findMany({
     where,
     include: {
       user: true,
-      course: { include: { teacher: { include: { user: true } } } },
+      batches: { where: { batchId: { in: batchIds }, leftAt: null }, select: { batchId: true } },
     },
     orderBy: { admissionNo: "asc" },
   });
@@ -40,47 +41,40 @@ async function getStudents(courseIds: string[], courseParam?: string, query?: st
 export default async function TeacherStudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ course?: string; q?: string }>;
+  searchParams: Promise<{ course?: string; batch?: string; q?: string }>;
 }) {
   const user = await requireUser("TEACHER");
-  const teacher = await getTeacherProfile(user.id);
-  const courseIds = teacher?.courses.map((c) => c.id) ?? [];
+  const scope = await teacherScope(user.id);
   const sp = await searchParams;
-  const courseFilter = sp.course && courseIds.includes(sp.course) ? sp.course : "";
+  // ?batch= one of the teacher's batches; ?course= (old links) the teacher's batches of that course.
+  const chosen = scope.batches.filter((b) => (sp.batch ? b.id === sp.batch : sp.course ? b.courseId === sp.course : true));
+  const batchIds = (sp.batch || sp.course) && chosen.length ? chosen.map((b) => b.id) : scope.batchIds;
+  const one = chosen.length === 1 && (sp.batch || sp.course) ? chosen[0] : null;
   const query = (sp.q ?? "").trim();
-
-  const [students, courses] = await Promise.all([
-    getStudents(courseIds, courseFilter || undefined, query || undefined),
-    prisma.course.findMany({
-      where: { id: { in: courseIds } },
-      orderBy: { title: "asc" },
-    }),
-  ]);
-
-  const activeCourse = courses.find((c) => c.id === courseFilter);
+  const students = await getStudents(batchIds, query || undefined);
+  const titleOf = new Map(scope.batches.map((b) => [b.id, b.title]));
 
   return (
     <div>
       <PageHeader
-        title={activeCourse ? `Students, ${activeCourse.title}` : "Students"}
+        title={one ? `Students, ${one.title}` : "Students"}
         subtitle={`${students.length} student${students.length === 1 ? "" : "s"}${query ? ` matching "${query}"` : ""}`}
       />
+      {scope.batches.length === 0 && <Alert tone="info">No batch assigned yet. Your students show here once the office gives you a batch.</Alert>}
       <Card>
         <CardHeader
-          title={activeCourse ? `Students in ${activeCourse.title}` : "Students"}
-          action={
-            <StudentsAutoSearch defaultValue={query} courseFilter={courseFilter || undefined} />
-          }
+          title={one ? `Students in ${one.title}` : "Students in your batches"}
+          action={<StudentsAutoSearch defaultValue={query} courseFilter={sp.course || undefined} />}
         />
-        <Table head={["Student", "Roll no", "Course", "Guardian", "Status"]}>
+        <Table head={["Student", "Roll no", "Batch", "Guardian", "Status"]}>
           {students.map((s) => (
             <tr key={s.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
                 <p className="font-medium text-slate-800">{s.user.name}</p>
                 <p className="text-sm text-slate-500">{s.user.email}</p>
               </td>
-              <td className="whitespace-nowrap px-4 py-3  text-sm text-slate-600">{s.admissionNo}</td>
-              <td className="px-4 py-3 text-slate-600">{s.course?.title ?? "—"}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600">{s.admissionNo}</td>
+              <td className="px-4 py-3 text-slate-600">{s.batches.map((b) => titleOf.get(b.batchId)).filter(Boolean).join("; ") || "—"}</td>
               <td className="px-4 py-3 text-slate-600">
                 {s.guardianName ?? "—"}
                 {s.guardianPhone ? <span className="block text-sm text-slate-500">{s.guardianPhone}</span> : null}

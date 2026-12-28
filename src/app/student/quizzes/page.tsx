@@ -3,12 +3,16 @@ import { connection } from "next/server";
 import { ClipboardList, Timer } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getStudentProfile } from "@/lib/guard";
+import { studentWork, workOf } from "@/lib/batches";
 import { Badge, Card, PageHeader } from "@/components/ui";
 
-async function getQuizzes(courseId: string, studentId: string) {
+async function getQuizzes(student: { id: string; courseId: string | null }) {
   await connection();
+  const studentId = student.id;
+  // Quizzes of the student's batches, and those made for all batches of their courses.
+  const scope = await studentWork(student);
   return prisma.quiz.findMany({
-    where: { status: "ASSIGNED", courseId },
+    where: { status: "ASSIGNED", ...workOf(scope) },
     include: {
       teacher: { include: { user: true } },
       _count: { select: { questions: true } },
@@ -31,7 +35,7 @@ export default async function StudentQuizzesPage() {
     );
   }
 
-  const quizzes = await getQuizzes(student.courseId, student.id);
+  const quizzes = await getQuizzes(student);
 
   return (
     <div>

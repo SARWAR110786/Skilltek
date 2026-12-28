@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { ArrowLeft, CheckCircle2, Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { scopeStudentIds } from "@/lib/batches";
 import {
   Alert,
   Badge,
@@ -47,7 +48,10 @@ export default async function TeacherAssignmentSubmissionsPage({
     },
   });
 
-  if (!teacher || !assignment || assignment.teacherId !== teacher.id) notFound();
+  if (!teacher || !assignment || !(assignment.batchId ? teacher.scope.batchIds.includes(assignment.batchId) : teacher.scope.courseIds.includes(assignment.courseId))) notFound();
+  // For work made for all batches, a teacher sees only their own students.
+  const mine = assignment.batchId ? null : new Set(await scopeStudentIds(teacher.scope, assignment.courseId));
+  const submissions = mine ? assignment.submissions.filter((s) => mine.has(s.studentId)) : assignment.submissions;
 
   return (
     <div>
@@ -62,7 +66,7 @@ export default async function TeacherAssignmentSubmissionsPage({
         subtitle={`${assignment.title}, ${assignment.course.title}, ${assignment.marks} marks`}
         action={
           <Badge tone="brand">
-            {assignment.submissions.length} submitted
+            {submissions.length} submitted
           </Badge>
         }
       />
@@ -86,7 +90,7 @@ export default async function TeacherAssignmentSubmissionsPage({
               "Submitted",
             ]}
           >
-            {assignment.submissions.map((s, index) => (
+            {submissions.map((s, index) => (
               <tr key={s.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 text-sm text-slate-500">{index + 1}</td>
                 <td className="px-4 py-3">
@@ -140,7 +144,7 @@ export default async function TeacherAssignmentSubmissionsPage({
                 </td>
               </tr>
             ))}
-            {assignment.submissions.length === 0 && (
+            {submissions.length === 0 && (
               <tr>
                 <td
                   colSpan={5}
@@ -151,7 +155,7 @@ export default async function TeacherAssignmentSubmissionsPage({
               </tr>
             )}
           </Table>
-          {assignment.submissions.length > 0 && (
+          {submissions.length > 0 && (
             <div className="flex items-center justify-end border-t border-slate-100 px-5 py-4">
               <AskButton ask="Save these marks?" note="Students can see their marks after you save." yes="Yes, save marks">
                 <CheckCircle2 className="h-4 w-4" /> Save all marks

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { sessionFor } from "@/lib/auth";
 import { csvResponse, pdfResponse, type Cell } from "@/lib/export";
 import { formatDate } from "@/lib/utils";
-import { MARK_STATUS_LABEL, manageableCourses, percentOf } from "@/lib/assessments";
+import { MARK_STATUS_LABEL, assessmentAccess, opensAssessment, percentOf, sheetWhere } from "@/lib/assessments";
 
 /** Marks sheet of one assessment as CSV or PDF (admin, or the course's teacher). */
 export async function GET(
@@ -17,26 +17,26 @@ export async function GET(
   const { id } = await params;
   const format = (new URL(req.url).searchParams.get("format") || "csv").toLowerCase();
 
-  const courses = (await manageableCourses(user)) ?? [];
+  const acc = await assessmentAccess(user);
   const assessment = await prisma.assessment.findUnique({
     where: { id },
     include: { course: { select: { title: true } }, marks: true },
   });
-  if (!assessment || !courses.some((c) => c.id === assessment.courseId)) {
+  if (!acc || !assessment || !opensAssessment(acc, assessment)) {
     return new NextResponse("Not found", { status: 404 });
   }
 
-  // Same students as the marks sheet: current ones plus anyone with a result.
+  // Same students as the marks sheet: current ones plus anyone with a result; a teacher only their own.
   const markedIds = assessment.marks.map((m) => m.studentId);
   const students = await prisma.student.findMany({
-    where: {
-      courseId: assessment.courseId,
-      OR: [{ exitReason: null }, { id: { in: markedIds } }],
-    },
+    where: await sheetWhere(acc, assessment, markedIds),
     orderBy: { user: { name: "asc" } },
     select: { id: true, admissionNo: true, user: { select: { name: true } } },
   });
-  const byStudent = new Map(assessment.marks.map((m) => [m.studentId, m]));
+  // Totals only over the students on this sheet.
+  const onSheet = new Set(students.map((s) => s.id));
+  const sheetMarks = assessment.marks.filter((m) => onSheet.has(m.studentId));
+  const byStudent = new Map(sheetMarks.map((m) => [m.studentId, m]));
   const total = assessment.totalMarks;
 
   const headers = ["#", "Student", "Roll No", "Marks", "Out of", "%", "Status", "Remarks"];
@@ -55,13 +55,13 @@ export async function GET(
     ];
   });
 
-  const markedList = assessment.marks.filter((m) => m.status === "MARKED" && m.marks != null);
+  const markedList = sheetMarks.filter((m) => m.status === "MARKED" && m.marks != null);
   const avg = markedList.length
     ? percentOf(markedList.reduce((s, m) => s + (m.marks ?? 0), 0) / markedList.length, total)
     : null;
   const highest = markedList.length ? Math.max(...markedList.map((m) => m.marks ?? 0)) : null;
-  const absent = assessment.marks.filter((m) => m.status === "ABSENT").length;
-  const notSubmitted = assessment.marks.filter((m) => m.status === "NOT_SUBMITTED").length;
+  const absent = sheetMarks.filter((m) => m.status === "ABSENT").length;
+  const notSubmitted = sheetMarks.filter((m) => m.status === "NOT_SUBMITTED").length;
 
   // One short line under the title (a longer one would run off the page).
   const subtitle = `${assessment.course.title} · ${assessment.type} · ${formatDate(assessment.date)} · Total ${total} marks`.slice(0, 95);

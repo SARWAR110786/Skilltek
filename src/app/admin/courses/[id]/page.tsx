@@ -31,7 +31,7 @@ const ERRORS: Record<string, string> = {
   already: "This student is already in this batch.",
 };
 
-type Search = Partial<Record<"add" | "edit" | "batch" | "move" | "adding" | "error" | "saved" | "status" | "deleted" | "moved" | "added", string>>;
+type Search = Partial<Record<"add" | "edit" | "batch" | "move" | "adding" | "error" | "saved" | "status" | "deleted" | "moved" | "added" | "joined", string>>;
 
 export default async function CourseBatchesPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
   await requireUser("ADMIN", "courses");
@@ -107,6 +107,7 @@ export default async function CourseBatchesPage({ params, searchParams }: { para
       {sp.saved && <Alert tone="success">Batch saved.</Alert>}
       {sp.status && <Alert tone="success">{sp.status === "done" ? "Batch marked completed. Its records are kept, and no new attendance or challans are added to it." : "Batch is running again."}</Alert>}
       {sp.deleted && <Alert tone="success">Batch deleted.</Alert>}
+      {sp.joined && <Alert tone="success">Courses joined. Each one is now a batch below, with its students and records. Set days, times and seats with Edit.</Alert>}
       {sp.moved && <Alert tone="success">Student moved. Old attendance, results and challans stay with the old batch.</Alert>}
       {sp.added && <Alert tone="success">Student added to the batch.</Alert>}
 

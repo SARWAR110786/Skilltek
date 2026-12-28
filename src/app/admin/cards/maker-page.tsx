@@ -1,3 +1,4 @@
+import { OPEN_COURSE } from "@/lib/batches";
 import { connection } from "next/server";
 import { AddPanel } from "@/components/add-panel";
 import { CardTabs } from "@/components/card-tabs";
@@ -26,7 +27,7 @@ export async function MakerPage({ group, sp }: { group: Group; sp: Search }) {
   const [o, sign, students, courses, style] = await Promise.all([
     office(), lastSign(),
     prisma.student.findMany({ select: { id: true, admissionNo: true, status: true, exitReason: true, courseId: true, user: { select: { name: true } }, course: { select: { title: true } }, photo: { select: { studentId: true } } }, orderBy: { admissionNo: "asc" } }),
-    prisma.course.findMany({ select: { id: true, title: true }, orderBy: { title: "asc" } }),
+    prisma.course.findMany({ where: OPEN_COURSE, select: { id: true, title: true }, orderBy: { title: "asc" } }),
     prisma.cardStyle.findFirst({ where: { kind: kind.key }, select: { look: true } }),
   ]);
   const today = dateInputValue(), error = sp.error ? ERRORS[sp.error] : undefined;

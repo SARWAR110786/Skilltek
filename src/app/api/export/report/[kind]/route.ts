@@ -3,7 +3,7 @@ import { MONTHS } from "@/lib/challan";
 import { csvResponse, pdfResponse, type Cell } from "@/lib/export";
 import { monthKey, readMonth, readYear } from "@/lib/finance";
 import { prisma } from "@/lib/prisma";
-import { daysPercent, isWorkKind, monthReport, percentText, resultText, sumOf, WORDS } from "@/lib/reports";
+import { daysPercent, isWorkKind, monthReport, percentText, readClass, resultText, sumOf, WORDS } from "@/lib/reports";
 import { formatDate, parseDateInput } from "@/lib/utils";
 
 /** The attendance, assignments, assessments or quizzes of a month. The Excel file also has a column for every piece of work. */
@@ -14,7 +14,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
   if (!user || user.role !== "ADMIN") return new Response("Unauthorized", { status: 401 });
   const q = new URL(req.url).searchParams, year = readYear(q.get("year")), month = readMonth(q.get("month")), course = q.get("course") ?? "", pdf = q.get("format") === "pdf";
   if (!month) return new Response("Please choose a month.", { status: 400 });
-  const [m, chosen] = await Promise.all([monthReport(year, month, { course, kinds: [kind] }), course ? prisma.course.findUnique({ where: { id: course }, select: { title: true } }) : null]);
+  // ?course= a course, or one batch of a course with more than one.
+  const cls = await readClass(course), m = await monthReport(year, month, { course: cls.course, batch: cls.batch, kinds: [kind] }), chosen = cls.title ? { title: cls.title } : null;
   const subtitle = `${MONTHS[month - 1]} ${year}, ${chosen?.title ?? "all courses"}`, name = `${kind}-report-${monthKey(year, month)}`;
   let headers: string[], rows: Cell[][], title: string, summary: { label: string; value: string }[];
   if (kind === "attendance") {

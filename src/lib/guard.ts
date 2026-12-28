@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { forArea, getSession, type SessionUser, type Role } from "@/lib/auth";
 import type { AreaKey } from "@/lib/staff-areas";
 import { prisma } from "@/lib/prisma";
+import { teacherScope } from "@/lib/batches";
 
 /**
  * Who may be here. For the office also say which area it is, and `true` when something is deleted: a staff login gets in
@@ -23,11 +24,14 @@ export async function requireOffice(): Promise<SessionUser> {
   return user;
 }
 
+/**
+ * The teacher and what they may open. Access comes only from the batches given to them now:
+ * courses are the courses of those batches, batchIds the batches themselves.
+ */
 export async function getTeacherProfile(userId: string) {
-  return prisma.teacher.findUnique({
-    where: { userId },
-    include: { courses: { select: { id: true } } },
-  });
+  const [teacher, scope] = await Promise.all([prisma.teacher.findUnique({ where: { userId } }), teacherScope(userId)]);
+  if (!teacher) return null;
+  return { ...teacher, courses: scope.courseIds.map((id) => ({ id })), batchIds: scope.batchIds, scope: { ...scope, teacherId: teacher.id } };
 }
 
 export async function getStudentProfile(userId: string) {

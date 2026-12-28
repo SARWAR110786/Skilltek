@@ -1,20 +1,22 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guard";
+import { noticesFor, teacherScope } from "@/lib/batches";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { formatDateTime } from "@/lib/utils";
 
-async function getNotices() {
+async function getNotices(userId: string) {
   await connection();
+  // Notices for everyone, and those for the teacher's own batches.
   return prisma.notice.findMany({
-    where: { OR: [{ target: "ALL" }, { target: "TEACHERS" }] },
+    where: noticesFor("TEACHERS", (await teacherScope(userId)).batchIds),
     orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
   });
 }
 
 export default async function TeacherNoticesPage() {
-  await requireUser("TEACHER");
-  const notices = await getNotices();
+  const user = await requireUser("TEACHER");
+  const notices = await getNotices(user.id);
 
   return (
     <div>

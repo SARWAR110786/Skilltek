@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
-import { quizOf, secondsLeft, studentInQuiz } from "@/lib/quiz";
+import { quizOf, secondsLeft, studentInQuiz , quizIsFor } from "@/lib/quiz";
 import { requireUser } from "@/lib/guard";
 import { Card, CardHeader, PageHeader } from "@/components/ui";
 import { QuizRunner } from "@/components/quiz-runner";
@@ -26,7 +26,7 @@ export default async function StudentQuizPage({
   await connection();
   const { id } = await params;
   const [quiz, student] = await Promise.all([quizOf(id), studentInQuiz(user.id, id)]);
-  if (!quiz || !student || quiz.status !== "ASSIGNED" || quiz.courseId !== student.courseId) notFound();
+  if (!quiz || !student || quiz.status !== "ASSIGNED" || !quizIsFor(quiz, student)) notFound();
   const attempt = student.quizAttempts[0], start = student.quizStarts[0];
 
   return (

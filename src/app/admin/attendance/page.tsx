@@ -43,9 +43,15 @@ export default async function AdminAttendancePage({
               {
                 kind: "select",
                 name: "course",
-                label: "Course",
-                defaultValue: courseId,
-                options: courses.map((c) => ({ value: c.id, label: c.title })),
+                label: "Class",
+                defaultValue: classes.filter((k) => k.courseId === courseId).length > 1 ? batchId : courseId,
+                // A course with more batches: the whole course, or one batch.
+                options: courses.flatMap((c) => {
+                  const own = classes.filter((k) => k.courseId === c.id);
+                  return own.length > 1
+                    ? [{ value: c.id, label: `${c.title}, all batches` }, ...own.map((k) => ({ value: k.id, label: k.title }))]
+                    : [{ value: c.id, label: c.title }];
+                }),
               },
               {
                 kind: "select",

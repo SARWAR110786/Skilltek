@@ -17,7 +17,9 @@ import {
   Textarea,
 } from "@/components/ui";
 import { dateInputValue, formatDate } from "@/lib/utils";
-import { ASSESSMENT_TYPES, assessmentsPath, manageableCourses } from "@/lib/assessments";
+import { ASSESSMENT_TYPES, assessmentAccess, assessmentClasses, assessmentsPath, manageableCourses } from "@/lib/assessments";
+import { scopeStudentIds, workOf } from "@/lib/batches";
+import { classLabel } from "@/lib/work-class";
 import { createAssessment } from "@/lib/assessment-actions";
 
 const ERRORS: Record<string, string> = {
@@ -38,15 +40,21 @@ export async function AssessmentsList({
   const courses = (await manageableCourses(user)) ?? [];
   const courseIds = courses.map((c) => c.id);
   const course = courseIds.includes(sp.course ?? "") ? (sp.course as string) : "";
+  const acc = (await assessmentAccess(user))!;
+  const classes = await assessmentClasses(acc);
 
+  // The office sees all; a teacher the assessments of their batches and those for all batches of their courses.
   const assessments = await prisma.assessment.findMany({
-    where: { courseId: course ? course : { in: courseIds } },
+    where: { AND: [course ? { courseId: course } : { courseId: { in: courseIds } }, ...(acc.admin ? [] : [workOf(acc.scope)])] },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     include: {
-      course: { select: { title: true, _count: { select: { students: true } } } },
-      marks: { select: { status: true, marks: true } },
+      course: { select: { title: true, _count: { select: { students: true, batches: true } } } },
+      batch: { select: { name: true, _count: { select: { students: { where: { leftAt: null } } } } } },
+      marks: { select: { status: true, marks: true, studentId: true } },
     },
   });
+  // A teacher counts only their own students on work made for all batches.
+  const mine = acc.admin ? null : new Set(await scopeStudentIds(acc.scope));
 
   return (
     <div>
@@ -69,12 +77,12 @@ export async function AssessmentsList({
                 ))}
               </Select>
             </Field>
-            <Field label="Course" required>
-              <Select name="courseId" defaultValue={course || (courses.length === 1 ? courses[0].id : "")} required>
-                <option value="">Select course</option>
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
+            <Field label="Class" required>
+              <Select name="classId" defaultValue={classes.length === 1 ? classes[0].value : course ? `all:${course}` : ""} required>
+                <option value="">Select class</option>
+                {classes.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
                   </option>
                 ))}
               </Select>
@@ -111,7 +119,7 @@ export async function AssessmentsList({
         <Card className="mb-6">
           <p className="p-6 text-base text-slate-500">
             {role === "TEACHER"
-              ? "You have no courses assigned yet, so you can't create assessments."
+              ? "No batch assigned yet, so you can't create assessments. Ask the office to give you a batch."
               : "Create a course first to add assessments."}
           </p>
         </Card>
@@ -139,9 +147,10 @@ export async function AssessmentsList({
             ) : undefined
           }
         />
-        <Table head={["Date", "Assessment", "Course", "Total", "Marked", "Average", "Actions"]}>
+        <Table head={["Date", "Assessment", "Class", "Total", "Marked", "Average", "Actions"]}>
           {assessments.map((a) => {
-            const marked = a.marks.filter((m) => m.status === "MARKED" && m.marks != null);
+            const marks = mine && !a.batchId ? a.marks.filter((m) => mine.has(m.studentId)) : a.marks;
+            const marked = marks.filter((m) => m.status === "MARKED" && m.marks != null);
             const avg = marked.length
               ? Math.round(
                   (marked.reduce((s, m) => s + (m.marks ?? 0), 0) / marked.length / a.totalMarks) * 1000,
@@ -154,10 +163,10 @@ export async function AssessmentsList({
                   <p className="font-medium text-slate-800">{a.title}</p>
                   <Badge tone="blue">{a.type}</Badge>
                 </td>
-                <td className="px-4 py-3 text-slate-600">{a.course.title}</td>
+                <td className="px-4 py-3 text-slate-600">{classLabel(a)}</td>
                 <td className="px-4 py-3 text-slate-700">{a.totalMarks}</td>
                 <td className="px-4 py-3 text-slate-700">
-                  {a.marks.length} / {a.course._count.students}
+                  {marks.length} / {a.batch ? a.batch._count.students : a.course._count.students}
                 </td>
                 <td className="px-4 py-3 text-slate-700">{avg == null ? "—" : `${avg}%`}</td>
                 <td className="px-4 py-3 text-right">

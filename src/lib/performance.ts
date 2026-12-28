@@ -1,3 +1,4 @@
+import { attendanceDays, batchMonth } from "@/lib/batch-month";
 import { prisma } from "@/lib/prisma";
 import { monthKey, monthKeyOf } from "@/lib/finance";
 import { dateInputValue } from "@/lib/utils";
@@ -78,6 +79,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
       select: {
         id: true,
         courseId: true,
+        batchId: true,
         totalMarks: true,
         attempts: { select: { studentId: true, score: true, total: true, submittedAt: true } },
       },
@@ -90,6 +92,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
       select: {
         id: true,
         courseId: true,
+        batchId: true,
         marks: true,
         dueDate: true,
         createdAt: true,
@@ -101,6 +104,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
       select: {
         id: true,
         courseId: true,
+        batchId: true,
         totalMarks: true,
         date: true,
         marks: { select: { studentId: true, status: true, marks: true } },
@@ -108,14 +112,15 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     }),
     prisma.attendance.findMany({
       where: { date: window },
-      select: { studentId: true, date: true, status: true },
+      select: { studentId: true, batchId: true, date: true, status: true, batch: { select: { courseId: true } } },
     }),
   ]);
+  // Who was in which batch this month: a batch's work counts only for its students.
+  const m = await batchMonth(students.map((s) => s.id), window.gte, window.lt);
 
-  const courseOf = new Map(students.map((s) => [s.id, s.courseId as string]));
 
   // ---- Quizzes of the month per course (month of the first attempt) ----
-  type QuizHeld = { id: string; day: string; total: number; scores: Map<string, number> };
+  type QuizHeld = { id: string; batchId: string | null; day: string; total: number; scores: Map<string, number> };
   const quizByCourse = new Map<string, QuizHeld[]>();
   for (const q of quizzes) {
     if (q.attempts.length === 0) continue;
@@ -126,6 +131,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     const list = quizByCourse.get(q.courseId) ?? [];
     list.push({
       id: q.id,
+      batchId: q.batchId,
       day: day(first.submittedAt),
       total,
       scores: new Map(q.attempts.map((a) => [a.studentId, a.score])),
@@ -134,7 +140,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
   }
 
   // ---- Assignments of the month per course (graded ones only) ----
-  type AsgHeld = { id: string; day: string; marks: number; subs: Map<string, number | null> };
+  type AsgHeld = { id: string; batchId: string | null; day: string; marks: number; subs: Map<string, number | null> };
   const asgByCourse = new Map<string, AsgHeld[]>();
   for (const a of assignments) {
     const when = a.dueDate ?? a.createdAt;
@@ -143,6 +149,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     const list = asgByCourse.get(a.courseId) ?? [];
     list.push({
       id: a.id,
+      batchId: a.batchId,
       day: day(when),
       marks: a.marks,
       subs: new Map(a.submissions.map((s) => [s.studentId, s.marksObtained])),
@@ -153,6 +160,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
   // ---- Offline assessments of the month per course (with marks entered) ----
   type AssHeld = {
     id: string;
+    batchId: string | null;
     day: string;
     total: number;
     marks: Map<string, { status: string; marks: number | null }>;
@@ -163,6 +171,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     const list = assByCourse.get(a.courseId) ?? [];
     list.push({
       id: a.id,
+      batchId: a.batchId,
       day: day(a.date),
       total: a.totalMarks,
       marks: new Map(a.marks.map((m) => [m.studentId, { status: m.status, marks: m.marks }])),
@@ -170,23 +179,18 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     assByCourse.set(a.courseId, list);
   }
 
-  // ---- Attendance days per course this month ----
-  const courseDays = new Map<string, Set<string>>();
-  const present = new Map<string, Set<string>>();
-  for (const r of attendance) {
-    if (!inMonth(r.date)) continue;
-    const course = courseOf.get(r.studentId);
-    if (!course) continue;
-    const d = day(r.date);
-    const days = courseDays.get(course) ?? new Set<string>();
-    days.add(d);
-    courseDays.set(course, days);
-    if (r.status === "PRESENT") {
-      const p = present.get(r.studentId) ?? new Set<string>();
-      p.add(d);
-      present.set(r.studentId, p);
-    }
-  }
+  // ---- Attendance days: old rows belong to the course, a batch's rows to its students while they were in it ----
+  const pupils = students.map((s) => ({ id: s.id, courseId: s.courseId as string, joined: day(s.admissionDate) }));
+  const batchCourse = new Map(attendance.filter((r) => r.batch).map((r) => [r.batchId!, r.batch!.courseId]));
+  const { days: attendanceOf } = attendanceDays(
+    pupils,
+    attendance.filter((r) => inMonth(r.date)).map((r) => ({ studentId: r.studentId, batchId: r.batchId, day: day(r.date), present: r.status === "PRESENT" })),
+    m,
+    batchCourse,
+  );
+  // A batch's work is for its students; a batch's work they could miss only while they were in it.
+  const mine = <T extends { batchId: string | null; day: string }>(list: T[] | undefined, id: string) => (list ?? []).filter((w) => !w.batchId || m.inBatch(id, w.batchId));
+  const owes = (w: { batchId: string | null; day: string }, id: string) => !w.batchId || m.onDay(id, w.batchId, w.day);
 
   const rows: PerformanceRow[] = [];
   for (const s of students) {
@@ -198,9 +202,9 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     let qEarned = 0;
     let qPossible = 0;
     let qCount = 0;
-    for (const q of quizByCourse.get(course) ?? []) {
+    for (const q of mine(quizByCourse.get(course), s.id)) {
       const score = q.scores.get(s.id);
-      if (score === undefined && q.day < joined) continue; // before the student joined
+      if (score === undefined && (q.day < joined || !owes(q, s.id))) continue; // before the student joined
       qPossible += q.total;
       qEarned += Math.max(0, Math.min(q.total, score ?? 0));
       qCount += 1;
@@ -210,11 +214,11 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     let aEarned = 0;
     let aPossible = 0;
     let aCount = 0;
-    for (const a of asgByCourse.get(course) ?? []) {
+    for (const a of mine(asgByCourse.get(course), s.id)) {
       const has = a.subs.has(s.id);
       const got = a.subs.get(s.id);
       if (has && got == null) continue; // submitted, not graded yet
-      if (!has && a.day < joined) continue;
+      if (!has && (a.day < joined || !owes(a, s.id))) continue;
       aPossible += a.marks;
       aEarned += Math.max(0, Math.min(a.marks, got ?? 0));
       aCount += 1;
@@ -224,7 +228,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     let tEarned = 0;
     let tPossible = 0;
     let tCount = 0;
-    for (const t of assByCourse.get(course) ?? []) {
+    for (const t of mine(assByCourse.get(course), s.id)) {
       const m = t.marks.get(s.id);
       if (!m) continue;
       tPossible += t.total;
@@ -233,15 +237,13 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     }
 
     // Attendance (only days since the student joined)
-    const days = Array.from(courseDays.get(course) ?? []).filter((d) => d >= joined);
-    const mine = present.get(s.id);
-    const presentDays = days.filter((d) => mine?.has(d)).length;
+    const att = attendanceOf.get(s.id) ?? { held: 0, present: 0 };
 
     const parts = {
       quiz: pct(qEarned, qPossible),
       assignment: pct(aEarned, aPossible),
       assessment: pct(tEarned, tPossible),
-      attendance: pct(presentDays, days.length),
+      attendance: pct(att.present, att.held),
     };
 
     let weighted = 0;
@@ -256,9 +258,9 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
     // When the course had tests that month, attendance alone isn't enough to be
     // ranked (e.g. someone who joined on the last days of the month).
     const courseHadTests =
-      (quizByCourse.get(course)?.length ?? 0) +
-        (asgByCourse.get(course)?.length ?? 0) +
-        (assByCourse.get(course)?.length ?? 0) >
+      mine(quizByCourse.get(course), s.id).length +
+        mine(asgByCourse.get(course), s.id).length +
+        mine(assByCourse.get(course), s.id).length >
       0;
     if (courseHadTests && qCount + aCount + tCount === 0) continue;
 
@@ -273,7 +275,7 @@ export async function monthlyPerformance(year: number, month: number): Promise<P
       quizCount: qCount,
       assignmentCount: aCount,
       assessmentCount: tCount,
-      attendanceDays: days.length,
+      attendanceDays: att.held,
       overall: Math.round((weighted / weightSum) * 10) / 10,
     });
   }

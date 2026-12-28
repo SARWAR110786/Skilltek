@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { ArrowLeft, Award, Download, Upload } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getStudentProfile } from "@/lib/guard";
+import { sees, studentWork } from "@/lib/batches";
 import { Alert, Badge, Button, Card, CardHeader, Field, PageHeader, Textarea } from "@/components/ui";
 import { UPLOAD_ERROR_TEXT } from "@/lib/uploads";
 import { formatDate, formatDateTime } from "@/lib/utils";
@@ -36,7 +37,7 @@ export default async function StudentAssignmentPage({
     },
   });
 
-  if (!assignment || assignment.status !== "ASSIGNED" || assignment.courseId !== student.courseId) notFound();
+  if (!assignment || assignment.status !== "ASSIGNED" || !sees(await studentWork(student), assignment)) notFound();
 
   const submission = assignment.submissions[0];
 

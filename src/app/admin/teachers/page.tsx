@@ -1,3 +1,4 @@
+import { OPEN_COURSE } from "@/lib/batches";
 import { requireUser } from "@/lib/guard";
 import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
@@ -52,7 +53,7 @@ async function getData(search?: string) {
       orderBy: { createdAt: "desc" },
       include: { user: true, courses: { orderBy: { title: "asc" } } },
     }),
-    prisma.course.findMany({ orderBy: { title: "asc" } }),
+    prisma.course.findMany({ where: OPEN_COURSE, orderBy: { title: "asc" } }),
   ]);
   return { teachers, courses };
 }

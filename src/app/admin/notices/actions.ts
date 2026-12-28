@@ -17,6 +17,9 @@ async function createNotice__impl(formData: FormData) {
   const pinned = formData.get("pinned") === "on";
 
   if (!title || !body) redirect("/admin/notices?error=required");
+  // One batch only, checked on the server: it must be a running batch of this institute.
+  const batchId = String(formData.get("batchId") ?? "") || null;
+  if (batchId && !(await prisma.batch.count({ where: { id: batchId, status: "ACTIVE" } }))) redirect("/admin/notices?error=required");
   if (title.length > 150 || body.length > 5000) redirect("/admin/notices?error=long");
 
   await prisma.notice.create({
@@ -27,6 +30,7 @@ async function createNotice__impl(formData: FormData) {
         ? target
         : "ALL") as "ALL" | "TEACHERS" | "STUDENTS",
       pinned,
+      batchId,
       createdById: admin.id,
     },
   });

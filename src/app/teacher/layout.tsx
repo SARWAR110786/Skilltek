@@ -7,7 +7,7 @@ const NAV: NavItem[] = [
   { href: "/teacher", label: "Overview", quick: true, icon: "dashboard" },
   { href: "/teacher/attendance", label: "Attendance", quick: true, icon: "attendance", group: "My classes" },
   { href: "/teacher/students", label: "Students", quick: true, icon: "students" },
-  { href: "/teacher/courses", label: "Courses", icon: "courses" },
+  { href: "/teacher/courses", label: "My batches", icon: "courses" },
   { href: "/teacher/quizzes", label: "Quizzes", icon: "quiz", group: "Tests and work" },
   { href: "/teacher/assignments", label: "Assignments", quick: true, icon: "assignments" },
   { href: "/teacher/assessments", label: "Assessments", icon: "assessment" },

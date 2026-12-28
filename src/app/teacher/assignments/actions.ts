@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { mayEdit } from "@/lib/batches";
+import { readClass } from "@/lib/work-class";
 import { readUploadedFiles } from "@/lib/uploads";
 
 function daysToDate(base: Date, days: number) {
@@ -26,15 +28,15 @@ async function createAssignment__impl(formData: FormData) {
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
-  const courseId = String(formData.get("courseId") ?? "");
   const marksRaw = formData.get("marks");
   const marks = Number(marksRaw);
   const days = readDays(formData.get("days"));
-  const courseIds = teacher.courses.map((c) => c.id);
+  // One of this teacher's running batches.
+  const cls = readClass(String(formData.get("classId") ?? ""), teacher.scope);
 
   if (
     !title ||
-    !courseIds.includes(courseId) ||
+    !cls ||
     marksRaw === null ||
     marksRaw === "" ||
     !Number.isFinite(marks) ||
@@ -42,6 +44,7 @@ async function createAssignment__impl(formData: FormData) {
   ) {
     redirect("/teacher/assignments?error=required");
   }
+  const { courseId, batchId } = cls;
 
   // Double-click / resend guard: the same teacher creating the same title in
   // the same course within 2 minutes reuses the assignment already created.
@@ -64,8 +67,9 @@ async function createAssignment__impl(formData: FormData) {
       title,
       description: description || null,
       courseId,
+      batchId,
       teacherId: teacher.id,
-      marks: Math.floor(marks),
+      marks: Math.floor(Math.min(marks, 1000)),
       dueDate: days ? daysToDate(new Date(), days) : null,
       status: "DRAFT",
       attachments: attachments.length ? { create: attachments } : undefined,
@@ -84,16 +88,16 @@ async function updateAssignment__impl(formData: FormData) {
   if (!teacher || !id) redirect("/teacher/assignments");
 
   const existing = await prisma.assignment.findUnique({ where: { id } });
-  if (!existing || existing.teacherId !== teacher.id) redirect("/teacher/assignments?error=notfound");
+  if (!existing || !mayEdit(teacher.scope, existing)) redirect("/teacher/assignments?error=notfound");
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
-  const courseId = String(formData.get("courseId") ?? "");
-  const marks = Math.floor(Math.max(0, Number(formData.get("marks") ?? 0) || 0));
+  const marks = Math.floor(Math.min(1000, Math.max(0, Number(formData.get("marks") ?? 0) || 0)));
   const days = readDays(formData.get("days"));
-  const courseIds = teacher.courses.map((c) => c.id);
+  const cls = readClass(String(formData.get("classId") ?? ""), teacher.scope, { batchId: existing.batchId, courseId: existing.courseId, courseTitle: "" });
 
-  if (!title || !courseIds.includes(courseId)) redirect(`/teacher/assignments/${id}?error=required`);
+  if (!title || !cls) redirect(`/teacher/assignments/${id}?error=required`);
+  const { courseId, batchId } = cls;
 
   const upload = await readUploadedFiles(formData);
   if (!upload.ok) redirect(`/teacher/assignments/${id}?error=${upload.error}`);
@@ -104,6 +108,7 @@ async function updateAssignment__impl(formData: FormData) {
       title,
       description: description || null,
       courseId,
+      batchId,
       marks,
       dueDate: days ? daysToDate(existing.createdAt, days) : null,
       attachments: attachments.length ? { create: attachments } : undefined,
@@ -121,9 +126,9 @@ async function deleteAssignmentAttachment__impl(formData: FormData) {
   if (!teacher || !id) return;
   const attachment = await prisma.assignmentAttachment.findUnique({
     where: { id },
-    include: { assignment: { select: { teacherId: true } } },
+    include: { assignment: { select: { teacherId: true, batchId: true, courseId: true } } },
   });
-  if (!attachment || attachment.assignment.teacherId !== teacher.id) return;
+  if (!attachment || !mayEdit(teacher.scope, attachment.assignment)) return;
   await prisma.assignmentAttachment.delete({ where: { id } });
   revalidatePath(`/teacher/assignments/${attachment.assignmentId}`);
 }
@@ -134,7 +139,7 @@ async function toggleAssignmentStatus__impl(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!teacher || !id) return;
   const assignment = await prisma.assignment.findUnique({ where: { id } });
-  if (!assignment || assignment.teacherId !== teacher.id) return;
+  if (!assignment || !mayEdit(teacher.scope, assignment)) return;
   await prisma.assignment.update({
     where: { id },
     data: { status: assignment.status === "ASSIGNED" ? "DRAFT" : "ASSIGNED" },
@@ -150,7 +155,7 @@ async function deleteAssignment__impl(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!teacher || !id) return;
   const assignment = await prisma.assignment.findUnique({ where: { id } });
-  if (!assignment || assignment.teacherId !== teacher.id) return;
+  if (!assignment || !mayEdit(teacher.scope, assignment)) return;
   await prisma.assignment.delete({ where: { id } });
   revalidatePath("/teacher/assignments");
   revalidatePath("/teacher");

@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { Plus, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { NO_SCOPE, mayEdit, workOf, type Scope } from "@/lib/batches";
+import { classLabel, classOptions } from "@/lib/work-class";
 import {
   Alert,
   Badge,
@@ -23,7 +25,7 @@ import { formatDateTime } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { createQuiz, deleteQuiz } from "./actions";
 
-async function getData(teacherId: string, courseIds: string[]) {
+async function getData(teacherId: string, courseIds: string[], scope: Scope) {
   await connection();
   const [courses, bank, quizzes] = await Promise.all([
     prisma.course.findMany({ where: { id: { in: courseIds } }, orderBy: { title: "asc" } }),
@@ -32,9 +34,10 @@ async function getData(teacherId: string, courseIds: string[]) {
       include: { course: true },
       orderBy: { createdAt: "desc" },
     }),
+    // Quizzes of this teacher's batches, and those made for all batches of their courses.
     prisma.quiz.findMany({
-      where: { teacherId },
-      include: { course: true, _count: { select: { questions: true, attempts: true } } },
+      where: workOf(scope),
+      include: { course: { select: { title: true, _count: { select: { batches: true } } } }, batch: { select: { name: true } }, _count: { select: { questions: true, attempts: true } } },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -50,7 +53,9 @@ export default async function TeacherQuizzesPage({
   const teacher = await getTeacherProfile(user.id);
   const teacherId = teacher?.id ?? "";
   const courseIds = teacher?.courses.map((c) => c.id) ?? [];
-  const { courses, bank, quizzes } = await getData(teacherId, courseIds);
+  const scope = teacher?.scope ?? NO_SCOPE;
+  const { courses, bank, quizzes } = await getData(teacherId, courseIds, scope);
+  const classes = classOptions(scope.batches);
   const sp = await searchParams;
 
   const groups = [
@@ -64,16 +69,17 @@ export default async function TeacherQuizzesPage({
 
   return (
     <div>
-      <PageHeader title="Quizzes" subtitle="Create quizzes from your bank and assign them to a course" 
+      {!scope.batchIds.length && <Alert tone="info">No batch assigned yet. Ask the office to give you a batch.</Alert>}
+      <PageHeader title="Quizzes" subtitle="Create quizzes from your bank and give them to a class" 
         action={
-          <AddPanel title="Create a quiz" subtitle="Pick a course and the questions" label="Create quiz" id="add" notice={sp.error && <Alert tone="error">{sp.error === "noquestions" ? "Select at least one question from your quiz bank." : "Please provide a title and a valid course."}</Alert>} open={Boolean(sp.error)}>
+          <AddPanel title="Create a quiz" subtitle="Pick a course and the questions" label="Create quiz" id="add" notice={sp.error && <Alert tone="error">{sp.error === "noquestions" ? "Select at least one question from your quiz bank." : "Please provide a title and choose one of your classes."}</Alert>} open={Boolean(sp.error)}>
         <form action={createQuiz} className="grid gap-4 sm:grid-cols-2">
           <Field label="Title"><Input name="title" placeholder="e.g. Chapter 1 Test" required /></Field>
-          <Field label="Course">
-            <Select name="courseId" required defaultValue="">
-              <option value="" disabled>Select a course</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>{c.title}</option>
+          <Field label="Class">
+            <Select name="classId" required defaultValue={classes.length === 1 ? classes[0].value : ""}>
+              <option value="" disabled>Select a class</option>
+              {classes.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
               ))}
             </Select>
           </Field>
@@ -103,7 +109,7 @@ export default async function TeacherQuizzesPage({
         }
       />
 
-      {sp.error === "required" && <Alert tone="error">Please provide a title and a valid course.</Alert>}
+      {sp.error === "required" && <Alert tone="error">Please provide a title and choose one of your classes.</Alert>}
       {sp.error === "noquestions" && <Alert tone="error">Select at least one question from your quiz bank.</Alert>}
       {sp.deleted && <Alert tone="success">Quiz deleted.</Alert>}
 
@@ -115,14 +121,14 @@ export default async function TeacherQuizzesPage({
 
       <Card>
         <CardHeader title="All quizzes" subtitle={`${quizzes.length} quiz${quizzes.length === 1 ? "" : "zes"}`} />
-        <Table head={["Title", "Course", "Questions", "Marks", "Attempts", "Status", "Actions"]}>
+        <Table head={["Title", "Class", "Questions", "Marks", "Attempts", "Status", "Actions"]}>
           {quizzes.map((q) => (
             <tr key={q.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
                 <Link href={`/teacher/quizzes/${q.id}`} className="font-medium text-slate-800 hover:text-brand-600">{q.title}</Link>
                 <p className="text-sm text-slate-500">{formatDateTime(q.createdAt)}</p>
               </td>
-              <td className="px-4 py-3 text-slate-600">{q.course.title}</td>
+              <td className="px-4 py-3 text-slate-600">{classLabel(q)}</td>
               <td className="px-4 py-3 text-slate-600">{q._count.questions}</td>
               <td className="px-4 py-3 text-slate-600">{q.totalMarks}</td>
               <td className="px-4 py-3 text-slate-600">{q._count.attempts}</td>
@@ -130,13 +136,15 @@ export default async function TeacherQuizzesPage({
                 <Badge tone={q.status === "ASSIGNED" ? "green" : "gray"}>{q.status}</Badge>
               </td>
               <td className="px-4 py-3">
-                <ConfirmDelete
-                  action={deleteQuiz}
-                  message={`Delete quiz "${q.title}"?`}
-                  fields={<input type="hidden" name="id" value={q.id} />}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </ConfirmDelete>
+                {mayEdit(scope, q) ? (
+                  <ConfirmDelete
+                    action={deleteQuiz}
+                    message={`Delete quiz "${q.title}"?`}
+                    fields={<input type="hidden" name="id" value={q.id} />}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </ConfirmDelete>
+                ) : <span className="text-sm text-slate-500">View only</span>}
               </td>
             </tr>
           ))}

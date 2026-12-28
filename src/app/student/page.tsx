@@ -3,39 +3,44 @@ import { connection } from "next/server";
 import { ClipboardCheck, ClipboardList, FileText, ListChecks } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getStudentProfile } from "@/lib/guard";
+import { studentWork, whenText, workOf } from "@/lib/batches";
 import { Card, CardHeader } from "@/components/ui";
 import { PortalCover, Ring } from "@/components/portal-cover";
 import { challanBalance } from "@/lib/challan";
 import { formatCurrency, formatDate, percent } from "@/lib/utils";
 import { StudentTopRank } from "@/components/student-top-rank";
+import { noticesFor, studentScope } from "@/lib/batches";
 
 async function getData(studentId: string, courseId: string | null) {
   await connection();
+  // Work of the student's batches, and work made for all batches of their courses.
+  const scope = await studentWork({ id: studentId, courseId });
+  const has = scope.batchIds.length > 0 || scope.courseIds.length > 0;
   const [notices, present, days, challans, quizzes, assignments] = await Promise.all([
     prisma.notice.findMany({
-      where: { OR: [{ target: "ALL" }, { target: "STUDENTS" }] },
+      where: noticesFor("STUDENTS", (await studentScope(studentId)).batchIds),
       orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
       take: 4,
     }),
     prisma.attendance.count({ where: { studentId, status: "PRESENT" } }),
     prisma.attendance.count({ where: { studentId } }),
     prisma.challan.findMany({ where: { studentId, status: { not: "PAID" } }, orderBy: { dueDate: "asc" } }),
-    courseId
+    has
       ? prisma.quiz.findMany({
-          where: { status: "ASSIGNED", courseId, attempts: { none: { studentId } } },
+          where: { status: "ASSIGNED", ...workOf(scope), attempts: { none: { studentId } } },
           orderBy: { createdAt: "desc" },
           select: { id: true, title: true, durationMinutes: true },
         })
       : [],
-    courseId
+    has
       ? prisma.assignment.findMany({
-          where: { status: "ASSIGNED", courseId, submissions: { none: { studentId } } },
+          where: { status: "ASSIGNED", ...workOf(scope), submissions: { none: { studentId } } },
           orderBy: { dueDate: "asc" },
           select: { id: true, title: true, dueDate: true },
         })
       : [],
   ]);
-  return { notices, present, days, challans, quizzes, assignments };
+  return { notices, present, days, challans, quizzes, assignments, batches: scope.batches };
 }
 
 export default async function StudentDashboard() {
@@ -49,7 +54,9 @@ export default async function StudentDashboard() {
   const d = await getData(student.id, student.courseId);
   const attendance = percent(d.present, d.days);
   const due = d.challans.reduce((sum, c) => sum + challanBalance(c), 0);
-  const teacher = student.course?.teacher;
+  // The teacher of the student's batch in their own course; before batches, the course teacher.
+  const own = d.batches.find((b) => b.courseId === student.courseId) ?? d.batches[0];
+  const teacherName = own ? own.teacher : student.course?.teacher?.user.name ?? null;
 
   const todo = [
     ...d.assignments.map((a) => ({ key: a.id, href: `/student/assignments/${a.id}`, icon: ClipboardList, title: a.title, note: a.dueDate ? `Assignment, due ${formatDate(a.dueDate)}` : "Assignment", act: "Open" })),
@@ -64,7 +71,7 @@ export default async function StudentDashboard() {
       <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 xl:grid-cols-4">
         {([
           ["Roll no", student.admissionNo, null],
-          ["Teacher", teacher?.user.name ?? "Not assigned yet", teacher?.user.email ?? null],
+          ["Teacher", teacherName ?? "Not assigned yet", null],
           ["Admitted", formatDate(student.admissionDate), null],
           ["Status", student.status.charAt(0) + student.status.slice(1).toLowerCase(), null],
         ] as const).map(([label, value, more]) => (
@@ -75,6 +82,19 @@ export default async function StudentDashboard() {
           </div>
         ))}
       </dl>
+
+      {d.batches.some((b) => b.days.length || b.startTime || b.room) && (
+        <section aria-label="Your class time" className="mt-4 rounded-xl border border-slate-200 bg-white px-5 py-3.5">
+          <h2 className="font-semibold text-slate-900">Your class time</h2>
+          <ul className="mt-1 space-y-1">
+            {d.batches.map((b) => (
+              <li key={b.id} className="text-slate-700">
+                <span className="font-medium text-slate-900">{b.course.title}{d.batches.length > 1 || b.name !== "Main batch" ? `, ${b.name}` : ""}:</span> {whenText(b)}{b.room ? `, room ${b.room}` : ""}{b.status === "COMPLETED" ? " (completed)" : ""}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mt-4 grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-2 xl:grid-cols-[1.15fr_1.15fr_1.7fr]">
         <Link href="/student/attendance" className="group flex items-center gap-5 bg-white p-5 transition-colors hover:bg-slate-50">

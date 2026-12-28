@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getExportAuth, csvResponse, pdfResponse, type Cell } from "@/lib/export";
 import { dateInputValue, parseDateInput, percent } from "@/lib/utils";
+import { firstBatchOf, teacherScope } from "@/lib/batches";
 
 function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -13,28 +14,50 @@ export async function GET(req: NextRequest) {
 
   const sp = req.nextUrl.searchParams;
   const format = sp.get("format") === "pdf" ? "pdf" : "csv";
-  const courseId = sp.get("course") ?? "";
-  if (!courseId) return new Response("Missing course", { status: 400 });
+  // ?course= a batch id (one batch) or a course id (the whole course, as before batches).
+  const pick = sp.get("batch") || sp.get("course") || "";
+  if (!pick) return new Response("Missing course", { status: 400 });
 
-  const course = await prisma.course.findUnique({
-    where: { id: courseId },
-    include: { teacher: true },
-  });
+  let batch = await prisma.batch.findUnique({ where: { id: pick }, select: { id: true, name: true, courseId: true, course: { select: { title: true } } } });
+  const course = batch ? { id: batch.courseId, title: batch.course.title } : await prisma.course.findUnique({ where: { id: pick }, select: { id: true, title: true } });
   if (!course) return new Response("Course not found", { status: 404 });
 
-  if (user.role === "TEACHER" && course.teacher?.userId !== user.id) {
-    return new Response("Forbidden", { status: 403 });
+  if (user.role === "TEACHER") {
+    // A teacher downloads only their own batches. A course with one batch means that batch.
+    const scope = await teacherScope(user.id);
+    if (!batch) {
+      const all = await prisma.batch.findMany({ where: { courseId: course.id }, select: { id: true, name: true, courseId: true, course: { select: { title: true } } } });
+      batch = all.length === 1 ? all[0] : null;
+    }
+    if (!batch || !scope.batchIds.includes(batch.id)) return new Response("Forbidden", { status: 403 });
   }
 
-  const students = await prisma.student.findMany({
-    where: { courseId },
-    orderBy: { admissionNo: "asc" },
-    include: { user: true },
-  });
-  const ids = students.map((s) => s.id);
-
   const range = sp.get("range") === "month" ? "month" : "day";
-  const title = `Attendance — ${course.title}`;
+  const monthValue = sp.get("month") ?? dateInputValue().slice(0, 7);
+  const [y, m] = monthValue.split("-").map(Number);
+  const dateValue = sp.get("date") ?? dateInputValue();
+  const from = range === "month" ? new Date(y || 1970, (m || 1) - 1, 1) : parseDateInput(dateValue);
+  const until = range === "month" ? new Date(y || 1970, m || 1, 1) : new Date(from.getTime() + 86_400_000);
+
+  // Whole course: its students, as before. One batch: who was in it during the period.
+  const students = batch
+    ? await prisma.student.findMany({
+        where: { batches: { some: { batchId: batch.id, joinedAt: { lt: until }, OR: [{ leftAt: null }, { leftAt: { gt: from } }] } } },
+        orderBy: { admissionNo: "asc" },
+        include: { user: true },
+      })
+    : await prisma.student.findMany({ where: { courseId: course.id }, orderBy: { admissionNo: "asc" }, include: { user: true } });
+  const ids = students.map((s) => s.id);
+  const own = new Set(students.filter((s) => s.courseId === course.id).map((s) => s.id));
+  // For a batch: its own rows, and rows from before batches of students of this course.
+  // Old rows (no batch) are the course's first batch's rows.
+  const first = batch ? await firstBatchOf(course.id) : null;
+  const inScope = <T extends { studentId: string; batchId: string | null }>(rows: T[]) =>
+    batch ? rows.filter((r) => r.batchId === batch!.id || (r.batchId === null && own.has(r.studentId) && first === batch!.id)) : rows;
+  // Whole course: rows from before batches and rows of this course's batches (not another course's).
+  const bOnly = batch ? { OR: [{ batchId: batch.id }, { batchId: null }] } : { OR: [{ batchId: null }, { batch: { courseId: course.id } }] };
+
+  const title = `Attendance — ${course.title}${batch && batch.name !== "Main batch" ? `, ${batch.name}` : ""}`;
 
   let headers: string[];
   let rows: Cell[][];
@@ -42,14 +65,12 @@ export async function GET(req: NextRequest) {
   let filePeriod: string;
 
   if (range === "month") {
-    const monthValue = sp.get("month") ?? dateInputValue().slice(0, 7);
-    const [y, m] = monthValue.split("-").map(Number);
-    const start = new Date(y || 1970, (m || 1) - 1, 1);
-    const end = new Date(y || 1970, m || 1, 1);
+    const start = from;
+    const end = until;
 
-    const records = await prisma.attendance.findMany({
-      where: { studentId: { in: ids }, date: { gte: start, lt: end } },
-    });
+    const records = inScope(await prisma.attendance.findMany({
+      where: { studentId: { in: ids }, date: { gte: start, lt: end }, ...bOnly },
+    }));
 
     const counts = new Map<string, { present: number; absent: number }>();
     for (const r of records) {
@@ -76,11 +97,12 @@ export async function GET(req: NextRequest) {
     periodLabel = start.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
     filePeriod = monthValue;
   } else {
-    const dateValue = sp.get("date") ?? dateInputValue();
-    const day = parseDateInput(dateValue);
-    const records = await prisma.attendance.findMany({
-      where: { studentId: { in: ids }, date: day },
-    });
+    const day = from;
+    const records = inScope(await prisma.attendance.findMany({
+      where: { studentId: { in: ids }, date: day, ...bOnly },
+      orderBy: { batchId: { sort: "asc", nulls: "first" } },
+    }));
+    // The batch's own row wins over an old row on the same day.
     const statusMap = Object.fromEntries(records.map((r) => [r.studentId, r.status]));
 
     headers = ["Roll No", "Name", "Status"];

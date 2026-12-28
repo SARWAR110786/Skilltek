@@ -262,3 +262,15 @@ export const batchStudentAdded: Describe = async (f) => {
   const b = await batchName(text(f, "batchId"));
   return s && b && { area: "courses", action: "Added a student to a batch", subject: label(s), detail: `${b.name}, ${b.course.title}${f.get("extra") === "yes" ? ", extra seat" : ""}` };
 };
+
+// ---------------------------------------------------------------- joining courses
+export const courseJoined: Describe = async (f) => {
+  const all = await prisma.course.findMany({ where: { id: { in: [String(f.get("target") ?? ""), ...f.getAll("join").map(String)] } }, select: { id: true, title: true } });
+  const into = all.find((c) => c.id === f.get("target"))?.title ?? "";
+  return { area: "courses", action: "Joined courses", subject: `${all.filter((c) => c.id !== f.get("target")).map((c) => c.title).join(", ")} into ${into}`, detail: "Each old course is now a batch. Logins, roll numbers and challan numbers did not change." };
+};
+export const courseJoinUndone: Describe = async (f) => {
+  const b = await prisma.batch.findUnique({ where: { id: String(f.get("batch") ?? "") }, select: { course: { select: { title: true } }, joinedFrom: { select: { title: true } } } });
+  return b?.joinedFrom ? { area: "courses", action: "Undid a course join", subject: `${b.joinedFrom.title} out of ${b.course.title}` } : null;
+};
+

@@ -2,76 +2,88 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { CalendarCheck, Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { requireUser } from "@/lib/guard";
+import { teacherScope, whenText, workOf } from "@/lib/batches";
 import { Badge, Card, CardHeader, StatCard, Table } from "@/components/ui";
 import { PortalCover, coverMain, coverSide } from "@/components/portal-cover";
 import { formatDate, percent } from "@/lib/utils";
 
-async function getData(teacherId: string, courseIds: string[]) {
+type Scope = Awaited<ReturnType<typeof teacherScope>>;
+
+/** Everything on the home page comes from the teacher's own batches. */
+async function getData(scope: Scope) {
   await connection();
-  const [courses, studentCount, quizzes, assignments, students, attendance, recentQuizzes, recentAssignments] =
+  const batchIds = scope.batchIds;
+  const work = workOf(scope);
+  const [members, quizList, assignmentList, quizzes, assignments, newRows, oldRows, recentQuizzes, recentAssignments] =
     await Promise.all([
-      prisma.course.findMany({
-        where: { id: { in: courseIds } },
-        orderBy: { title: "asc" },
-        include: { _count: { select: { students: true, quizzes: true, assignments: true } } },
-      }),
-      prisma.student.count({ where: { courseId: { in: courseIds } } }),
-      prisma.quiz.count({ where: { teacherId } }),
-      prisma.assignment.count({ where: { teacherId } }),
-      prisma.student.findMany({
-        where: { courseId: { in: courseIds } },
-        select: { id: true, courseId: true },
-      }),
+      prisma.batchStudent.findMany({ where: { batchId: { in: batchIds } }, select: { batchId: true, studentId: true, leftAt: true } }),
+      prisma.quiz.findMany({ where: work, select: { batchId: true, courseId: true } }),
+      prisma.assignment.findMany({ where: work, select: { batchId: true, courseId: true } }),
+      prisma.quiz.count({ where: work }),
+      prisma.assignment.count({ where: work }),
+      prisma.attendance.groupBy({ by: ["batchId", "status"], where: { batchId: { in: batchIds } }, _count: { _all: true } }),
+      // Rows from before batches: they count for the student's batch of the same course.
       prisma.attendance.findMany({
-        where: { student: { courseId: { in: courseIds } } },
-        select: { studentId: true, status: true },
+        where: { batchId: null, student: { batches: { some: { batchId: { in: batchIds } } } } },
+        select: { studentId: true, status: true, student: { select: { courseId: true } } },
       }),
       prisma.quiz.findMany({
-        where: { teacherId },
-        include: { course: true, _count: { select: { questions: true, attempts: true } } },
+        where: work,
+        include: { course: true, batch: { select: { name: true } }, _count: { select: { questions: true, attempts: true } } },
         orderBy: { createdAt: "desc" },
         take: 5,
       }),
       prisma.assignment.findMany({
-        where: { teacherId },
-        include: { course: true, _count: { select: { submissions: true } } },
+        where: work,
+        include: { course: true, batch: { select: { name: true } }, _count: { select: { submissions: true } } },
         orderBy: { createdAt: "desc" },
         take: 5,
       }),
     ]);
 
-  const courseOf = new Map(students.map((s) => [s.id, s.courseId]));
+  const courseOf = new Map(scope.batches.map((b) => [b.id, b.courseId]));
   const tally = new Map<string, { present: number; total: number }>();
-  for (const rec of attendance) {
-    const courseId = courseOf.get(rec.studentId);
-    if (!courseId) continue;
-    const t = tally.get(courseId) ?? { present: 0, total: 0 };
-    t.total += 1;
-    if (rec.status === "PRESENT") t.present += 1;
-    tally.set(courseId, t);
-  }
-  const attendancePct: Record<string, number> = {};
-  for (const c of courses) {
-    const t = tally.get(c.id);
-    attendancePct[c.id] = t ? percent(t.present, t.total) : 0;
+  const add = (batchId: string, status: string, n: number) => {
+    const t = tally.get(batchId) ?? { present: 0, total: 0 };
+    t.total += n;
+    if (status === "PRESENT") t.present += n;
+    tally.set(batchId, t);
+  };
+  for (const r of newRows) if (r.batchId) add(r.batchId, r.status, r._count._all);
+  const batchesOfStudent = new Map<string, string[]>();
+  for (const m of members) batchesOfStudent.set(m.studentId, [...(batchesOfStudent.get(m.studentId) ?? []), m.batchId]);
+  for (const r of oldRows) {
+    for (const b of new Set(batchesOfStudent.get(r.studentId) ?? [])) if (courseOf.get(b) === r.student.courseId) add(b, r.status, 1);
   }
 
-  return { courses, studentCount, quizzes, assignments, recentQuizzes, recentAssignments, attendancePct };
+  const now = members.filter((m) => m.leftAt === null);
+  const rows = scope.batches.map((b) => {
+    const t = tally.get(b.id);
+    const of = (list: { batchId: string | null; courseId: string }[]) => list.filter((w) => w.batchId === b.id || (w.batchId === null && w.courseId === b.courseId)).length;
+    return {
+      ...b,
+      students: now.filter((m) => m.batchId === b.id).length,
+      attendance: t ? percent(t.present, t.total) : null,
+      quizzes: of(quizList),
+      assignments: of(assignmentList),
+    };
+  });
+  const studentCount = new Set(now.map((m) => m.studentId)).size;
+  return { rows, studentCount, quizzes, assignments, recentQuizzes, recentAssignments };
 }
 
 export default async function TeacherDashboard() {
   const user = await requireUser("TEACHER");
-  const teacher = await getTeacherProfile(user.id);
-  const teacherId = teacher?.id ?? "";
-  const courseIds = teacher?.courses.map((c) => c.id) ?? [];
-  const data = await getData(teacherId, courseIds);
+  const scope = await teacherScope(user.id);
+  const data = await getData(scope);
+  const n = scope.batches.length;
 
   return (
     <div>
       <PortalCover
         title={`Hello, ${user.name.split(" ")[0]}`}
-        line={`${courseIds.length} ${courseIds.length === 1 ? "course" : "courses"} and ${data.studentCount} ${data.studentCount === 1 ? "student" : "students"} with you.`}
+        line={n === 0 ? "No batch assigned yet. The office will give you one." : `${n} ${n === 1 ? "batch" : "batches"} and ${data.studentCount} ${data.studentCount === 1 ? "student" : "students"} with you.`}
       >
         <Link href="/teacher/attendance" className={coverMain}><CalendarCheck className="h-5 w-5" /> Mark attendance</Link>
         <Link href="/teacher/quizzes#add" className={coverSide}><Plus className="h-5 w-5" /> Create quiz</Link>
@@ -79,27 +91,30 @@ export default async function TeacherDashboard() {
 
       <div className="mt-4 grid grid-cols-2 xl:grid-cols-4">
         <StatCard label="Students" value={data.studentCount} />
-        <StatCard label="Courses" value={courseIds.length} />
+        <StatCard label="Batches" value={n} />
         <StatCard label="Quizzes" value={data.quizzes} />
         <StatCard label="Assignments" value={data.assignments} />
       </div>
 
       <Card className="mt-4 overflow-hidden">
-        <CardHeader title="Your courses" />
-        <Table head={["Course", "Students", "Attendance", "Quizzes", "Assignments"]}>
-          {data.courses.map((c) => (
-            <tr key={c.id} className="hover:bg-slate-50">
-              <td className="px-4 py-3 font-medium text-slate-800">{c.title}</td>
-              <td className="px-4 py-3 text-slate-600">{c._count.students}</td>
+        <CardHeader title="Your batches" action={<Link href="/teacher/courses" className="shrink-0 font-semibold text-brand-600 hover:underline">Times and rooms</Link>} />
+        <Table head={["Batch", "Students", "Attendance", "Quizzes", "Assignments"]}>
+          {data.rows.map((b) => (
+            <tr key={b.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
-                <AttendanceBadge pct={data.attendancePct[c.id] ?? 0} has={c._count.students > 0} />
+                <p className="font-medium text-slate-800">{b.course.title}</p>
+                <p className="text-sm text-slate-500">{b.name}, {whenText(b)}</p>
               </td>
-              <td className="px-4 py-3 text-slate-600">{c._count.quizzes}</td>
-              <td className="px-4 py-3 text-slate-600">{c._count.assignments}</td>
+              <td className="px-4 py-3 tabular-nums text-slate-600">{b.students}</td>
+              <td className="px-4 py-3">
+                <AttendanceBadge pct={b.attendance ?? 0} has={b.attendance !== null} />
+              </td>
+              <td className="px-4 py-3 tabular-nums text-slate-600">{b.quizzes}</td>
+              <td className="px-4 py-3 tabular-nums text-slate-600">{b.assignments}</td>
             </tr>
           ))}
-          {data.courses.length === 0 && (
-            <tr><td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">No courses assigned yet.</td></tr>
+          {data.rows.length === 0 && (
+            <tr><td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">No batch assigned yet.</td></tr>
           )}
         </Table>
       </Card>
@@ -112,7 +127,7 @@ export default async function TeacherDashboard() {
               <li key={q.id} className="flex items-center justify-between gap-4 px-5 py-3">
                 <div>
                   <p className="font-medium text-slate-800">{q.title}</p>
-                  <p className="text-sm text-slate-500">{q.course.title}, {q._count.questions} questions, {q.totalMarks} marks</p>
+                  <p className="text-sm text-slate-500">{q.course.title}{q.batch ? `, ${q.batch.name}` : ""}, {q._count.questions} questions, {q.totalMarks} marks</p>
                 </div>
                 <Badge tone={q.status === "ASSIGNED" ? "green" : "gray"}>{q.status === "ASSIGNED" ? "Assigned" : "Draft"}</Badge>
               </li>
@@ -129,7 +144,7 @@ export default async function TeacherDashboard() {
                 <div>
                   <p className="font-medium text-slate-800">{a.title}</p>
                   <p className="text-sm text-slate-500">
-                    {a.course.title}, {a._count.submissions} {a._count.submissions === 1 ? "submission" : "submissions"}{a.dueDate ? `, due ${formatDate(a.dueDate)}` : ""}
+                    {a.course.title}{a.batch ? `, ${a.batch.name}` : ""}, {a._count.submissions} {a._count.submissions === 1 ? "submission" : "submissions"}{a.dueDate ? `, due ${formatDate(a.dueDate)}` : ""}
                   </p>
                 </div>
                 <Badge tone={a.status === "ASSIGNED" ? "green" : "gray"}>{a.status === "ASSIGNED" ? "Assigned" : "Draft"}</Badge>

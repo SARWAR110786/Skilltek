@@ -8,7 +8,7 @@ import { cell, choice, Empty, Files, ReportHead, type Search } from "../parts";
 export default async function AttendanceReport({ searchParams }: { searchParams: Promise<Search> }) {
   await connection();
   await requireUser("ADMIN", "attendance");
-  const c = await choice(await searchParams), { pupils, days, classDays } = await monthReport(c.year, c.month, { course: c.course, kinds: ["attendance"] });
+  const c = await choice(await searchParams), { pupils, days, classDays } = await monthReport(c.year, c.month, { course: c.course, batch: c.batch || undefined, kinds: ["attendance"] });
   const rows = pupils.map((p) => ({ ...p, d: days.get(p.id)! })).filter((r) => r.d.held > 0), sum = (f: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + f(r), 0), held = sum((r) => r.d.held);
   const low = rows.filter((r) => daysPercent(r.d)! < 75).length, most = Math.max(0, ...classDays.values());
   return (

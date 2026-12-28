@@ -6,6 +6,8 @@ import { connection } from "next/server";
 import { Plus, Trash2, Eye } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { NO_SCOPE, mayEdit, workOf, type Scope } from "@/lib/batches";
+import { classLabel, classOptions } from "@/lib/work-class";
 import {
   Alert,
   Badge,
@@ -24,13 +26,14 @@ import { formatDate } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { createAssignment, deleteAssignment } from "./actions";
 
-async function getData(teacherId: string, courseIds: string[]) {
+async function getData(teacherId: string, courseIds: string[], scope: Scope) {
   await connection();
   const [courses, assignments] = await Promise.all([
     prisma.course.findMany({ where: { id: { in: courseIds } }, orderBy: { title: "asc" } }),
     prisma.assignment.findMany({
-      where: { teacherId },
-      include: { course: true, _count: { select: { submissions: true, attachments: true } } },
+      // Assignments of this teacher's batches, and those made for all batches of their courses.
+      where: workOf(scope),
+      include: { course: { select: { title: true, _count: { select: { batches: true } } } }, batch: { select: { name: true } }, _count: { select: { submissions: true, attachments: true } } },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -46,21 +49,24 @@ export default async function TeacherAssignmentsPage({
   const teacher = await getTeacherProfile(user.id);
   const teacherId = teacher?.id ?? "";
   const courseIds = teacher?.courses.map((c) => c.id) ?? [];
-  const { courses, assignments } = await getData(teacherId, courseIds);
+  const scope = teacher?.scope ?? NO_SCOPE;
+  const { courses, assignments } = await getData(teacherId, courseIds, scope);
+  const classes = classOptions(scope.batches);
   const sp = await searchParams;
 
   return (
     <div>
-      <PageHeader title="Assignments" subtitle="Create assignments and share resources with your courses" 
+      {!scope.batchIds.length && <Alert tone="info">No batch assigned yet. Ask the office to give you a batch.</Alert>}
+      <PageHeader title="Assignments" subtitle="Create assignments and share resources with your classes" 
         action={
-          <AddPanel title="Create an assignment" subtitle="You can attach files for students" label="Create assignment" id="add" notice={sp.error && <Alert tone="error">{UPLOAD_ERROR_TEXT[sp.error] ?? "Please provide a title, a valid course, and marks greater than 0."}</Alert>} open={Boolean(sp.error)}>
+          <AddPanel title="Create an assignment" subtitle="You can attach files for students" label="Create assignment" id="add" notice={sp.error && <Alert tone="error">{UPLOAD_ERROR_TEXT[sp.error] ?? "Please provide a title, one of your classes, and marks greater than 0."}</Alert>} open={Boolean(sp.error)}>
         <form action={createAssignment} className="grid gap-4 sm:grid-cols-2">
           <Field label="Title"><Input name="title" placeholder="e.g. Build a landing page" required /></Field>
-          <Field label="Course">
-            <Select name="courseId" required defaultValue="">
-              <option value="" disabled>Select a course</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>{c.title}</option>
+          <Field label="Class">
+            <Select name="classId" required defaultValue={classes.length === 1 ? classes[0].value : ""}>
+              <option value="" disabled>Select a class</option>
+              {classes.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
               ))}
             </Select>
           </Field>
@@ -95,13 +101,13 @@ export default async function TeacherAssignmentsPage({
 
       <Card>
         <CardHeader title="All assignments" subtitle={`${assignments.length} assignment${assignments.length === 1 ? "" : "s"}`} />
-        <Table head={["Title", "Course", "Marks", "Deadline", "Files", "Submissions", "Status", "Actions"]}>
+        <Table head={["Title", "Class", "Marks", "Deadline", "Files", "Submissions", "Status", "Actions"]}>
           {assignments.map((a) => (
             <tr key={a.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
                 <Link href={`/teacher/assignments/${a.id}`} className="font-medium text-slate-800 hover:text-brand-600">{a.title}</Link>
               </td>
-              <td className="px-4 py-3 text-slate-600">{a.course.title}</td>
+              <td className="px-4 py-3 text-slate-600">{classLabel(a)}</td>
               <td className="px-4 py-3 text-slate-600">{a.marks}</td>
               <td className="px-4 py-3 text-slate-600">{a.dueDate ? formatDate(a.dueDate) : "—"}</td>
               <td className="px-4 py-3 text-slate-600">{a._count.attachments}</td>
@@ -109,13 +115,13 @@ export default async function TeacherAssignmentsPage({
               <td className="px-4 py-3"><Badge tone={a.status === "ASSIGNED" ? "green" : "gray"}>{a.status}</Badge></td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <ConfirmDelete
+                  {mayEdit(scope, a) && <ConfirmDelete
                     action={deleteAssignment}
                     message={`Delete assignment "${a.title}"?`}
                     fields={<input type="hidden" name="id" value={a.id} />}
                   >
                     <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>
+                  </ConfirmDelete>}
                   {a._count.submissions > 0 && (
                     <Link
                       href={`/teacher/assignments/${a.id}/submissions`}

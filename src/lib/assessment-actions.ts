@@ -8,24 +8,27 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { sessionFor } from "@/lib/auth";
 import { parseDateInput } from "@/lib/utils";
-import { ASSESSMENT_TYPES, assessmentsPath, manageableCourses } from "@/lib/assessments";
+import { ASSESSMENT_TYPES, assessmentAccess, assessmentsPath, editsAssessment, opensAssessment, readAssessmentClass, sheetWhere } from "@/lib/assessments";
 
 const MAX_TOTAL = 10_000;
 
 async function requireManager() {
   const user = await sessionFor("tests");
   if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) redirect("/login");
-  const courses = (await manageableCourses(user)) ?? [];
-  return { user, base: assessmentsPath(user.role), courseIds: new Set(courses.map((c) => c.id)) };
+  const acc = (await assessmentAccess(user))!;
+  return { user, acc, base: assessmentsPath(user.role) };
 }
 
-/** Loads an assessment the current user may manage, or sends them back to the list. */
-async function ownedAssessment(id: string) {
+/**
+ * Loads an assessment the current user may open (to enter marks), or sends them back to the list.
+ * With edit, only one they may change: the office, the batch's teacher, or the teacher who made it for all batches.
+ */
+async function ownedAssessment(id: string, edit = false) {
   const ctx = await requireManager();
   const assessment = id
-    ? await prisma.assessment.findUnique({ where: { id }, select: { id: true, courseId: true, totalMarks: true } })
+    ? await prisma.assessment.findUnique({ where: { id }, select: { id: true, courseId: true, batchId: true, createdById: true, totalMarks: true } })
     : null;
-  if (!assessment || !ctx.courseIds.has(assessment.courseId)) redirect(`${ctx.base}?error=notfound`);
+  if (!assessment || !opensAssessment(ctx.acc, assessment) || (edit && !editsAssessment(ctx.acc, assessment))) redirect(`${ctx.base}?error=notfound`);
   return { ...ctx, assessment };
 }
 
@@ -47,10 +50,12 @@ function readFields(formData: FormData) {
 }
 
 async function createAssessment__impl(formData: FormData) {
-  const { user, base, courseIds } = await requireManager();
-  const courseId = String(formData.get("courseId") ?? "");
+  const { user, acc, base } = await requireManager();
   const f = readFields(formData);
-  if (!f.valid || !courseIds.has(courseId)) redirect(`${base}?error=required`);
+  // A class this user may use: a teacher's batch, or for the office also a whole course.
+  const cls = await readAssessmentClass(acc, String(formData.get("classId") ?? ""));
+  if (!f.valid || !cls) redirect(`${base}?error=required`);
+  const { courseId, batchId } = cls;
 
   const created = await prisma.assessment.create({
     data: {
@@ -58,6 +63,7 @@ async function createAssessment__impl(formData: FormData) {
       type: f.type,
       description: f.description || null,
       courseId,
+      batchId,
       totalMarks: f.totalMarks,
       date: parseDateInput(f.date),
       createdById: user.id,
@@ -71,7 +77,7 @@ async function createAssessment__impl(formData: FormData) {
 
 async function updateAssessment__impl(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const { base, assessment } = await ownedAssessment(id);
+  const { base, assessment } = await ownedAssessment(id, true);
   const f = readFields(formData);
   if (!f.valid) redirect(`${base}/${id}?error=required`);
 
@@ -105,16 +111,16 @@ async function updateAssessment__impl(formData: FormData) {
  */
 async function saveAssessmentMarks__impl(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const { base, assessment } = await ownedAssessment(id);
+  const { acc, base, assessment } = await ownedAssessment(id);
 
   const studentIds = Array.from(
     new Set(formData.getAll("studentId").map((v) => String(v)).filter(Boolean)),
   );
-  // Only students of this course (who are not dropout/passout) can be marked.
+  // Only students on this marks sheet: of the course (or the batch), and for a teacher only their own.
   const allowed = new Set(
     (
       await prisma.student.findMany({
-        where: { id: { in: studentIds }, courseId: assessment.courseId },
+        where: { AND: [{ id: { in: studentIds } }, await sheetWhere(acc, assessment, studentIds)] },
         select: { id: true },
       })
     ).map((s) => s.id),
@@ -174,7 +180,7 @@ async function saveAssessmentMarks__impl(formData: FormData) {
 
 async function deleteAssessment__impl(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const { base, assessment } = await ownedAssessment(id);
+  const { base, assessment } = await ownedAssessment(id, true);
   await prisma.assessment.delete({ where: { id: assessment.id } });
   revalidatePath(base);
   revalidatePath("/student/assessments");

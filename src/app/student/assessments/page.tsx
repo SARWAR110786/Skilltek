@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getStudentProfile } from "@/lib/guard";
+import { studentWork, workOf } from "@/lib/batches";
 import { Badge, Card, CardHeader, PageHeader, StatCard, Table } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
 import { MARK_STATUS_LABEL, percentOf } from "@/lib/assessments";
@@ -19,11 +20,12 @@ export default async function StudentAssessmentsPage() {
     );
   }
 
-  // Assessments of the student's course, plus any older result of theirs.
+  // Assessments of the student's batches and courses, plus any older result of theirs.
+  const scope = await studentWork(student);
   const assessments = await prisma.assessment.findMany({
     where: {
       OR: [
-        ...(student.courseId ? [{ courseId: student.courseId }] : []),
+        ...workOf(scope).OR,
         { marks: { some: { studentId: student.id } } },
       ],
     },

@@ -1,7 +1,7 @@
 import { payableAmount } from "@/lib/challan";
 import { monthlyPerformance } from "@/lib/performance";
 import { prisma } from "@/lib/prisma";
-import { daysPercent, monthReport, resultText, sumOf, WORDS, type Pupil } from "@/lib/reports";
+import { daysPercent, monthReport, readClass, resultText, sumOf, WORDS, type Pupil } from "@/lib/reports";
 import { formatCurrency, formatDate, parseDateInput } from "@/lib/utils";
 
 export type StudentReport = Pupil & {
@@ -10,13 +10,15 @@ export type StudentReport = Pupil & {
 };
 
 /** The report of one student, or of everybody in a class. With `fees` it also has the fee of the month. */
-export async function studentReports(year: number, month: number, who: { student?: string; course?: string }, fees: boolean): Promise<StudentReport[]> {
+export async function studentReports(year: number, month: number, who: { student?: string; course?: string; batch?: string }, fees: boolean): Promise<StudentReport[]> {
   const only = who.student ? await prisma.student.findUnique({ where: { id: who.student }, select: { courseId: true } }) : null;
-  const course = who.student ? only?.courseId : who.course;
+  // The class may be one batch (from the report filter or the PDF address).
+  const cls = who.student || who.batch ? { course: who.course, batch: who.batch } : await readClass(who.course);
+  const course = who.student ? only?.courseId : cls.course, batch = who.student ? undefined : cls.batch;
   if (who.student && !course) return [];
   const [m, ranked, challans] = await Promise.all([
-    monthReport(year, month, { course: course ?? undefined, kinds: ["attendance", "assignments", "assessments", "quizzes"] }), monthlyPerformance(year, month),
-    fees ? prisma.challan.findMany({ where: { feeYear: year, feeMonth: month, ...(who.student ? { studentId: who.student } : course ? { student: { courseId: course } } : {}) } }) : [],
+    monthReport(year, month, { course: course ?? undefined, batch, kinds: ["attendance", "assignments", "assessments", "quizzes"] }), monthlyPerformance(year, month),
+    fees ? prisma.challan.findMany({ where: { feeYear: year, feeMonth: month, ...(who.student ? { studentId: who.student } : batch ? { OR: [{ batchId: batch }, { batchId: null, student: { courseId: course } }] } : course ? { student: { courseId: course } } : {}) } }) : [],
   ]);
   return m.pupils.filter((p) => !who.student || p.id === who.student).map((p) => {
     const d = m.days.get(p.id)!, own = ranked.filter((r) => r.courseId === p.courseId), at = own.findIndex((r) => r.studentId === p.id), mine = m.work.filter((w) => w.results.has(p.id)), bills = challans.filter((c) => c.studentId === p.id);

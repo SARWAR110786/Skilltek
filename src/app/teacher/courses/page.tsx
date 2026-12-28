@@ -1,51 +1,55 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { requireUser } from "@/lib/guard";
+import { teacherScope, whenText } from "@/lib/batches";
 import { Badge, Card, CardHeader, PageHeader, Table } from "@/components/ui";
 
-async function getCourses(courseIds: string[]) {
-  await connection();
-  return prisma.course.findMany({
-    where: { id: { in: courseIds } },
-    orderBy: { title: "asc" },
-    include: { _count: { select: { students: true } } },
-  });
-}
-
+/** The teacher's own batches: time, room and seats. They see these, the office changes them. */
 export default async function TeacherCoursesPage() {
+  await connection();
   const user = await requireUser("TEACHER");
-  const teacher = await getTeacherProfile(user.id);
-  const courseIds = teacher?.courses.map((c) => c.id) ?? [];
-  const courses = await getCourses(courseIds);
+  const scope = await teacherScope(user.id);
+  const counts = new Map(
+    (
+      await prisma.batchStudent.groupBy({ by: ["batchId"], where: { batchId: { in: scope.batchIds }, leftAt: null }, _count: { _all: true } })
+    ).map((r) => [r.batchId, r._count._all]),
+  );
 
   return (
     <div>
-      <PageHeader title="Courses" subtitle={`${courses.length} course${courses.length === 1 ? "" : "s"} assigned to you`} />
+      <PageHeader title="My batches" subtitle={`${scope.batches.length} batch${scope.batches.length === 1 ? "" : "es"} assigned to you`} />
 
       <Card>
-        <CardHeader title="Courses" />
-        <Table head={["Course", "Duration", "Students", "Actions"]}>
-          {courses.map((c) => (
-            <tr key={c.id} className="hover:bg-slate-50">
-              <td className="px-4 py-3">
-                <p className="font-medium text-slate-800">{c.title}</p>
-                <p className="line-clamp-1 text-sm text-slate-500">{c.description ?? "—"}</p>
-              </td>
-              <td className="px-4 py-3 text-slate-600">{c.durationMonths} mo</td>
-              <td className="px-4 py-3"><Badge tone="brand">{c._count.students}</Badge></td>
-              <td className="px-4 py-3">
-                <Link
-                  href={`/teacher/students?course=${c.id}`}
-                  className="btn-row"
-                >
-                  View students
-                </Link>
-              </td>
-            </tr>
-          ))}
-          {courses.length === 0 && (
-            <tr><td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">No courses assigned yet.</td></tr>
+        <CardHeader title="Batches" subtitle="Days, time, room and seats are set by the office" />
+        <Table head={["Batch", "Days and time", "Room", "Students", "Actions"]}>
+          {scope.batches.map((b) => {
+            const n = counts.get(b.id) ?? 0;
+            return (
+              <tr key={b.id} className="hover:bg-slate-50">
+                <td className="px-4 py-3">
+                  <p className="font-medium text-slate-800">{b.course.title}</p>
+                  <p className="text-sm text-slate-500">
+                    {b.name}
+                    {b.completed && <span className="ml-2"><Badge tone="gray">Completed</Badge></span>}
+                  </p>
+                </td>
+                <td className="px-4 py-3 text-slate-600">{whenText(b)}</td>
+                <td className="px-4 py-3 text-slate-600">{b.room || "—"}</td>
+                <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700">
+                  {n}
+                  {b.seats ? <span className="text-slate-500"> of {b.seats} seats</span> : null}
+                </td>
+                <td className="px-4 py-3">
+                  <Link href={`/teacher/students?batch=${b.id}`} className="btn-row">
+                    View students
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
+          {scope.batches.length === 0 && (
+            <tr><td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">No batch assigned yet.</td></tr>
           )}
         </Table>
       </Card>

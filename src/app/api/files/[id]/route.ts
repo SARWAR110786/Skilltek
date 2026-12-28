@@ -1,3 +1,4 @@
+import { sees, studentWork, teacherSeesResult } from "@/lib/batches";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sessionFor } from "@/lib/auth";
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       include: {
         submission: {
           include: {
-            assignment: { select: { teacherId: true, courseId: true, status: true } },
+            assignment: { select: { teacherId: true, courseId: true, batchId: true, status: true } },
           },
         },
       },
@@ -40,8 +41,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       const a = found.submission.assignment;
       if (user.role === "ADMIN") allowed = true;
       else if (user.role === "TEACHER") {
+        // Work of the teacher's batch, or their own student's work made for all batches.
         const teacher = await getTeacherProfile(user.id);
-        allowed = teacher?.id === a.teacherId;
+        allowed = Boolean(teacher && (await teacherSeesResult(teacher.scope, a, found.submission.studentId)));
       } else if (user.role === "STUDENT") {
         const student = await getStudentProfile(user.id);
         allowed = student?.id === found.submission.studentId;
@@ -50,7 +52,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   } else {
     const found = await prisma.assignmentAttachment.findUnique({
       where: { id },
-      include: { assignment: { select: { teacherId: true, courseId: true, status: true } } },
+      include: { assignment: { select: { teacherId: true, courseId: true, batchId: true, status: true } } },
     });
     if (found) {
       file = found;
@@ -58,10 +60,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       if (user.role === "ADMIN") allowed = true;
       else if (user.role === "TEACHER") {
         const teacher = await getTeacherProfile(user.id);
-        allowed = teacher?.id === a.teacherId;
+        allowed = Boolean(teacher && sees(teacher.scope, a));
       } else if (user.role === "STUDENT") {
         const student = await getStudentProfile(user.id);
-        allowed = a.status === "ASSIGNED" && student?.courseId === a.courseId;
+        allowed = a.status === "ASSIGNED" && Boolean(student && sees(await studentWork(student), a));
       }
     }
   }

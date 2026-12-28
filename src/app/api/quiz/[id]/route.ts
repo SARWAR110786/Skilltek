@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { EXTRA_SECONDS, quizOf, secondsLeft, studentInQuiz } from "@/lib/quiz";
+import { EXTRA_SECONDS, quizOf, secondsLeft, studentInQuiz , quizIsFor } from "@/lib/quiz";
 
 type Answers = Record<string, string>;
 const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -21,7 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (text.length > 60_000) return reply({ error: "Wrong request." }, 413);
     const body = JSON.parse(text || "{}") as { do?: string; answers?: Answers; leaves?: number; violated?: boolean };
     const [quiz, student] = await Promise.all([quizOf(id), studentInQuiz(user.id, id)]);
-    if (!quiz || !student || quiz.status !== "ASSIGNED" || quiz.courseId !== student.courseId) return reply({ error: "This quiz is not open for you any more. Please tell your teacher." }, 404);
+    if (!quiz || !student || quiz.status !== "ASSIGNED" || !quizIsFor(quiz, student)) return reply({ error: "This quiz is not open for you any more. Please tell your teacher." }, 404);
 
     const result = (a: { score: number; total: number; violated: boolean }) => reply({ result: { score: a.score, total: a.total, violated: a.violated } });
     if (student.quizAttempts[0]) return result(student.quizAttempts[0]);

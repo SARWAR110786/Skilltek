@@ -1,3 +1,5 @@
+import { getSession } from "@/lib/auth";
+import { OPEN_COURSE } from "@/lib/batches";
 import { requireUser } from "@/lib/guard";
 import { ImportPanel } from "@/components/import-panel";
 import { AskButton } from "@/components/ask";
@@ -31,6 +33,8 @@ async function getData() {
   await connection();
   const [courses, teachers] = await Promise.all([
     prisma.course.findMany({
+      // Courses joined into another are hidden: they live on as batches there.
+      where: OPEN_COURSE,
       orderBy: { createdAt: "desc" },
       include: {
         teacher: { include: { user: true } },
@@ -65,6 +69,7 @@ export default async function CoursesPage({
   }>;
 }) {
   await requireUser("ADMIN", "courses");
+  const owner = (await getSession())?.role === "ADMIN";
   const { courses, teachers } = await getData();
   const sp = await searchParams;
   const error = sp.error ? ERRORS[sp.error] : null;
@@ -83,6 +88,7 @@ export default async function CoursesPage({
         </div>
       </AddPanel>
             <ImportPanel kind="courses" />
+            {owner && <Link href="/admin/courses/join" className="btn-row min-h-11">Join courses</Link>}
             <AddPanel title="Add a course" label="Add course" notice={error && <Alert tone="error">{error}</Alert>} subtitle="The course code for roll numbers is set automatically" id="add" open={Boolean(error) && sp.error !== "inuse"}>
           <form action={createCourse} className="grid gap-4 sm:grid-cols-2">
             <Field label="Title" required>

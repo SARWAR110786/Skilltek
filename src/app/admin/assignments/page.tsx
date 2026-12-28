@@ -1,3 +1,5 @@
+import { OPEN_COURSE } from "@/lib/batches";
+import { classLabel } from "@/lib/work-class";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Download } from "lucide-react";
@@ -13,13 +15,15 @@ async function getData() {
   await connection();
   const [courses, assignments] = await Promise.all([
     prisma.course.findMany({
+      where: OPEN_COURSE,
       orderBy: { title: "asc" },
       include: { _count: { select: { students: true } } },
     }),
     prisma.assignment.findMany({
       orderBy: { createdAt: "desc" },
       include: {
-        course: { select: { id: true, title: true } },
+        course: { select: { id: true, title: true, _count: { select: { batches: true } } } },
+        batch: { select: { name: true } },
         teacher: { include: { user: { select: { name: true } } } },
         _count: { select: { submissions: true, attachments: true } },
       },
@@ -96,7 +100,7 @@ export default async function AdminAssignmentsPage({
           subtitle="Click an assignment to view instructions and submissions"
           action={<CourseFilterSelect courses={courses.map((c) => ({ id: c.id, title: `${c.title} (${c._count.students})` }))} value={courseFilter} />}
         />
-        <Table head={["Assignment", "Course", "Teacher", "Marks", "Deadline", "Submissions", "Status"]}>
+        <Table head={["Assignment", "Class", "Teacher", "Marks", "Deadline", "Submissions", "Status"]}>
           {visible.map((a) => (
             <tr key={a.id} className={cn("hover:bg-slate-50", sp.assignment === a.id && "bg-brand-50")}>
               <td className="px-4 py-3">
@@ -108,7 +112,7 @@ export default async function AdminAssignmentsPage({
                 </Link>
                 {sp.assignment === a.id && <span className="block text-sm text-brand-600">Details are below</span>}
               </td>
-              <td className="px-4 py-3 text-slate-600">{a.course.title}</td>
+              <td className="px-4 py-3 text-slate-600">{classLabel(a)}</td>
               <td className="px-4 py-3 text-slate-600">{a.teacher.user.name}</td>
               <td className="px-4 py-3 text-slate-600">{a.marks}</td>
               <td className="px-4 py-3 text-slate-600">{a.dueDate ? formatDate(a.dueDate) : "—"}</td>

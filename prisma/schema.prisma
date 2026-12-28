@@ -110,7 +110,8 @@ model Course {
   quizzes       Quiz[]
   assignments   Assignment[]
   assessments   Assessment[]
-  batches       Batch[]
+  batches       Batch[] @relation("CourseBatches")
+  joinedBatches Batch[] @relation("JoinedBatches")
 }
 
 model Teacher {
@@ -340,8 +341,11 @@ model Notice {
   pinned      Boolean      @default(false)
   createdById String?
   createdAt   DateTime     @default(now())
+  /// Only for one batch (its students and its teacher). Empty: everyone
+  batchId     String?
 
   createdBy User? @relation("NoticeCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  batch     Batch? @relation(fields: [batchId], references: [id], onDelete: Restrict)
 }
 
 // Student success stories shown on /testimonials. Videos live on YouTube;
@@ -715,7 +719,14 @@ model Batch {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
-  course      Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  /// Set when this batch came from another course by "Join courses": the old course, hidden while joined
+  joinedFromId String?
+  joinedAt     DateTime?
+  /// What the join moved besides the batch (quiz bank, enquiries), so Undo can put it back
+  joinUndo     Json?
+
+  course      Course         @relation("CourseBatches", fields: [courseId], references: [id], onDelete: Restrict)
+  joinedFrom  Course?        @relation("JoinedBatches", fields: [joinedFromId], references: [id], onDelete: Restrict)
   students    BatchStudent[]
   teachers    BatchTeacher[]
   attendance  Attendance[]
@@ -723,6 +734,7 @@ model Batch {
   assignments Assignment[]
   assessments Assessment[]
   challans    Challan[]
+  notices     Notice[]
 
   @@index([courseId])
 }

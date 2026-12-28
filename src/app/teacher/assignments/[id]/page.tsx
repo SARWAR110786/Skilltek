@@ -8,6 +8,8 @@ import { connection } from "next/server";
 import { ArrowLeft, CheckCircle2, Download, Eye, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { NO_SCOPE, mayEdit, scopeStudentIds } from "@/lib/batches";
+import { classOptions, classValue } from "@/lib/work-class";
 import {
   Alert,
   Badge,
@@ -39,6 +41,7 @@ async function getData(id: string, courseIds: string[]) {
       where: { id },
       include: {
         course: true,
+        batch: { select: { name: true } },
         attachments: { orderBy: { createdAt: "asc" } },
         submissions: {
           include: { student: { include: { user: true } }, files: true },
@@ -66,7 +69,13 @@ export default async function TeacherAssignmentDetailPage({
   const courseIds = teacher?.courses.map((c) => c.id) ?? [];
   const { assignment, courses } = await getData(id, courseIds);
 
-  if (!assignment || assignment.teacherId !== teacherId) notFound();
+  const scope = teacher?.scope ?? NO_SCOPE;
+  // Open only for work of this teacher's batches, or made for all batches of their course.
+  if (!assignment || !(assignment.batchId ? scope.batchIds.includes(assignment.batchId) : scope.courseIds.includes(assignment.courseId))) notFound();
+  const canEdit = mayEdit(scope, assignment);
+  const mine = assignment.batchId ? null : new Set(await scopeStudentIds(scope, assignment.courseId));
+  const submissions = mine ? assignment.submissions.filter((s) => mine.has(s.studentId)) : assignment.submissions;
+  const classes = classOptions(scope.batches, { batchId: assignment.batchId, courseId: assignment.courseId, courseTitle: assignment.course.title });
 
   return (
     <div>
@@ -75,8 +84,8 @@ export default async function TeacherAssignmentDetailPage({
       </Link>
       <PageHeader
         title={assignment.title}
-        subtitle={`${assignment.course.title}, ${assignment.marks} marks${assignment.dueDate ? `, due ${formatDate(assignment.dueDate)}` : ""}`}
-        action={
+        subtitle={`${assignment.batch ? `${assignment.course.title}, ${assignment.batch.name}` : `${assignment.course.title}, all batches`}, ${assignment.marks} marks${assignment.dueDate ? `, due ${formatDate(assignment.dueDate)}` : ""}`}
+        action={canEdit &&
           <div className="flex items-center gap-2">
             <form action={toggleAssignmentStatus}>
               <input type="hidden" name="id" value={assignment.id} />
@@ -93,16 +102,16 @@ export default async function TeacherAssignmentDetailPage({
 
       {sp.created && <Alert tone="success">Assignment created.</Alert>}
       {sp.updated && <Alert tone="success">Assignment updated.</Alert>}
-      {sp.error === "required" && <Alert tone="error">Please provide a title and a valid course.</Alert>}
+      {sp.error === "required" && <Alert tone="error">Please provide a title and choose one of your classes.</Alert>}
       {sp.error && UPLOAD_ERROR_TEXT[sp.error] && <Alert tone="error">{UPLOAD_ERROR_TEXT[sp.error]}</Alert>}
 
       <div className="mb-6"><Badge tone={assignment.status === "ASSIGNED" ? "green" : "gray"}>{assignment.status}</Badge></div>
 
       <div className="mb-6">
           <Card>
-            <CardHeader title="Submissions" subtitle={`${assignment.submissions.length} submitted`} />
+            <CardHeader title="Submissions" subtitle={`${submissions.length} submitted`} />
             <Table wide head={["Student", "Files", "Marks", "Submitted"]}>
-              {assignment.submissions.map((s) => (
+              {submissions.map((s) => (
                 <tr key={s.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <p className="font-medium text-slate-800">{s.student.user.name}</p>
@@ -152,7 +161,7 @@ export default async function TeacherAssignmentDetailPage({
                   <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(s.submittedAt)}</td>
                 </tr>
               ))}
-              {assignment.submissions.length === 0 && (
+              {submissions.length === 0 && (
                 <tr><td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">No submissions yet.</td></tr>
               )}
             </Table>
@@ -160,16 +169,16 @@ export default async function TeacherAssignmentDetailPage({
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Card>
+        {canEdit ? <Card>
           <CardHeader title="Edit assignment" />
           <form action={updateAssignment} className="grid gap-4 p-5">
             <input type="hidden" name="id" value={assignment.id} />
             <Field label="Title"><Input name="title" defaultValue={assignment.title} required /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Course">
-                <Select name="courseId" defaultValue={assignment.courseId} required>
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id}>{c.title}</option>
+              <Field label="Class">
+                <Select name="classId" defaultValue={classValue(assignment)} required>
+                  {classes.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </Select>
               </Field>
@@ -195,7 +204,7 @@ export default async function TeacherAssignmentDetailPage({
             </Field>
             <AskButton ask="Save these changes?" yes="Yes, save" review><CheckCircle2 className="h-4 w-4" /> Save changes</AskButton>
           </form>
-        </Card>
+        </Card> : <Card><CardHeader title="Made for all batches" subtitle="Another teacher or the office made this assignment. You see and mark your own students' work." /></Card>}
 
         <div className="space-y-6">
           <Card>
@@ -211,9 +220,9 @@ export default async function TeacherAssignmentDetailPage({
                     <a href={`/api/files/${f.id}?kind=attachment`} className="btn-row w-10 px-0" aria-label="Download">
                       <Download className="h-4 w-4" />
                     </a>
-                    <ConfirmDelete action={deleteAssignmentAttachment} message={`Delete the file "${f.fileName}"? Students will not see it any more.`} fields={<input type="hidden" name="id" value={f.id} />}>
+                    {canEdit && <ConfirmDelete action={deleteAssignmentAttachment} message={`Delete the file "${f.fileName}"? Students will not see it any more.`} fields={<input type="hidden" name="id" value={f.id} />}>
                       <Trash2 className="h-4 w-4" />
-                    </ConfirmDelete>
+                    </ConfirmDelete>}
                   </div>
                 </li>
               ))}

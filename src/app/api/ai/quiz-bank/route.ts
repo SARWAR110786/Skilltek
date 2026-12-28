@@ -1,3 +1,4 @@
+import { teacherScope } from "@/lib/batches";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sessionFor } from "@/lib/auth";
@@ -42,12 +43,13 @@ export async function POST(req: Request) {
 
   const course = await prisma.course.findUnique({
     where: { id: body.courseId },
-    select: { id: true, teacherId: true },
+    select: { id: true },
   });
   if (!course) {
     return NextResponse.json({ error: "Course not found." }, { status: 404 });
   }
-  if (session.role === "TEACHER" && course.teacherId !== teacher.id) {
+  // A teacher saves questions only for a course of their own batches.
+  if (session.role === "TEACHER" && !(await teacherScope(session.id)).courseIds.includes(course.id)) {
     return NextResponse.json({ error: "Not assigned to this course." }, { status: 403 });
   }
 

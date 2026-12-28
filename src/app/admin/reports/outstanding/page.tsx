@@ -6,16 +6,18 @@ import { ReportTabs } from "@/components/report-tabs";
 import { Badge, Button, Card, CardHeader, PageHeader, Select, StatCard, Table } from "@/components/ui";
 import { requireUser } from "@/lib/guard";
 import { outstanding } from "@/lib/outstanding";
+import { readClass, reportClasses } from "@/lib/reports";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export default async function OutstandingReport({ searchParams }: { searchParams: Promise<{ course?: string; late?: string }> }) {
   await connection();
   await requireUser("ADMIN", "fees");
-  const sp = await searchParams, courses = await prisma.course.findMany({ select: { id: true, title: true }, orderBy: { title: "asc" } });
-  const course = courses.some((c) => c.id === sp.course) ? sp.course! : "", onlyLate = sp.late === "1";
-  const all = await outstanding(course), rows = onlyLate ? all.rows.filter((r) => r.late > 0) : all.rows;
-  const q = new URLSearchParams({ ...(course ? { course } : {}), ...(onlyLate ? { late: "1" } : {}) }).toString(), title = courses.find((c) => c.id === course)?.title ?? "All courses";
+  const sp = await searchParams, courses = await reportClasses();
+  // ?course= a course, or one batch of a course with more than one.
+  const course = courses.some((c) => c.id === sp.course) ? sp.course! : "", onlyLate = sp.late === "1", cls = await readClass(course);
+  const all = await outstanding(cls.course ?? "", cls.batch), rows = onlyLate ? all.rows.filter((r) => r.late > 0) : all.rows;
+  const q = new URLSearchParams({ ...(course ? { course } : {}), ...(onlyLate ? { late: "1" } : {}) }).toString(), title = cls.title ?? "All courses";
   const cell = "px-4 py-3 align-top";
   return (
     <div>

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getStudentProfile } from "@/lib/guard";
+import { sees, studentWork } from "@/lib/batches";
 import { cleanLink } from "@/lib/links";
 import { readUploadedFiles } from "@/lib/uploads";
 
@@ -17,7 +18,7 @@ async function submitAssignment__impl(formData: FormData) {
   if (!student || !assignmentId) redirect("/student/assignments");
 
   const assignment = await prisma.assignment.findUnique({ where: { id: assignmentId } });
-  if (!assignment || assignment.status !== "ASSIGNED" || assignment.courseId !== student.courseId) {
+  if (!assignment || assignment.status !== "ASSIGNED" || !sees(await studentWork(student), assignment)) {
     redirect("/student/assignments");
   }
 

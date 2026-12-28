@@ -1,5 +1,5 @@
 import { CourseBatchSelect } from "@/components/course-batch-select";
-import { batchChoices } from "@/lib/batches";
+import { OPEN_COURSE, batchChoices } from "@/lib/batches";
 import { requireUser } from "@/lib/guard";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
@@ -69,7 +69,7 @@ async function getData(courseId?: string, search?: string) {
         course: { include: { teacher: { include: { user: true } } } },
       },
     }),
-    prisma.course.findMany({ orderBy: { title: "asc" } }),
+    prisma.course.findMany({ where: OPEN_COURSE, orderBy: { title: "asc" } }),
   ]);
   return { students, courses, choices: await batchChoices() };
 }

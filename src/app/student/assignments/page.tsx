@@ -3,13 +3,16 @@ import { connection } from "next/server";
 import { CalendarClock, Paperclip } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getStudentProfile } from "@/lib/guard";
+import { studentWork, workOf } from "@/lib/batches";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
 
-async function getAssignments(courseId: string, studentId: string) {
+async function getAssignments(student: { id: string; courseId: string | null }) {
+  const studentId = student.id;
+  const scope = await studentWork(student);
   await connection();
   return prisma.assignment.findMany({
-    where: { status: "ASSIGNED", courseId },
+    where: { status: "ASSIGNED", ...workOf(scope) },
     include: {
       teacher: { include: { user: true } },
       _count: { select: { attachments: true } },
@@ -32,7 +35,7 @@ export default async function StudentAssignmentsPage() {
     );
   }
 
-  const assignments = await getAssignments(student.courseId, student.id);
+  const assignments = await getAssignments(student);
 
   return (
     <div>

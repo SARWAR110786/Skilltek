@@ -9,7 +9,7 @@ import { cell, choice, Empty, Files, ReportHead, type Search } from "./parts";
 export async function WorkPage({ kind, sp }: { kind: WorkKind; sp: Search }) {
   await connection();
   await requireUser("ADMIN", "tests");
-  const c = await choice(sp), w = WORDS[kind], { pupils, work } = await monthReport(c.year, c.month, { course: c.course, kinds: [kind] });
+  const c = await choice(sp), w = WORDS[kind], { pupils, work } = await monthReport(c.year, c.month, { course: c.course, batch: c.batch || undefined, kinds: [kind] });
   const items = work.map((x) => ({ ...x, sum: workSum(x) })), rows = pupils.map((p) => ({ ...p, sum: sumOf(work, p.id) })).filter((r) => r.sum.given > 0);
   const known = rows.filter((r) => r.sum.percent != null), average = known.length ? Math.round((known.reduce((n, r) => n + r.sum.percent!, 0) / known.length) * 10) / 10 : null, total = (k: "done" | "missing" | "waiting") => items.reduce((n, x) => n + x.sum[k], 0);
   return (

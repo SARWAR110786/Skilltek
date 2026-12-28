@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getExportAuth, csvResponse, pdfResponse, type Cell } from "@/lib/export";
 import { studentStatusLabel } from "@/lib/student-status";
+import { teacherScope } from "@/lib/batches";
 
 export async function GET(req: NextRequest) {
   const user = await getExportAuth("students");
@@ -13,17 +14,13 @@ export async function GET(req: NextRequest) {
 
   let where: Record<string, unknown> = {};
   if (user.role === "TEACHER") {
-    const teacher = await prisma.teacher.findUnique({
-      where: { userId: user.id },
-      include: { courses: { select: { id: true } } },
-    });
-    const ids = teacher?.courses.map((c) => c.id) ?? [];
-    if (courseParam && !ids.includes(courseParam)) {
+    // Only the students of the teacher's own batches, never the rest of a course.
+    const scope = await teacherScope(user.id);
+    if (courseParam && !scope.courseIds.includes(courseParam)) {
       return new Response("Forbidden", { status: 403 });
     }
-    where = courseParam
-      ? { courseId: courseParam }
-      : { courseId: { in: ids.length ? ids : ["__none__"] } };
+    const batchIds = scope.batches.filter((b) => !courseParam || b.courseId === courseParam).map((b) => b.id);
+    where = { batches: { some: { batchId: { in: batchIds.length ? batchIds : ["__none__"] }, leftAt: null } } };
   } else if (courseParam) {
     where = { courseId: courseParam };
   }

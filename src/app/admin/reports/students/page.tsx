@@ -12,11 +12,11 @@ export default async function StudentsReport({ searchParams }: { searchParams: P
   await connection();
   await requireUser("ADMIN", "students");
   const sp = await searchParams, c = await choice(sp), user = await getSession(), fees = Boolean(user && forArea(user, "fees").role === "ADMIN");
-  const month = `year=${c.year}&month=${c.month}`, rows = await studentReports(c.year, c.month, sp.student ? { student: sp.student } : { course: c.course }, fees), one = sp.student ? rows[0] : undefined;
+  const month = `year=${c.year}&month=${c.month}`, rows = await studentReports(c.year, c.month, sp.student ? { student: sp.student } : { course: c.course, batch: c.batch || undefined }, fees), one = sp.student ? rows[0] : undefined;
 
   if (one) return (
     <div>
-      <ReportHead path="/admin/reports/students" title={one.name} subtitle={`${one.roll}, ${one.course}${one.father ? `, father ${one.father}` : ""}`} c={{ ...c, course: c.course || one.courseId }} student={one.id}><a href={`/api/report/student?student=${one.id}&${month}`} target="_blank" rel="noreferrer" className="btn-row min-h-11">PDF</a><Link href={`/admin/reports/students?${month}&course=${one.courseId}`} className="btn-row min-h-11">Whole class</Link></ReportHead>
+      <ReportHead path="/admin/reports/students" title={one.name} subtitle={`${one.roll}, ${one.course}${one.father ? `, father ${one.father}` : ""}`} c={{ ...c, course: c.course || one.courseId, pick: c.pick || one.courseId }} student={one.id}><a href={`/api/report/student?student=${one.id}&${month}`} target="_blank" rel="noreferrer" className="btn-row min-h-11">PDF</a><Link href={`/admin/reports/students?${month}&course=${one.courseId}`} className="btn-row min-h-11">Whole class</Link></ReportHead>
       <div className="mb-5 grid grid-cols-2 xl:grid-cols-5">
         <StatCard label={`Result, ${c.label}`} value={percentText(one.overall)} hint={one.place || "Nothing to count this month"} />
         {one.parts.map((p) => <StatCard key={p.name} label={p.name} value={percentText(p.percent)} hint={p.note} />)}

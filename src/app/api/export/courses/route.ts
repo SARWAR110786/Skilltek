@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getExportAuth, csvResponse, pdfResponse, type Cell } from "@/lib/export";
 import { formatDate } from "@/lib/utils";
+import { teacherScope } from "@/lib/batches";
 
 export async function GET(req: NextRequest) {
   const user = await getExportAuth("courses");
@@ -11,11 +12,7 @@ export async function GET(req: NextRequest) {
 
   let where: Record<string, unknown> = {};
   if (user.role === "TEACHER") {
-    const teacher = await prisma.teacher.findUnique({
-      where: { userId: user.id },
-      include: { courses: { select: { id: true } } },
-    });
-    const ids = teacher?.courses.map((c) => c.id) ?? [];
+    const ids = (await teacherScope(user.id)).courseIds;
     where = { id: { in: ids.length ? ids : ["__none__"] } };
   }
 

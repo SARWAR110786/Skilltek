@@ -20,7 +20,13 @@ export function quizOf(id: string) {
 
 /** The student with the own start and result of one quiz, in one question to the database. */
 export const studentInQuiz = (userId: string, quizId: string) =>
-  prisma.student.findUnique({ where: { userId }, select: { id: true, courseId: true, quizAttempts: { where: { quizId } }, quizStarts: { where: { quizId } } } });
+  prisma.student.findUnique({ where: { userId }, select: { id: true, courseId: true, quizAttempts: { where: { quizId } }, quizStarts: { where: { quizId } }, batches: { where: { leftAt: null }, select: { batchId: true, batch: { select: { courseId: true } } } } } });
+
+/** A quiz is open to a student of its batch, or of its course when it is for all batches. */
+export function quizIsFor(quiz: { batchId: string | null; courseId: string }, student: { courseId: string | null; batches: { batchId: string; batch: { courseId: string } }[] }) {
+  if (quiz.batchId) return student.batches.some((b) => b.batchId === quiz.batchId);
+  return quiz.courseId === student.courseId || student.batches.some((b) => b.batch.courseId === quiz.courseId);
+}
 
 /** Answers may arrive a little late: when a class ends together, or when the internet was away for a moment. */
 export const EXTRA_SECONDS = 120;

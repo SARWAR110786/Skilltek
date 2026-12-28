@@ -105,7 +105,7 @@ async function deleteBatch__impl(f: FormData) {
 
 /** Locks the batch, so two people cannot take its last seat at the same moment. Returns how many are in it now. */
 async function seatsTaken(tx: Parameters<Parameters<typeof lockedTransaction>[0]>[0], batchId: string) {
-  await tx.$queryRaw`select id from "Batch" where id = ${batchId} for update`;
+  await tx.$queryRaw`select id from public."Batch" where id = ${batchId} for update`;
   return tx.batchStudent.count({ where: { batchId, leftAt: null } });
 }
 

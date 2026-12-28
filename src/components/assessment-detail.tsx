@@ -23,7 +23,10 @@ import { dateInputValue, formatDate } from "@/lib/utils";
 import {
   ASSESSMENT_TYPES,
   assessmentsPath,
-  manageableCourses,
+  assessmentAccess,
+  editsAssessment,
+  opensAssessment,
+  sheetWhere,
   percentOf,
 } from "@/lib/assessments";
 import {
@@ -50,27 +53,29 @@ export async function AssessmentDetail({
 }) {
   const role = user.role === "ADMIN" ? "ADMIN" : "TEACHER";
   const base = assessmentsPath(role);
-  const courses = (await manageableCourses(user)) ?? [];
+  const acc = await assessmentAccess(user);
 
-  const assessment = await prisma.assessment.findUnique({
+  const found = await prisma.assessment.findUnique({
     where: { id },
     include: {
       course: { select: { id: true, title: true } },
+      batch: { select: { name: true } },
       marks: true,
     },
   });
-  if (!assessment || !courses.some((c) => c.id === assessment.courseId)) notFound();
+  if (!acc || !found || !opensAssessment(acc, found)) notFound();
+  const canEdit = editsAssessment(acc, found);
 
-  const markedIds = assessment.marks.map((m) => m.studentId);
+  const allMarkedIds = found.marks.map((m) => m.studentId);
+  // The students on this sheet: the course (or the batch); a teacher sees only their own.
   const students = await prisma.student.findMany({
-    where: {
-      courseId: assessment.courseId,
-      // Current students, plus anyone who already has a result here.
-      OR: [{ exitReason: null }, { id: { in: markedIds } }],
-    },
+    where: await sheetWhere(acc, found, allMarkedIds),
     orderBy: { user: { name: "asc" } },
     select: { id: true, admissionNo: true, exitReason: true, user: { select: { name: true } } },
   });
+  // Counts and averages over the students this user can see.
+  const shown = new Set(students.map((s) => s.id));
+  const assessment = { ...found, marks: found.marks.filter((m) => shown.has(m.studentId)) };
   const byStudent = new Map(assessment.marks.map((m) => [m.studentId, m]));
 
   const marked = assessment.marks.filter((m) => m.status === "MARKED" && m.marks != null);
@@ -88,7 +93,7 @@ export async function AssessmentDetail({
       </Link>
       <PageHeader
         title={assessment.title}
-        subtitle={`${assessment.course.title}, ${assessment.type}, ${formatDate(assessment.date)}, Total ${assessment.totalMarks} marks`}
+        subtitle={`${assessment.course.title}${assessment.batch ? `, ${assessment.batch.name}` : ""}, ${assessment.type}, ${formatDate(assessment.date)}, Total ${assessment.totalMarks} marks`}
       />
 
       {sp.error && ERRORS[sp.error] && <Alert tone="error">{ERRORS[sp.error]}</Alert>}
@@ -204,7 +209,7 @@ export async function AssessmentDetail({
         )}
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      {canEdit && <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader title="Edit details" />
           <form action={updateAssessment} className="grid gap-4 p-5 md:grid-cols-2">
@@ -266,7 +271,7 @@ export async function AssessmentDetail({
             </ConfirmDelete>
           </div>
         </Card>
-      </div>
+      </div>}
     </div>
   );
 }

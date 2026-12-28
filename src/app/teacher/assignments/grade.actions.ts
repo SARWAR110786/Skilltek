@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser, getTeacherProfile } from "@/lib/guard";
+import { scopeStudentIds, teacherSeesResult } from "@/lib/batches";
 
 async function gradeSubmission__impl(formData: FormData) {
   const user = await requireUser("TEACHER");
@@ -15,9 +16,10 @@ async function gradeSubmission__impl(formData: FormData) {
   if (!teacher || !id) return;
   const submission = await prisma.assignmentSubmission.findUnique({
     where: { id },
-    include: { assignment: { select: { teacherId: true, marks: true } } },
+    include: { assignment: { select: { teacherId: true, marks: true, batchId: true, courseId: true } } },
   });
-  if (!submission || submission.assignment.teacherId !== teacher.id) return;
+  // Work of this teacher's batch, or their own student's work made for all batches.
+  if (!submission || !(await teacherSeesResult(teacher.scope, submission.assignment, submission.studentId))) return;
   // A blank box means "not graded yet" (Number("") would wrongly be 0), and
   // marks are whole numbers in the database, so round instead of failing.
   const raw = String(formData.get("marksObtained") ?? "").trim();
@@ -48,9 +50,11 @@ async function gradeSubmissionsBulk__impl(formData: FormData) {
 
   const assignment = await prisma.assignment.findUnique({
     where: { id: assignmentId },
-    select: { id: true, teacherId: true, marks: true },
+    select: { id: true, teacherId: true, marks: true, batchId: true, courseId: true },
   });
-  if (!assignment || assignment.teacherId !== teacher.id) return;
+  if (!assignment || !(assignment.batchId ? teacher.scope.batchIds.includes(assignment.batchId) : teacher.scope.courseIds.includes(assignment.courseId))) return;
+  // For work made for all batches, only this teacher's own students can be marked.
+  const mine = assignment.batchId ? null : new Set(await scopeStudentIds(teacher.scope, assignment.courseId));
 
   const updates: { id: string; marksObtained: number | null }[] = [];
   for (const [key, value] of formData.entries()) {
@@ -74,9 +78,9 @@ async function gradeSubmissionsBulk__impl(formData: FormData) {
   if (ids.length > 0) {
     const valid = await prisma.assignmentSubmission.findMany({
       where: { id: { in: ids }, assignmentId: assignment.id },
-      select: { id: true },
+      select: { id: true, studentId: true },
     });
-    const validIds = new Set(valid.map((v) => v.id));
+    const validIds = new Set(valid.filter((v) => !mine || mine.has(v.studentId)).map((v) => v.id));
     const safe = updates.filter((u) => validIds.has(u.id));
     if (safe.length > 0) {
       await prisma.$transaction(
