@@ -1,0 +1,53 @@
+name: Weekly database backup
+
+# Copies the whole portal database to a private Google Drive folder.
+# Setup and restore steps: BACKUP.md
+# This repository is PUBLIC: never upload the backup as an artifact and never
+# print rows, names or counts here. Logs can be read by anyone.
+
+on:
+  schedule:
+    # 18:17 UTC Sunday = 11:17 pm Sunday in Pakistan
+    - cron: "17 18 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      # Empty database used only to prove that the backup really restores.
+      check:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: check
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install PostgreSQL 17 tools and rclone
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq postgresql-common rclone
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -yq postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+
+      - name: Back up, test the copy, send to Google Drive
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          CHECK_DATABASE_URL: postgresql://postgres:check@localhost:5432/postgres
+        run: bash scripts/backup-database.sh
