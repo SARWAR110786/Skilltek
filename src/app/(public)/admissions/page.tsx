@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { SocialButtons } from "@/components/social-links";
 import { INSTITUTE } from "@/lib/institute";
 import { EnquiryForm } from "./EnquiryForm";
+import { batchChoices } from "@/lib/batches";
 
 export const metadata = {
   title: "Admission Form for IT Courses in Thatta | SkillTek Institute",
@@ -37,6 +38,8 @@ const NEXT = [
 
 export default async function AdmissionsPage() {
   const courses = await getCourses();
+  // Live seats, read after connection() above; the form still works without them.
+  const batches = await batchChoices().catch(() => []);
 
   return (
     <div>
@@ -52,7 +55,7 @@ export default async function AdmissionsPage() {
         <div className="grid overflow-hidden rounded-3xl bg-white shadow-[0_50px_100px_-40px_rgb(6_32_96/0.6)] ring-1 ring-slate-200 lg:grid-cols-[1.6fr_1fr]">
           <div id="apply" className="scroll-mt-28 p-5 sm:p-10 lg:p-12">
             <h2 id="apply-h" className="mb-7 text-[clamp(30px,3.2vw,42px)] text-slate-900">Your details</h2>
-            <div id="enquiry"><EnquiryForm courses={courses} /></div>
+            <div id="enquiry"><EnquiryForm courses={courses} batches={batches} /></div>
           </div>
           <aside id="contact" className="night on-dark scroll-mt-28 p-7 text-white sm:p-10 lg:p-12">
             <h2 className="text-3xl">What happens next</h2>

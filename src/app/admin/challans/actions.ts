@@ -61,8 +61,6 @@ async function createChallan__impl(formData: FormData) {
     const label = (labels[i] || "Fee").slice(0, 80);
     items.push({ label, amount });
   }
-  const amount = items.reduce((sum, it) => sum + it.amount, 0);
-
   const validMonth = Number.isInteger(feeMonth) && feeMonth >= 1 && feeMonth <= 12;
   const validYear = Number.isInteger(feeYear) && feeYear >= 2000 && feeYear <= 2100;
   if (
@@ -70,7 +68,7 @@ async function createChallan__impl(formData: FormData) {
     studentIds.length > MAX_BATCH ||
     !validMonth ||
     !validYear ||
-    items.length === 0 ||
+    (items.length === 0 && !(formData.get("useBatchFee") === "yes" && formData.get("batchId"))) ||
     items.length > 20 ||
     !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)
   ) {
@@ -96,7 +94,31 @@ async function createChallan__impl(formData: FormData) {
   }
   const skipped = studentIds.length - eligible.length;
 
-  const title = `${items.map((it) => it.label).join(", ")} - ${monthName(feeMonth - 1)} ${feeYear}`;
+  // Billing a batch: its students must be in it now, and the challan remembers the batch.
+  const batchId = String(formData.get("batchId") ?? "").trim() || null;
+  const batch = batchId ? await prisma.batch.findUnique({ where: { id: batchId }, select: { id: true, status: true, fee: true } }) : null;
+  if (batchId && (!batch || batch.status !== "ACTIVE")) redirect("/admin/challans?error=batch");
+  const ownFee = new Map<string, number | null>();
+  if (batch) {
+    const inBatch = await prisma.batchStudent.findMany({ where: { batchId: batch.id, leftAt: null, studentId: { in: eligible.map((s) => s.id) } }, select: { studentId: true, fee: true } });
+    for (const m of inBatch) ownFee.set(m.studentId, m.fee);
+    const outside = eligible.filter((s) => !ownFee.has(s.id));
+    if (outside.length) redirect("/admin/challans?error=batch");
+  }
+  // With "Monthly Fee from the batch", that line is each student's own fee, else the batch fee, else what was typed.
+  const useBatchFee = batch !== null && formData.get("useBatchFee") === "yes";
+  const linesFor = (studentId: string) => {
+    if (!useBatchFee) return items;
+    const fee = ownFee.get(studentId) ?? batch!.fee;
+    if (fee == null) return items;
+    const i = items.findIndex((it) => it.label === "Monthly Fee");
+    const lines = i >= 0 ? items.map((it, k) => (k === i ? { ...it, amount: fee } : it)) : [{ label: "Monthly Fee", amount: fee }, ...items];
+    return lines.filter((it) => it.amount > 0);
+  };
+
+  if (eligible.some((s) => linesFor(s.id).length === 0)) redirect("/admin/challans?error=required");
+
+  const titleOf = (lines: { label: string }[]) => `${lines.map((it) => it.label).join(", ")} - ${monthName(feeMonth - 1)} ${feeYear}`;
   const due = parseDateInput(dueDate);
 
   let created = 0, range = "";
@@ -107,17 +129,21 @@ async function createChallan__impl(formData: FormData) {
     const start = Number(first.slice(prefix.length));
     try {
       const result = await prisma.challan.createMany({
-        data: eligible.map((s, i) => ({
-          challanNo: `${prefix}${String(start + i).padStart(4, "0")}`,
-          studentId: s.id,
-          title,
-          feeMonth,
-          feeYear,
-          amount,
-          items,
-          lateFee,
-          dueDate: due,
-        })),
+        data: eligible.map((s, i) => {
+          const lines = linesFor(s.id);
+          return {
+            challanNo: `${prefix}${String(start + i).padStart(4, "0")}`,
+            studentId: s.id,
+            batchId: batch?.id ?? null,
+            title: titleOf(lines),
+            feeMonth,
+            feeYear,
+            amount: lines.reduce((sum, it) => sum + it.amount, 0),
+            items: lines,
+            lateFee,
+            dueDate: due,
+          };
+        }),
       });
       created = result.count;
       range = `&from=${prefix}${String(start).padStart(4, "0")}&to=${prefix}${String(start + eligible.length - 1).padStart(4, "0")}`;

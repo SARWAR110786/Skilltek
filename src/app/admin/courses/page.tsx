@@ -35,6 +35,7 @@ async function getData() {
       include: {
         teacher: { include: { user: true } },
         _count: { select: { students: true } },
+        batches: { select: { status: true, seats: true, teachers: { where: { toDate: null }, select: { teacher: { select: { user: { select: { name: true } } } } } }, _count: { select: { students: { where: { leftAt: null } } } } } },
       },
     }),
     prisma.teacher.findMany({
@@ -116,7 +117,7 @@ export default async function CoursesPage({
             <Field label="Title" required>
               <Input name="title" defaultValue={editing.title} required minLength={2} maxLength={80} />
             </Field>
-            <Field label="Assign teacher">
+            <Field label="Assign teacher" hint="With several batches, choose the teacher of each batch on its course page">
               <Select name="teacherId" defaultValue={editing.teacherId ?? ""}>
                 <option value="">Unassigned</option>
                 {teachers.map((t) => (
@@ -163,8 +164,13 @@ export default async function CoursesPage({
 
       <Card>
         <CardHeader title="All courses" />
-        <Table wide head={["Course", "Duration", "Teacher", "Students", "Actions"]}>
-          {courses.map((c) => (
+        <Table wide head={["Course", "Duration", "Teacher", "Batches", "Students", "Actions"]}>
+          {courses.map((c) => {
+            const running = c.batches.filter((b) => b.status === "ACTIVE");
+            const inBatches = running.reduce((n, b) => n + b._count.students, 0);
+            const free = running.some((b) => b.seats == null) ? null : running.reduce((n, b) => n + Math.max(0, (b.seats ?? 0) - b._count.students), 0);
+            const teachersNow = [...new Set(running.flatMap((b) => b.teachers.map((t) => t.teacher.user.name)))];
+            return (
             <tr key={c.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
                 <p className="font-medium text-slate-800">{c.title}</p>
@@ -179,8 +185,9 @@ export default async function CoursesPage({
                   </p>
                 )}
               </td>
-              <td className="px-4 py-3 text-slate-600">{c.teacher?.user.name ?? "—"}</td>
-              <td className="px-4 py-3">{c._count.students}</td>
+              <td className="px-4 py-3 text-slate-600">{teachersNow.length ? teachersNow.join(", ") : c.teacher?.user.name ?? <span className="text-amber-800">No teacher yet</span>}</td>
+              <td className="px-4 py-3 whitespace-nowrap"><p>{running.length} running</p><p className="text-sm text-slate-500">{free == null ? "No seat limit" : `${free} free ${free === 1 ? "seat" : "seats"}`}</p></td>
+              <td className="px-4 py-3">{inBatches}</td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
                   <Link
@@ -189,12 +196,7 @@ export default async function CoursesPage({
                   >
                     Edit
                   </Link>
-                  <Link
-                    href={`/admin/students?course=${c.id}`}
-                    className="btn-row"
-                  >
-                    View students
-                  </Link>
+                  <Link href={`/admin/courses/${c.id}`} className="btn-row" aria-label={`Batches of ${c.title}`}>View batches</Link>
                   <ConfirmDelete
                     action={deleteCourse}
                     message={`Delete ${c.title}? This may affect students and teachers.`}
@@ -205,9 +207,10 @@ export default async function CoursesPage({
                 </div>
               </td>
             </tr>
-          ))}
+            );
+          })}
           {courses.length === 0 && (
-            <tr><td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">No courses yet.</td></tr>
+            <tr><td colSpan={6} className="px-4 py-10 text-center text-base text-slate-500">No courses yet.</td></tr>
           )}
         </Table>
       </Card>

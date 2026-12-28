@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { batchChoices } from "@/lib/batches";
 import { rateLimit } from "@/lib/rate-limit";
 import { normalizePhone } from "@/lib/validation";
 
@@ -19,6 +20,7 @@ export async function submitEnquiry(
   const serviceOther = String(formData.get("serviceOther") ?? "").trim();
   const serviceValue = service === "Other" ? serviceOther || "Other" : service;
   const message = String(formData.get("message") ?? "").trim();
+  const batchId = String(formData.get("batchId") ?? "").trim().slice(0, 64);
 
   if (
     name.length > 120 ||
@@ -66,6 +68,18 @@ export async function submitEnquiry(
     };
   }
 
+  // A course with several batches: the chosen batch goes with the form. A full batch cannot be chosen.
+  let batchNote = "";
+  if (courseId) {
+    const choices = (await batchChoices()).filter((b) => b.courseId === courseId);
+    if (choices.length > 1) {
+      const chosen = choices.find((b) => b.id === batchId);
+      if (!chosen) return { error: "Please choose a batch." };
+      if (chosen.full) return { error: "This batch is full. Please choose another batch." };
+      batchNote = `Preferred batch: ${chosen.label.replace(/, \d+ seats? free$/, "")}`;
+    }
+  }
+
   try {
     await prisma.enquiry.create({
       data: {
@@ -79,7 +93,7 @@ export async function submitEnquiry(
             ? courseId
             : null,
         service: serviceValue || null,
-        message: message || null,
+        message: [batchNote, message].filter(Boolean).join("\n\n").slice(0, 3200) || null,
       },
     });
     return { ok: true };

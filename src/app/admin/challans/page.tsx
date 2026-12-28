@@ -91,6 +91,7 @@ const ERRORS: Record<string, string> = {
   required: "Select a course and at least one student, plus month, year, at least one fee and due date.",
   student: "The selected student was not found.",
   inactive: "Dropout or passout students cannot be issued new challans.",
+  batch: "Some ticked students are not in that batch now, or the batch is completed. Open the form again and pick the class.",
   number: "Could not generate a challan number. Please try again.",
 };
 
@@ -133,6 +134,12 @@ export default async function ChallansPage({
   const course = courses.some((c) => c.id === sp.course) ? (sp.course as string) : "";
   const courseTitle = courses.find((c) => c.id === course)?.title ?? "";
   const selectedStudent = students.find((s) => s.id === sp.student) ?? null;
+  // Billing is by batch: the running batches, and who is in each now.
+  const [running, memberships] = await Promise.all([
+    prisma.batch.findMany({ where: { status: "ACTIVE" }, orderBy: [{ course: { title: "asc" } }, { createdAt: "asc" }], select: { id: true, name: true, fee: true, course: { select: { title: true, _count: { select: { batches: true } } } } } }),
+    prisma.batchStudent.findMany({ where: { leftAt: null, batch: { status: "ACTIVE" } }, select: { studentId: true, batchId: true, fee: true } }),
+  ]);
+  const billClasses = running.map((b) => ({ id: b.id, title: b.course._count.batches > 1 ? `${b.course.title}, ${b.name}` : b.course.title, fee: b.fee }));
   const showAll = sp.view === "all";
   // The fee months that have challans, newest first, for the list on the left.
   const inCourse = challans.filter((c) => !course || c.student.courseId === course);
@@ -319,21 +326,25 @@ export default async function ChallansPage({
             {/* Not a <Field>: that wraps a <label>, which would hijack checkbox clicks. */}
             <div>
               <span className="mb-1.5 block font-semibold text-slate-800">
-                Course &amp; students
+                Class &amp; students
               </span>
               <ChallanStudentPicker
-                courses={courses.map((c) => ({ id: c.id, title: c.title }))}
+                courses={billClasses}
                 students={students
                   .filter((s) => s.exitReason === null)
-                  .map((s) => ({
-                    id: s.id,
-                    name: s.user.name,
-                    admissionNo: s.admissionNo,
-                    courseId: s.courseId,
-                  }))}
+                  .map((s) => {
+                    const mine = memberships.filter((m) => m.studentId === s.id);
+                    return {
+                      id: s.id,
+                      name: s.user.name,
+                      admissionNo: s.admissionNo,
+                      classIds: mine.map((m) => m.batchId),
+                      fees: Object.fromEntries(mine.filter((m) => m.fee != null).map((m) => [m.batchId, m.fee as number])),
+                    };
+                  })}
               />
               <span className="mt-1 block text-sm text-slate-500">
-                Pick a course, then tick the students to bill (all are ticked by default). One
+                Pick a class, then tick the students to bill (all are ticked by default). One
                 challan is created for each ticked student.
               </span>
             </div>

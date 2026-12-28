@@ -18,16 +18,16 @@ const toggleBase =
   "h-11 w-11 cursor-pointer rounded-lg text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2";
 
 export function AttendanceTable({
-  courses,
-  courseId,
+  classes,
+  batchId,
   dateValue,
   students,
   statusMap,
   basePath,
   justSaved = false,
 }: {
-  courses: { id: string; title: string }[];
-  courseId: string;
+  classes: { id: string; title: string; completed: boolean }[];
+  batchId: string;
   dateValue: string;
   students: Row[];
   statusMap: Record<string, string>;
@@ -46,7 +46,9 @@ export function AttendanceTable({
   const present = students.filter((s) => statuses[s.id] === "PRESENT").length;
   const absent = students.filter((s) => statuses[s.id] === "ABSENT").length;
   const unmarked = students.length - present - absent;
-  const back = `${basePath}?course=${courseId}&date=${dateValue}`;
+  const back = `${basePath}?batch=${batchId}&date=${dateValue}`;
+  const chosen = classes.find((c) => c.id === batchId);
+  const locked = Boolean(chosen?.completed);
 
   function toggle(id: string, next: StatusValue) {
     setStatuses((prev) => ({ ...prev, [id]: prev[id] === next ? "" : next }));
@@ -80,11 +82,11 @@ export function AttendanceTable({
         </div>
       )}
       <Card>
-        <CardHeader title="Select course & date" />
+        <CardHeader title="Select class & date" />
         <form method="get" action={basePath} className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-5 pb-5 pt-1 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto]">
-          <div className="max-md:col-span-2"><Field label="Course">
-            <Select name="course" defaultValue={courseId}>
-              {courses.map((c) => (
+          <div className="max-md:col-span-2"><Field label="Class">
+            <Select name="batch" defaultValue={batchId}>
+              {classes.map((c) => (
                 <option key={c.id} value={c.id}>{c.title}</option>
               ))}
             </Select>
@@ -130,7 +132,7 @@ export function AttendanceTable({
           }
         />
         <form action={saveAttendance}>
-          <input type="hidden" name="courseId" value={courseId} />
+          <input type="hidden" name="batchId" value={batchId} />
           <input type="hidden" name="date" value={dateValue} />
           <input type="hidden" name="back" value={back} />
           <div className="roll"><Table side={3} head={["Student", "Roll no", "Status", "Mark present / absent"]}>
@@ -192,7 +194,7 @@ export function AttendanceTable({
             {students.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">
-                  No students in this course.
+                  No students in this class on this day.
                 </td>
               </tr>
             )}
@@ -209,14 +211,14 @@ export function AttendanceTable({
             <p className="text-base text-slate-500">
               {present + absent} of {students.length} marked
             </p>
-            <AskButton
+            {locked ? <p className="text-slate-600">This batch is completed. Its attendance can be seen, not changed.</p> : <AskButton
               disabled={students.length === 0}
               ask={`Save attendance for ${dateValue.split("-").reverse().join("/")}?`}
-              note={`${courses.find((c) => c.id === courseId)?.title ?? "Course"}: ${present} present, ${absent} absent${students.length - present - absent > 0 ? `, ${students.length - present - absent} not marked` : ""}.`}
+              note={`${chosen?.title ?? "Class"}: ${present} present, ${absent} absent${students.length - present - absent > 0 ? `, ${students.length - present - absent} not marked` : ""}.`}
               yes="Yes, save"
             >
               Save attendance
-            </AskButton>
+            </AskButton>}
           </div>
         </form>
       </Card>

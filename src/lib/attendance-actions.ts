@@ -5,7 +5,8 @@ import { guard } from "@/lib/safe-action";
 import { recorded, attendanceSaved } from "@/lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { lockedTransaction, prisma } from "@/lib/prisma";
+import { onDay } from "@/lib/batches";
 import { sessionFor } from "@/lib/auth";
 import { parseDateInput, todayStart } from "@/lib/utils";
 
@@ -55,44 +56,40 @@ async function saveAttendance__impl(formData: FormData) {
     }
   }
 
-  // Temporarily inactive students still have attendance; only permanent
-  // dropouts/passouts are rejected, including crafted form submissions.
-  // Teachers are additionally limited to students in their own courses.
-  const submittedIds = Array.from(
-    new Set([...toSave.map((entry) => entry.studentId), ...toClear]),
-  );
-  let allowedIds = new Set(submittedIds);
-  if (submittedIds.length) {
-    const eligible = await prisma.student.findMany({
-      where: {
-        id: { in: submittedIds },
-        exitReason: null,
-        ...(user.role === "TEACHER"
-          ? { course: { teacher: { userId: user.id } } }
-          : {}),
-      },
-      select: { id: true },
-    });
-    allowedIds = new Set(eligible.map((s) => s.id));
+  // The batch being marked. Students must have been in it on that day; a teacher must teach it.
+  const batchId = String(formData.get("batchId") ?? "").trim();
+  const batch = batchId ? await prisma.batch.findUnique({ where: { id: batchId }, select: { id: true, courseId: true, status: true, course: { select: { teacher: { select: { userId: true } } } }, teachers: { where: { toDate: null }, select: { teacher: { select: { userId: true } } } } } }) : null;
+  if (!batch) redirect(back);
+  if (batch.status === "COMPLETED") redirect(`${back}${back.includes("?") ? "&" : "?"}error=completed`);
+  if (user.role === "TEACHER") {
+    const theirs = batch.teachers.some((t) => t.teacher.userId === user.id) || (!batch.teachers.length && batch.course.teacher?.userId === user.id);
+    if (!theirs) redirect("/teacher/attendance");
   }
-  const eligibleSaves = toSave.filter((entry) => allowedIds.has(entry.studentId));
-  const eligibleClears = toClear.filter((id) => allowedIds.has(id));
+  const submittedIds = Array.from(new Set([...toSave.map((entry) => entry.studentId), ...toClear]));
+  // Temporarily inactive students still have attendance; only students who left (dropout, passout) do not.
+  const members = submittedIds.length
+    ? await prisma.batchStudent.findMany({ where: { batchId: batch.id, studentId: { in: submittedIds }, ...onDay(date), student: { exitReason: null } }, select: { studentId: true, student: { select: { courseId: true } } } })
+    : [];
+  const allowed = new Map(members.map((m) => [m.studentId, m.student.courseId === batch.courseId]));
+  const saves = toSave.filter((e) => allowed.has(e.studentId));
+  const clears = toClear.filter((id) => allowed.has(id));
 
-  const operations = [
-    ...eligibleSaves.map(({ studentId, status }) =>
-      prisma.attendance.upsert({
-        where: { studentId_date: { studentId, date } },
-        create: { studentId, date, status, markedById: user.id },
-        update: { status, markedById: user.id },
-      }),
-    ),
-    ...(eligibleClears.length
-      ? [prisma.attendance.deleteMany({ where: { studentId: { in: eligibleClears }, date } })]
-      : []),
-  ];
-
-  if (operations.length) {
-    await prisma.$transaction(operations);
+  if (saves.length || clears.length) {
+    await lockedTransaction(async (tx) => {
+      // One save at a time per batch, so two people marking together cannot make two rows.
+      await tx.$queryRaw`select id from "Batch" where id = ${batch.id} for update`;
+      const ids = [...saves.map((e) => e.studentId), ...clears];
+      const rows = await tx.attendance.findMany({ where: { studentId: { in: ids }, date, OR: [{ batchId: batch.id }, { batchId: null }] } });
+      // The row of this batch; for the student's own course also an old row without a batch.
+      const rowOf = (studentId: string) => rows.find((r) => r.studentId === studentId && r.batchId === batch.id) ?? (allowed.get(studentId) ? rows.find((r) => r.studentId === studentId && r.batchId === null) : undefined);
+      for (const { studentId, status } of saves) {
+        const row = rowOf(studentId);
+        if (row) await tx.attendance.update({ where: { id: row.id }, data: { status, markedById: user.id, batchId: batch.id } });
+        else await tx.attendance.create({ data: { studentId, date, status, markedById: user.id, batchId: batch.id } });
+      }
+      const gone = clears.map(rowOf).filter((r) => r !== undefined).map((r) => r!.id);
+      if (gone.length) await tx.attendance.deleteMany({ where: { id: { in: gone } } });
+    });
   }
 
   revalidatePath("/admin/attendance");

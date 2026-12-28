@@ -140,7 +140,17 @@ async function deleteCourse__impl(formData: FormData) {
   if (c.students || c.quizzes || c.assignments || c.assessments) {
     redirect("/admin/courses?error=inuse");
   }
-  await prisma.course.delete({ where: { id } });
+  // Its batches go too. A batch with records keeps the course: the delete fails and the office sees "in use".
+  try {
+    await prisma.$transaction([
+      prisma.batchTeacher.deleteMany({ where: { batch: { courseId: id } } }),
+      prisma.batchStudent.deleteMany({ where: { batch: { courseId: id } } }),
+      prisma.batch.deleteMany({ where: { courseId: id } }),
+      prisma.course.delete({ where: { id } }),
+    ]);
+  } catch {
+    redirect("/admin/courses?error=inuse");
+  }
   revalidatePath("/admin/courses");
   revalidatePath("/admin");
 }

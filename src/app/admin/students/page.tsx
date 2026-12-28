@@ -1,3 +1,5 @@
+import { CourseBatchSelect } from "@/components/course-batch-select";
+import { batchChoices } from "@/lib/batches";
 import { requireUser } from "@/lib/guard";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
@@ -69,7 +71,7 @@ async function getData(courseId?: string, search?: string) {
     }),
     prisma.course.findMany({ orderBy: { title: "asc" } }),
   ]);
-  return { students, courses };
+  return { students, courses, choices: await batchChoices() };
 }
 
 const ERRORS: Record<string, string> = {
@@ -113,7 +115,7 @@ export default async function StudentsPage({
   const sp = await searchParams;
   const courseFilter = sp.course ?? "";
   const query = (sp.q ?? "").trim();
-  const { students, courses } = await getData(
+  const { students, courses, choices } = await getData(
     courseFilter || undefined,
     query || undefined,
   );
@@ -122,6 +124,9 @@ export default async function StudentsPage({
   const editing = sp.edit
     ? students.find((s) => s.id === sp.edit) ?? null
     : null;
+  const editingBatch = editing?.courseId
+    ? (await prisma.batchStudent.findFirst({ where: { studentId: editing.id, leftAt: null, batch: { courseId: editing.courseId } }, select: { batchId: true } }))?.batchId
+    : undefined;
 
   return (
     <div>
@@ -222,14 +227,7 @@ export default async function StudentsPage({
               <Input name="address" maxLength={200} autoComplete="street-address" placeholder="House 12, Lahore" />
             </Field>
             <h3 className="form-part">Course</h3>
-            <Field label="Course" required>
-              <Select name="courseId" defaultValue={courseFilter} required disabled={courses.length === 0}>
-                <option value="">Select course</option>
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>{c.title}</option>
-                ))}
-              </Select>
-            </Field>
+            <CourseBatchSelect courses={courses.map((c) => ({ id: c.id, title: c.title }))} batches={choices} course={courseFilter} disabled={courses.length === 0} />
             <Field
               label="Status"
               hint="Inactive only stops the login for now. Dropout and passout are permanent and leave attendance."
@@ -318,14 +316,7 @@ export default async function StudentsPage({
               <Input name="address" defaultValue={editing.address ?? ""} maxLength={200} autoComplete="street-address" />
             </Field>
             <h3 className="form-part">Course</h3>
-            <Field label="Course" required>
-              <Select name="courseId" defaultValue={editing.courseId ?? ""} required>
-                <option value="">Select course</option>
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>{c.title}</option>
-                ))}
-              </Select>
-            </Field>
+            <CourseBatchSelect courses={courses.map((c) => ({ id: c.id, title: c.title }))} batches={choices} course={editing.courseId ?? ""} batch={editingBatch ?? ""} />
             <Field
               label="Status"
               hint="Inactive only stops the login for now. Dropout and passout are permanent and leave attendance."
@@ -376,6 +367,7 @@ export default async function StudentsPage({
       {error && <Alert tone="error">{error}</Alert>}
       {sp.created === "1" && <Alert tone="success">Student created successfully.</Alert>}
       {sp.updated === "1" && <Alert tone="success">Student updated successfully.</Alert>}
+      {(sp as { batchfull?: string }).batchfull === "1" && <Alert tone="error">The chosen batch became full just now, so the student was put in the first batch with a free seat. Move them from the course page if needed.</Alert>}
       {sp.imported && (
         <Alert tone={Number(sp.skipped ?? 0) > 0 ? "info" : "success"}>
           Bulk import finished: {sp.imported} student{Number(sp.imported) === 1 ? "" : "s"} created

@@ -8,15 +8,19 @@ export type PickerStudent = {
   id: string;
   name: string;
   admissionNo: string;
-  courseId: string | null;
+  /** The classes (batches) the student is in now; empty for a student with no course */
+  classIds: string[];
+  /** Own monthly fee per class, if one is set for this student */
+  fees?: Record<string, number>;
 };
 
-export type PickerCourse = { id: string; title: string };
+/** A batch to bill: "CIT" or "CIT, Evening". fee is the batch fee, if set. */
+export type PickerCourse = { id: string; title: string; fee?: number | null };
 
 const NO_COURSE = "__none__";
 
 /**
- * Step 1: pick a course. Step 2: tick the enrolled students (or "Select all").
+ * Step 1: pick a class (a course, or one batch of it). Step 2: tick the enrolled students (or "Select all").
  * Every ticked student is submitted as a hidden `studentIds` field, so one
  * submit creates a challan for each of them.
  */
@@ -34,8 +38,7 @@ export function ChallanStudentPicker({
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const s of students) {
-      const k = s.courseId ?? NO_COURSE;
-      m.set(k, (m.get(k) ?? 0) + 1);
+      for (const k of s.classIds.length ? s.classIds : [NO_COURSE]) m.set(k, (m.get(k) ?? 0) + 1);
     }
     return m;
   }, [students]);
@@ -43,7 +46,7 @@ export function ChallanStudentPicker({
   const inCourse = useMemo(
     () =>
       courseId
-        ? students.filter((s) => (s.courseId ?? NO_COURSE) === courseId)
+        ? students.filter((s) => (s.classIds.length ? s.classIds : [NO_COURSE]).includes(courseId))
         : [],
     [students, courseId],
   );
@@ -62,7 +65,7 @@ export function ChallanStudentPicker({
     setSearch("");
     // Select every enrolled student by default; untick the ones to skip.
     setChecked(
-      new Set(students.filter((s) => (s.courseId ?? NO_COURSE) === id).map((s) => s.id)),
+      new Set(students.filter((s) => (s.classIds.length ? s.classIds : [NO_COURSE]).includes(id)).map((s) => s.id)),
     );
   }
 
@@ -87,11 +90,12 @@ export function ChallanStudentPicker({
   }
 
   const hasNoCourse = (counts.get(NO_COURSE) ?? 0) > 0;
+  const chosenFee = courses.find((c) => c.id === courseId)?.fee ?? null;
 
   return (
     <div className="space-y-3">
-      <Select aria-label="Course" value={courseId} onChange={(e) => chooseCourse(e.target.value)} required>
-        <option value="">Select course</option>
+      <Select aria-label="Class" value={courseId} onChange={(e) => chooseCourse(e.target.value)} required>
+        <option value="">Select class</option>
         {courses
           .filter((c) => counts.get(c.id))
           .map((c) => (
@@ -146,6 +150,7 @@ export function ChallanStudentPicker({
                   />
                   <span className="font-medium text-slate-800">{s.name}</span>
                   <span className="text-sm text-slate-500">{s.admissionNo}</span>
+                  {s.fees?.[courseId] != null && <span className="ml-auto text-sm text-slate-600">Own fee Rs {s.fees[courseId].toLocaleString("en-PK")}</span>}
                 </label>
               </li>
             ))}
@@ -161,6 +166,13 @@ export function ChallanStudentPicker({
       {Array.from(checked).map((id) => (
         <input key={id} type="hidden" name="studentIds" value={id} />
       ))}
+      <input type="hidden" name="batchId" value={courseId && courseId !== NO_COURSE ? courseId : ""} />
+      {courseId && courseId !== NO_COURSE && (chosenFee != null || inCourse.some((s) => s.fees?.[courseId] != null)) && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3">
+          <input type="checkbox" name="useBatchFee" value="yes" defaultChecked className="h-5 w-5 accent-brand-600" />
+          <span>Monthly Fee from the batch{chosenFee != null ? `, Rs ${chosenFee.toLocaleString("en-PK")}` : ""}. A student with an own fee pays that.</span>
+        </label>
+      )}
       {courseId && checked.size === 0 && (
         <p className="text-sm text-rose-600">Tick at least one student.</p>
       )}

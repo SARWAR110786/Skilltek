@@ -1,5 +1,6 @@
 "use server";
 
+import { chooseBatch } from "@/lib/batches";
 
 import { guard } from "@/lib/safe-action";
 import { recorded, studentAdded, studentChanged, studentDeleted, studentsImported } from "@/lib/activity";
@@ -168,10 +169,13 @@ async function createStudent__impl(formData: FormData) {
   const hashed = await bcrypt.hash(input.password, 10);
   const admissionDate = new Date();
 
+  const chosenBatch = String(formData.get("batchId") ?? "").trim();
+  let made: { student: { id: string } | null } | null = null;
   for (let attempt = 1; attempt <= 5; attempt++) {
     const rollNo = await nextRollNo(input.courseId, admissionDate);
     try {
-      await prisma.user.create({
+      made = await prisma.user.create({
+        select: { student: { select: { id: true } } },
         data: {
           name: input.name,
           email: input.email,
@@ -209,6 +213,8 @@ async function createStudent__impl(formData: FormData) {
   revalidatePath("/admin/students");
   revalidatePath("/admin");
 
+  // The save put the student in the first free batch; move them to the one chosen on the form.
+  if (chosenBatch && made?.student && input.courseId && !(await chooseBatch(made.student.id, input.courseId, chosenBatch))) redirect("/admin/students?created=1&batchfull=1");
   redirect("/admin/students?created=1");
 }
 
@@ -322,6 +328,8 @@ async function updateStudent__impl(formData: FormData) {
 
   revalidatePath("/admin/students");
   revalidatePath("/admin");
+  const chosenBatch = String(formData.get("batchId") ?? "").trim();
+  if (chosenBatch && input.courseId && !(await chooseBatch(id, input.courseId, chosenBatch))) redirect("/admin/students?updated=1&batchfull=1");
   redirect("/admin/students?updated=1");
 }
 

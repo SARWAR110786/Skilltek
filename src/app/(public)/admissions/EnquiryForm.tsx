@@ -26,7 +26,7 @@ const phoneProblem = (value: string) => (!value.trim() ? "Please write your phon
  * The admission form. Sending it saves the student in the portal (Admissions) and opens WhatsApp
  * with the same details written, so the office and the student can start talking at once.
  */
-export function EnquiryForm({ courses }: { courses: { id: string; title: string }[] }) {
+export function EnquiryForm({ courses, batches = [] }: { courses: { id: string; title: string }[]; batches?: { id: string; courseId: string; label: string; full: boolean }[] }) {
   const [state, formAction, pending] = useActionState<EnquiryState, FormData>(submitEnquiry, {});
   const [course, setCourse] = useState("");
   const [phone, setPhone] = useState("");
@@ -86,6 +86,14 @@ export function EnquiryForm({ courses }: { courses: { id: string; title: string 
       ) : courses.length > 0 && (
         <Label text="Which course?">
           <select name="courseId" required value={course} onChange={(e) => setCourse(e.target.value)} className={cn(FIELD, "cursor-pointer px-5")}><option value="">Choose a course</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
+        </Label>
+      )}
+      {batches.filter((b) => b.courseId === course).length > 1 && (
+        <Label text="Which batch?">
+          <select key={course} name="batchId" required defaultValue="" className={cn(FIELD, "cursor-pointer px-5")}>
+            <option value="" disabled>Choose a time</option>
+            {batches.filter((b) => b.courseId === course).map((b) => <option key={b.id} value={b.id} disabled={b.full}>{b.label}{b.full ? ", full" : ""}</option>)}
+          </select>
         </Label>
       )}
       <Label text="Your full name"><span className="relative block"><UserRound aria-hidden="true" className={icon} /><input name="name" autoComplete="name" required maxLength={120} className={cn(FIELD, "pl-14 pr-5")} /></span></Label>

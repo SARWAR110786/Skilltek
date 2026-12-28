@@ -238,3 +238,27 @@ export const paperAdded: Describe = (f) => ({ area: "tests", action: "Created an
 export const paperChanged: Describe = (f) => paper(f, "Changed an assessment");
 export const paperMarked: Describe = (f) => paper(f, "Saved assessment marks");
 export const paperDeleted: Describe = (f) => paper(f, "Deleted an assessment and its marks", true);
+
+const batchName = (id: string) => prisma.batch.findUnique({ where: { id }, select: { name: true, course: { select: { title: true } } } });
+export const batchChanged: Describe = async (f) => {
+  const c = await prisma.course.findUnique({ where: { id: text(f, "courseId") }, select: { title: true } });
+  return { area: "courses", action: text(f, "id") ? "Changed a batch" : "Added a batch", subject: `${text(f, "name")}, ${c?.title ?? ""}`, detail: [f.getAll("days").join(" "), text(f, "startTime") && `${text(f, "startTime")} to ${text(f, "endTime")}`, text(f, "seats") && `${text(f, "seats")} seats`].filter(Boolean).join(", ") };
+};
+export const batchStatus: Describe = async (f) => {
+  const b = await batchName(text(f, "id"));
+  return b && { area: "courses", action: text(f, "status") === "COMPLETED" ? "Marked a batch completed" : "Opened a batch again", subject: `${b.name}, ${b.course.title}` };
+};
+export const batchDeleted: Describe = async (f) => {
+  const b = await batchName(text(f, "id"));
+  return b && { area: "courses", action: "Deleted a batch", subject: `${b.name}, ${b.course.title}`, removed: true };
+};
+export const batchMove: Describe = async (f) => {
+  const m = await prisma.batchStudent.findUnique({ where: { id: text(f, "memberId") }, include: { student: person, batch: { select: { name: true } } } });
+  const to = await batchName(text(f, "to"));
+  return m && to && { area: "courses", action: "Moved a student to another batch", subject: label(m.student), detail: `${m.batch.name} to ${to.name}, from ${text(f, "from")}` };
+};
+export const batchStudentAdded: Describe = async (f) => {
+  const s = await prisma.student.findUnique({ where: { id: text(f, "studentId") }, ...person });
+  const b = await batchName(text(f, "batchId"));
+  return s && b && { area: "courses", action: "Added a student to a batch", subject: label(s), detail: `${b.name}, ${b.course.title}${f.get("extra") === "yes" ? ", extra seat" : ""}` };
+};
