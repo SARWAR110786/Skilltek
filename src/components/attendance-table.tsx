@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AskButton } from "@/components/ask";
 import { StatCard, Badge, Button, Card, CardHeader, Field, Input, Select, Table } from "@/components/ui";
 import { saveAttendance } from "@/lib/attendance-actions";
+import { ClassOptions, type ClassChoice } from "@/components/class-options";
 
 type Row = {
   id: string;
@@ -26,7 +27,7 @@ export function AttendanceTable({
   basePath,
   justSaved = false,
 }: {
-  classes: { id: string; title: string; completed: boolean }[];
+  classes: ClassChoice[];
   batchId: string;
   dateValue: string;
   students: Row[];
@@ -86,9 +87,7 @@ export function AttendanceTable({
         <form method="get" action={basePath} className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-5 pb-5 pt-1 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto]">
           <div className="max-md:col-span-2"><Field label="Class">
             <Select name="batch" defaultValue={batchId}>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>{c.title}</option>
-              ))}
+              <ClassOptions classes={classes} />
             </Select>
           </Field></div>
           <Field label="Date">

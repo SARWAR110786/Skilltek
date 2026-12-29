@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { ArrowLeft } from "lucide-react";
 import { AskButton } from "@/components/ask";
 import { Alert, Badge, Button, Card, CardHeader, Field, PageHeader, Select, Table } from "@/components/ui";
 import { getSession } from "@/lib/auth";
@@ -32,7 +33,7 @@ export default async function JoinCoursesPage({ searchParams }: { searchParams: 
   }
   return (
     <div>
-      <Link href="/admin/courses" className="mb-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700">← Courses</Link>
+      <Link href="/admin/courses" className="mb-3 inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Courses</Link>
       <PageHeader title="Join courses" subtitle="Make old courses, like CIT Evening and CIT Night, batches of one course" />
       {sp.problem && <Alert tone="error">{sp.problem}</Alert>}
       {sp.error === "choose" && <Alert tone="error">Choose the main course and at least one course to join into it.</Alert>}

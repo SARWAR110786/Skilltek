@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { AddPanel } from "@/components/add-panel";
 import { AskButton } from "@/components/ask";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { FilterTable } from "@/components/filter-table";
 import { Alert, Badge, Card, CardHeader, Field, Input, PageHeader, Select, StatCard, Table } from "@/components/ui";
 import { DAYS, DAY_NAMES, batchesOf, clash, whenText, type CourseBatch } from "@/lib/batches";
 import { getSession } from "@/lib/auth";
 import { requireUser } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
-import { dateInputValue, formatCurrency, formatDate } from "@/lib/utils";
+import { cn, dateInputValue, formatCurrency, formatDate } from "@/lib/utils";
 import { addToBatch, deleteBatch, moveStudent, saveBatch, setBatchStatus } from "./actions";
 
 const ERRORS: Record<string, string> = {
@@ -32,6 +33,27 @@ const ERRORS: Record<string, string> = {
 };
 
 type Search = Partial<Record<"add" | "edit" | "batch" | "move" | "adding" | "error" | "saved" | "status" | "deleted" | "moved" | "added" | "joined", string>>;
+
+/** Students against seats: a thin bar, so a full batch shows at a glance. */
+function Seats({ b }: { b: CourseBatch }) {
+  if (b.seats == null) {
+    return <div data-sort-value={b.count}><p className="font-semibold tabular-nums text-slate-900">{b.count}</p><p className="text-sm text-slate-500">No seat limit</p></div>;
+  }
+  const done = b.status !== "ACTIVE";
+  const over = b.count - b.seats;
+  const pct = Math.min(100, Math.round((b.count / Math.max(1, b.seats)) * 100));
+  return (
+    <div data-sort-value={b.count} className="min-w-28">
+      <p className="tabular-nums"><span className="font-semibold text-slate-900">{b.count}</span> <span className="text-slate-500">of {b.seats}</span></p>
+      <div role="meter" aria-label={`Seats used in ${b.name}`} aria-valuemin={0} aria-valuemax={b.seats} aria-valuenow={Math.min(b.count, b.seats)} aria-valuetext={`${b.count} of ${b.seats} seats`} className="mt-1.5 h-1.5 w-full max-w-32 overflow-hidden rounded-full bg-slate-200">
+        <div className={cn("h-full rounded-full", done ? "bg-slate-400" : b.full ? "bg-red-600" : "bg-brand-600")} style={{ width: `${pct}%` }} />
+      </div>
+      <p className={cn("mt-1 text-sm", !done && b.full ? "font-medium text-red-700" : "text-slate-500")}>
+        {over > 0 ? `${over} over the limit` : b.full ? "Full" : `${b.seats - b.count} free`}
+      </p>
+    </div>
+  );
+}
 
 export default async function CourseBatchesPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
   await requireUser("ADMIN", "courses");
@@ -62,6 +84,20 @@ export default async function CourseBatchesPage({ params, searchParams }: { para
   const free = running.some((b) => b.free == null) ? null : running.reduce((n, b) => n + (b.free ?? 0), 0);
   // A room used by two running batches at the same time: shown, not blocked.
   const roomClash = (b: CourseBatch) => b.room && b.status === "ACTIVE" ? running.find((o) => o.id !== b.id && o.room && o.room.toLowerCase() === b.room!.toLowerCase() && clash(o, b)) : undefined;
+  const mayDelete = (b: CourseBatch) => b.count === 0 && b.records === 0 && batches.length > 1;
+
+  // The open batch's students: a move needs a second running batch; the fee column only when a fee is set.
+  const canMove = Boolean(open && open.status === "ACTIVE" && running.length > 1);
+  const showFee = Boolean(open && (open.fee != null || members.some((m) => m.fee != null)));
+  const studentHead = ["Student", "Joined", ...(showFee ? ["Monthly fee"] : []), ...(canMove ? ["Actions"] : [])];
+  const studentRows = members.map((m) => (
+    <tr key={m.id} data-search={`${m.student.user.name} ${m.student.admissionNo}`} className="hover:bg-slate-50">
+      <td className="px-4 py-3"><p className="font-medium text-slate-900">{m.student.user.name}</p><p className="text-sm tabular-nums text-slate-500">{m.student.admissionNo}</p></td>
+      <td className="px-4 py-3 whitespace-nowrap">{formatDate(m.joinedAt)}</td>
+      {showFee && <td className="px-4 py-3 whitespace-nowrap tabular-nums">{m.fee != null ? formatCurrency(m.fee) : open?.fee != null ? <>{formatCurrency(open.fee)}<span className="block text-sm text-slate-500">Batch fee</span></> : <span className="text-slate-500">Not set</span>}</td>}
+      {canMove && open && <td className="px-4 py-3"><Link href={`${here}?batch=${open.id}&move=${m.id}`} scroll={false} className="btn-row" aria-label={`Move ${m.student.user.name}`}>Move</Link></td>}
+    </tr>
+  ));
 
   const form = (b?: CourseBatch) => {
     const busy = (t: (typeof teachers)[number]) => b && t.batches.some((x) => x.batch.id !== b.id && clash(x.batch, b));
@@ -74,7 +110,7 @@ export default async function CourseBatchesPage({ params, searchParams }: { para
         <fieldset className="sm:col-span-2">
           <legend className="mb-1.5 font-semibold text-slate-800">Days</legend>
           <div className="flex flex-wrap gap-x-5">
-            {DAYS.map((d) => <label key={d} className="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" name="days" value={d} defaultChecked={b ? b.days.includes(d) : d !== "Sun"} className="h-5 w-5 accent-brand-600" /><span title={DAY_NAMES[d]}>{d}</span></label>)}
+            {DAYS.map((d) => <label key={d} className="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" name="days" value={d} defaultChecked={b ? b.days.includes(d) : d !== "Sun"} aria-label={DAY_NAMES[d]} className="h-5 w-5 accent-brand-600" /><span aria-hidden="true">{d}</span></label>)}
           </div>
         </fieldset>
         <Field label="Starts at"><Input name="startTime" type="time" defaultValue={b?.startTime ?? ""} /></Field>
@@ -97,7 +133,7 @@ export default async function CourseBatchesPage({ params, searchParams }: { para
 
   return (
     <div>
-      <p className="mb-2"><Link href="/admin/courses" className="text-brand-700 hover:underline">Courses</Link></p>
+      <Link href="/admin/courses" className="mb-3 inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Courses</Link>
       <PageHeader
         title={course.title}
         subtitle={`${running.length} running ${running.length === 1 ? "batch" : "batches"}${course.code ? `, code ${course.code}` : ""}`}
@@ -118,33 +154,37 @@ export default async function CourseBatchesPage({ params, searchParams }: { para
       </div>
 
       <Card>
-        <CardHeader title="Batches" subtitle="Each batch has its own time, teacher, students and seats" />
+        <CardHeader title="Batches" subtitle="Open a batch to see its students. Days, time, teacher, seats and fee are changed with Edit" />
         <Table head={["Batch", "When", "Teacher", "Students", "Fee", "Actions"]}>
           {batches.map((b) => {
             const shared = roomClash(b);
+            const done = b.status !== "ACTIVE";
+            const isOpen = b.id === open?.id;
             return (
-              <tr key={b.id} className={b.id === open?.id ? "bg-brand-50/60" : "hover:bg-slate-50"}>
-                <td className="px-4 py-3">
-                  <p className="font-semibold text-slate-900">{b.name}</p>
-                  {b.status === "COMPLETED" && <Badge tone="gray">Completed</Badge>}
+              <tr key={b.id} className={cn(isOpen ? "bg-brand-50" : "hover:bg-slate-50", done && "text-slate-500")}>
+                <td className={cn("px-4 py-3", isOpen && "shadow-[inset_3px_0_0_var(--color-brand-600)]")}>
+                  <Link href={`${here}?batch=${b.id}#students`} aria-current={isOpen ? "true" : undefined} className={cn("font-semibold hover:text-brand-700 hover:underline", done ? "text-slate-600" : "text-slate-900")}>{b.name}</Link>
+                  {done && <span className="mt-0.5 block"><Badge tone="gray">Completed</Badge></span>}
                   {b.room && <p className="text-sm text-slate-500">Room {b.room}</p>}
                   {shared && <p className="text-sm text-amber-800">Room also used by {shared.name} at this time</p>}
                 </td>
-                <td className="px-4 py-3 text-slate-700">{whenText(b)}{(b.startDate || b.endDate) && <span className="block text-sm text-slate-500">{b.startDate ? formatDate(b.startDate) : "?"} to {b.endDate ? formatDate(b.endDate) : "?"}</span>}</td>
-                <td className="px-4 py-3">{b.teacher ? b.teacher.user.name : <span className="text-amber-800">No teacher yet</span>}</td>
-                <td className="px-4 py-3 whitespace-nowrap tabular-nums">{b.count}{b.seats != null && ` of ${b.seats}`}{b.full && b.status === "ACTIVE" && <span className="ml-2"><Badge tone="red">Full</Badge></span>}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{b.fee != null ? formatCurrency(b.fee) : <span className="text-slate-500">Not set</span>}</td>
+                <td className="px-4 py-3">
+                  {b.days.length || b.startTime
+                    ? <span className={done ? undefined : "text-slate-700"}>{whenText(b)}</span>
+                    : done ? <span>No time set</span> : <Link href={`${here}?edit=${b.id}`} scroll={false} className="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800">Set days and time</Link>}
+                  {(b.startDate || b.endDate) && <span className="block text-sm text-slate-500">{b.startDate ? formatDate(b.startDate) : "?"} to {b.endDate ? formatDate(b.endDate) : "?"}</span>}
+                </td>
+                <td className="px-4 py-3">
+                  {b.teacher
+                    ? b.teacher.user.name
+                    : done ? <span>No teacher</span> : <><span className="text-amber-800">No teacher yet</span><Link href={`${here}?edit=${b.id}`} scroll={false} className="block text-sm font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800" aria-label={`Choose a teacher for ${b.name}`}>Choose teacher</Link></>}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap" data-sort-value={b.count}><Seats b={b} /></td>
+                <td className="px-4 py-3 whitespace-nowrap tabular-nums">{b.fee != null ? formatCurrency(b.fee) : <span className="text-slate-500">Not set</span>}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`${here}?batch=${b.id}`} scroll={false} className="btn-row" aria-label={`Students of ${b.name}`}>Students</Link>
+                    <Link href={`${here}?batch=${b.id}#students`} className="btn-row" aria-label={`Students of ${b.name}`}>Students</Link>
                     <Link href={`${here}?edit=${b.id}`} scroll={false} className="btn-row" aria-label={`Edit ${b.name}`}>Edit</Link>
-                    <form action={setBatchStatus}>
-                      <input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value={b.status === "ACTIVE" ? "COMPLETED" : "ACTIVE"} />
-                      <AskButton size="sm" variant="secondary" ask={b.status === "ACTIVE" ? `Mark ${b.name} as completed?` : `Open ${b.name} again?`} yes="Yes" note={b.status === "ACTIVE" ? "Its students and records are kept. No new attendance or challans can be added to it." : undefined}>{b.status === "ACTIVE" ? "Complete" : "Reopen"}</AskButton>
-                    </form>
-                    {b.count === 0 && b.records === 0 && batches.length > 1 && (
-                      <ConfirmDelete action={deleteBatch} message={`Delete ${b.name}? It has no students or records.`} fields={<input type="hidden" name="id" value={b.id} />}><Trash2 className="h-4 w-4" /></ConfirmDelete>
-                    )}
                   </div>
                 </td>
               </tr>
@@ -154,23 +194,43 @@ export default async function CourseBatchesPage({ params, searchParams }: { para
       </Card>
 
       {open && (
-        <Card className="mt-6">
-          <CardHeader title={`Students in ${open.name}`} subtitle={`${open.count}${open.seats != null ? ` of ${open.seats} seats` : " students"}, ${whenText(open)}`} action={open.status === "ACTIVE" && <Link href={`${here}?batch=${open.id}&adding=1`} scroll={false} className="btn-row">Add student</Link>} />
-          <Table head={["Student", "Joined", "Monthly fee", "Actions"]}>
-            {members.map((m) => (
-              <tr key={m.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3"><p className="font-medium text-slate-900">{m.student.user.name}</p><p className="text-sm text-slate-500">{m.student.admissionNo}</p></td>
-                <td className="px-4 py-3 whitespace-nowrap">{formatDate(m.joinedAt)}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{m.fee != null ? formatCurrency(m.fee) : open.fee != null ? <>{formatCurrency(open.fee)}<span className="block text-sm text-slate-500">Batch fee</span></> : <span className="text-slate-500">Not set</span>}</td>
-                <td className="px-4 py-3">{running.length > 1 && open.status === "ACTIVE" ? <Link href={`${here}?batch=${open.id}&move=${m.id}`} scroll={false} className="btn-row" aria-label={`Move ${m.student.user.name}`}>Move</Link> : <span className="text-sm text-slate-500">{open.status === "ACTIVE" ? "Only batch" : "Completed"}</span>}</td>
-              </tr>
-            ))}
-            {members.length === 0 && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-600">No students in this batch yet.</td></tr>}
-          </Table>
-        </Card>
+        <section id="students" aria-label={`Students in ${open.name}`} className="mt-6 scroll-mt-20"><Card>
+          <CardHeader
+            title={`Students in ${open.name}`}
+            subtitle={`${open.count}${open.seats != null ? ` of ${open.seats} seats` : open.count === 1 ? " student" : " students"}, ${whenText(open)}${open.status === "ACTIVE" && running.length === 1 && members.length > 0 ? ". To move students, add a second batch first" : ""}`}
+            action={open.status === "ACTIVE" && <Link href={`${here}?batch=${open.id}&adding=1`} scroll={false} className="btn-row">Add student</Link>}
+          />
+          {members.length === 0
+            ? <p className="px-5 pb-8 pt-2 text-slate-600">No students in this batch yet.{open.status === "ACTIVE" && " Add one with Add student, or move one here from another batch."}</p>
+            : members.length > 8
+              ? <FilterTable head={studentHead} label={`Search ${open.name} by name or roll number`}>{studentRows}</FilterTable>
+              : <Table head={studentHead}>{studentRows}</Table>}
+        </Card></section>
       )}
 
-      {editing && <AddPanel key={editing.id} title={`Edit ${editing.name}`} subtitle={course.title} back={here} notice={error && <Alert tone="error">{error}</Alert>}>{form(editing)}</AddPanel>}
+      {editing && (
+        <AddPanel key={editing.id} title={`Edit ${editing.name}`} subtitle={course.title} back={here} notice={error && <Alert tone="error">{error}</Alert>}>
+          {form(editing)}
+          <section aria-labelledby="batch-status" className="mx-5 mb-8 mt-2 rounded-xl border border-slate-200 p-4 sm:mx-7">
+            <h3 id="batch-status" className="font-semibold text-slate-900">{editing.status === "ACTIVE" ? "Finish this batch" : "This batch is completed"}</h3>
+            <p className="mt-1 text-slate-600">
+              {editing.status === "ACTIVE"
+                ? "Mark it completed when its classes end. Its students and records are kept, and no new attendance or challans can be added to it."
+                : "Open it again to add attendance and challans to it."}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <form action={setBatchStatus}>
+                <input type="hidden" name="id" value={editing.id} /><input type="hidden" name="status" value={editing.status === "ACTIVE" ? "COMPLETED" : "ACTIVE"} />
+                <AskButton variant="secondary" ask={editing.status === "ACTIVE" ? `Mark ${editing.name} as completed?` : `Open ${editing.name} again?`} yes="Yes" note={editing.status === "ACTIVE" ? "Its students and records are kept. No new attendance or challans can be added to it." : undefined}>{editing.status === "ACTIVE" ? "Mark as completed" : "Open again"}</AskButton>
+              </form>
+              {mayDelete(editing) && (
+                <ConfirmDelete action={deleteBatch} message={`Delete ${editing.name}? It has no students or records.`} triggerClassName="btn-row text-rose-700 hover:border-rose-600 hover:text-rose-800" fields={<input type="hidden" name="id" value={editing.id} />}><Trash2 className="h-4 w-4" aria-hidden="true" /> Delete batch</ConfirmDelete>
+              )}
+            </div>
+            {!mayDelete(editing) && editing.status === "ACTIVE" && batches.length > 1 && <p className="mt-2 text-sm text-slate-500">A batch with students or records cannot be deleted.</p>}
+          </section>
+        </AddPanel>
+      )}
 
       {moving && open && (
         <AddPanel key={moving.id} title={`Move ${moving.student.user.name}`} subtitle={`Now in ${open.name}`} back={`${here}?batch=${open.id}`} notice={error && <Alert tone="error">{error}</Alert>}>

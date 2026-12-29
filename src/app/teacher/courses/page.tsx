@@ -34,8 +34,8 @@ export default async function TeacherCoursesPage() {
                     {b.completed && <span className="ml-2"><Badge tone="gray">Completed</Badge></span>}
                   </p>
                 </td>
-                <td className="px-4 py-3 text-slate-600">{whenText(b)}</td>
-                <td className="px-4 py-3 text-slate-600">{b.room || "—"}</td>
+                <td className="px-4 py-3 text-slate-600">{b.days.length || b.startTime ? whenText(b) : <span className="text-slate-500">Not set yet</span>}</td>
+                <td className="px-4 py-3 text-slate-600">{b.room || <span className="text-slate-500">Not set</span>}</td>
                 <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700">
                   {n}
                   {b.seats ? <span className="text-slate-500"> of {b.seats} seats</span> : null}

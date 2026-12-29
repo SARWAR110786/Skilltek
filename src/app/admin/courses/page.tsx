@@ -6,7 +6,7 @@ import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
-import { Trash2 } from "lucide-react";
+import { Merge, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import {
   Alert,
@@ -88,7 +88,7 @@ export default async function CoursesPage({
         </div>
       </AddPanel>
             <ImportPanel kind="courses" />
-            {owner && <Link href="/admin/courses/join" className="btn-row min-h-11">Join courses</Link>}
+            {owner && <Link href="/admin/courses/join" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-base font-semibold leading-tight text-slate-700 transition-colors hover:border-brand-400 hover:text-brand-700 sm:whitespace-nowrap"><Merge className="h-4 w-4" aria-hidden="true" /> Join courses</Link>}
             <AddPanel title="Add a course" label="Add course" notice={error && <Alert tone="error">{error}</Alert>} subtitle="The course code for roll numbers is set automatically" id="add" open={Boolean(error) && sp.error !== "inuse"}>
           <form action={createCourse} className="grid gap-4 sm:grid-cols-2">
             <Field label="Title" required>
@@ -179,7 +179,7 @@ export default async function CoursesPage({
             return (
             <tr key={c.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
-                <p className="font-medium text-slate-800">{c.title}</p>
+                <Link href={`/admin/courses/${c.id}`} className="font-medium text-slate-900 hover:text-brand-700 hover:underline">{c.title}</Link>
                 <p className="text-sm  text-slate-500">Code: {c.code ?? "not set"}</p>
                 {c.description && <p className="line-clamp-1 text-sm text-slate-500">{c.description.replace(/[#*_]+/g, "").trim()}</p>}
               </td>
@@ -191,7 +191,7 @@ export default async function CoursesPage({
                   </p>
                 )}
               </td>
-              <td className="px-4 py-3 text-slate-600">{teachersNow.length ? teachersNow.join(", ") : c.teacher?.user.name ?? <span className="text-amber-800">No teacher yet</span>}</td>
+              <td className="px-4 py-3 text-slate-600">{teachersNow.length ? teachersNow.map((n) => <span key={n} className="block lg:whitespace-nowrap">{n}</span>) : c.teacher?.user.name ?? <span className="text-amber-800 lg:whitespace-nowrap">No teacher yet</span>}</td>
               <td className="px-4 py-3 whitespace-nowrap"><p>{running.length} running</p><p className="text-sm text-slate-500">{free == null ? "No seat limit" : `${free} free ${free === 1 ? "seat" : "seats"}`}</p></td>
               <td className="px-4 py-3">{inBatches}</td>
               <td className="px-4 py-3">
@@ -202,7 +202,7 @@ export default async function CoursesPage({
                   >
                     Edit
                   </Link>
-                  <Link href={`/admin/courses/${c.id}`} className="btn-row" aria-label={`Batches of ${c.title}`}>View batches</Link>
+                  <Link href={`/admin/courses/${c.id}`} className="btn-row" aria-label={`Batches of ${c.title}`}>Batches</Link>
                   <ConfirmDelete
                     action={deleteCourse}
                     message={`Delete ${c.title}? This may affect students and teachers.`}

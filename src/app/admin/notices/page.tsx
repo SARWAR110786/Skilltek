@@ -21,6 +21,7 @@ import { formatDateTime } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { createNotice, deleteNotice } from "./actions";
 import { classList } from "@/lib/batches";
+import { ClassOptions } from "@/components/class-options";
 
 const AUDIENCE = { ALL: "Everyone", STUDENTS: "Students", TEACHERS: "Teachers" } as const;
 
@@ -62,9 +63,7 @@ export default async function NoticesPage({
           <Field label="Batch" hint="Pick one batch to send it only to its students and its teacher">
             <Select name="batchId" defaultValue="">
               <option value="">All batches</option>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>{c.title}</option>
-              ))}
+              <ClassOptions classes={classes} running />
             </Select>
           </Field>
           <div className="sm:col-span-2">

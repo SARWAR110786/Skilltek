@@ -60,6 +60,7 @@ export async function classList(teacherUserId?: string) {
     courseId: b.courseId,
     courseTitle: b.course.title,
     completed: b.status === "COMPLETED",
+    name: b.name,
     title: `${b.course.title}${b.course._count.batches > 1 ? `, ${b.name}` : ""}${b.status === "COMPLETED" ? " (completed)" : ""}`,
   }));
 }
