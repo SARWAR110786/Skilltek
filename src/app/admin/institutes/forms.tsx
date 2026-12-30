@@ -6,6 +6,7 @@ import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 import { AskButton } from "@/components/ask";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { ACADEMY_DOST_URL } from "@/lib/institute";
 import type { Plan } from "@/lib/academy-dost";
 import { addPayment, cancelPlan, createInstitute, deletePayment, keepPlan, resetAdminPassword, setInstituteStatus, updateInstitute, upgradePlan, type FormState, type LoginMade } from "./actions";
@@ -205,7 +206,7 @@ export function DeletePayment({ id, amount }: { id: string; amount: string }) {
   const [state, action] = useActionState<FormState, FormData>(deletePayment, {});
   return (
     <>
-      <ConfirmDelete action={action} message={`Delete this payment of ${amount}? Use this only for a mistake.`} fields={<input type="hidden" name="id" value={id} />}><Trash2 className="h-4 w-4" /></ConfirmDelete>
+      <MoreMenu compact title={`More for the payment of ${amount}`}><ConfirmDelete action={action} triggerClassName="danger" message={`Delete this payment of ${amount}? Use this only for a mistake.`} fields={<input type="hidden" name="id" value={id} />}><Trash2 aria-hidden="true" /> Delete payment</ConfirmDelete></MoreMenu>
       {state.error && <p role="alert" className="mt-2 text-rose-700">{state.error}</p>}
     </>
   );

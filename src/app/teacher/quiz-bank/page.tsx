@@ -19,6 +19,7 @@ import {
 } from "@/components/ui";
 import { QuizQuestionFields } from "@/components/quiz-question-fields";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { createBankQuestion, updateBankQuestion, deleteBankQuestion } from "./actions";
 
 async function getData(teacherId: string, courseIds: string[]) {
@@ -116,21 +117,20 @@ export default async function QuizBankPage({
               <td className="px-4 py-3 text-slate-600">{q.course?.title ?? "General"}</td>
               <td className="px-4 py-3">{q._count.quizQuestions}</td>
               <td className="px-4 py-3">
-                <div className="flex items-center gap-1">
-                  <Link
-                    href={`/teacher/quiz-bank?edit=${q.id}`}
-                    className="btn-row w-10 px-0"
-                    aria-label="Edit"
-                  >
-                    <Pencil className="h-4 w-4" />
+                <div className="row-actions">
+                  <Link href={`/teacher/quiz-bank?edit=${q.id}`} className="btn-row" aria-label="Edit this question">
+                    Edit
                   </Link>
-                  <ConfirmDelete
-                    action={deleteBankQuestion}
-                    message="Delete this question from the bank?"
-                    fields={<input type="hidden" name="id" value={q.id} />}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>
+                  <MoreMenu compact title="More for this question">
+                    <ConfirmDelete
+                      action={deleteBankQuestion}
+                      triggerClassName="danger"
+                      message="Delete this question from the bank?"
+                      fields={<input type="hidden" name="id" value={q.id} />}
+                    >
+                      <Trash2 aria-hidden="true" /> Delete question
+                    </ConfirmDelete>
+                  </MoreMenu>
                 </div>
               </td>
             </tr>

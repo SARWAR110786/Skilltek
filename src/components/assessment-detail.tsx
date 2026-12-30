@@ -123,18 +123,12 @@ export async function AssessmentDetail({
           title="Marks sheet"
           subtitle="Type the marks, or choose absent / not submitted. Leave a row empty to skip that student."
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={`/api/export/assessment/${assessment.id}?format=csv`}
-                className="btn-row min-h-11"
-              >
-                <Download className="h-3.5 w-3.5" /> CSV
+            <div className="row-actions flex-wrap">
+              <a href={`/api/export/assessment/${assessment.id}?format=pdf`} className="btn-row">
+                <Download className="h-4 w-4" aria-hidden="true" /> Download PDF
               </a>
-              <a
-                href={`/api/export/assessment/${assessment.id}?format=pdf`}
-                className="btn-row min-h-11"
-              >
-                <Download className="h-3.5 w-3.5" /> PDF
+              <a href={`/api/export/assessment/${assessment.id}?format=csv`} className="btn-row">
+                <Download className="h-4 w-4" aria-hidden="true" /> Download CSV
               </a>
               {students.length > 0 && <ImportPanel kind="marks" id={assessment.id} template={`/api/export/assessment/${assessment.id}?format=csv`} />}
             </div>

@@ -9,7 +9,7 @@ import { importFile, type ImportResult } from "@/lib/import-actions";
 import { IMPORTS, type ImportKind } from "@/lib/import-kinds";
 
 /** The Import button. The file is checked first and shown; only "Add" saves it. */
-export function ImportPanel({ kind, id = "", template }: { kind: ImportKind; id?: string; template?: string }) {
+export function ImportPanel({ kind, id = "", template, label = "Import" }: { kind: ImportKind; id?: string; template?: string; label?: string }) {
   const { title, one, many, columns, notes } = IMPORTS[kind];
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -46,7 +46,7 @@ export function ImportPanel({ kind, id = "", template }: { kind: ImportKind; id?
 
   const problems = result?.problems ?? [];
   return (
-    <AddPanel title={title} label="Import" icon="upload" subtitle="It only adds new records. Old records are never changed.">
+    <AddPanel title={title} label={label} icon="upload" subtitle="It only adds new records. Old records are never changed.">
       <div className="grid gap-6 p-5 sm:p-7">
         <section>
           <h3 className="text-lg font-semibold text-slate-900">1. Fill in the template</h3>

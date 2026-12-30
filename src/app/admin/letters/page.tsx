@@ -3,8 +3,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { AddPanel } from "@/components/add-panel";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { FinanceTabs } from "@/components/finance-tabs";
-import { Alert, Card, CardHeader, PageHeader, Table } from "@/components/ui";
+import { Alert, Card, CardHeader, HeaderActions, PageHeader, Table } from "@/components/ui";
 import { requireUser } from "@/lib/guard";
 import { LETTER_KINDS, type Details, type LetterKind } from "@/lib/letters";
 import { prisma } from "@/lib/prisma";
@@ -48,14 +49,13 @@ export default async function LettersPage({ searchParams }: { searchParams: Prom
         title="Employee letters"
         subtitle="Offer, appointment, experience and warning letters on your letterhead"
         action={
-          <>
+          <HeaderActions primary={<AddPanel title="Write a letter" label="New letter" id="add" open={Boolean(error && !editing && !sp.letterhead)} notice={error && !editing && <Alert tone="error">{error}</Alert>}>
+              <LetterForm key={letters.length} {...form} />
+            </AddPanel>}>
             <AddPanel title="Letterhead" label="Upload letterhead" icon="upload" subtitle="It is used for every letter" id="letterhead" open={Boolean(sp.letterhead)} notice={error && sp.letterhead && <Alert tone="error">{error}</Alert>}>
               <LetterheadForm key={`${own?.fileName}${own?.useOwn}${own?.topCm}${own?.bottomCm}`} own={own} />
             </AddPanel>
-            <AddPanel title="Write a letter" label="New letter" id="add" open={Boolean(error && !editing && !sp.letterhead)} notice={error && !editing && <Alert tone="error">{error}</Alert>}>
-              <LetterForm key={letters.length} {...form} />
-            </AddPanel>
-          </>
+          </HeaderActions>
         }
       />
       {done && <Alert tone="success"><span>The {done.subject.toLowerCase()} for {done.toName} is saved. <a href={`/api/letter/${done.id}/pdf`} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open the PDF</a> to print or send it.</span></Alert>}
@@ -72,10 +72,12 @@ export default async function LettersPage({ searchParams }: { searchParams: Prom
               <td className="whitespace-nowrap px-4 py-3">{l.refNo}</td>
               <td className="whitespace-nowrap px-4 py-3">{formatDate(l.date)}</td>
               <td className="px-4 py-3">
-                <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+                <div className="row-actions">
                   <a href={`/api/letter/${l.id}/pdf`} target="_blank" rel="noreferrer" className="btn-row" aria-label={`Open the letter for ${l.toName}`}>Open PDF</a>
                   <Link href={`/admin/letters?edit=${l.id}`} scroll={false} className="btn-row" aria-label={`Edit the letter for ${l.toName}`}>Edit</Link>
-                  <ConfirmDelete action={deleteLetter} message={`Delete this letter for ${l.toName}? It cannot be brought back.`} fields={<input type="hidden" name="id" value={l.id} />}><Trash2 className="h-4 w-4" /></ConfirmDelete>
+                  <MoreMenu compact title={`More for the letter to ${l.toName}`}>
+                    <ConfirmDelete action={deleteLetter} triggerClassName="danger" message={`Delete this letter for ${l.toName}? It cannot be brought back.`} fields={<input type="hidden" name="id" value={l.id} />}><Trash2 aria-hidden="true" /> Delete letter</ConfirmDelete>
+                  </MoreMenu>
                 </div>
               </td>
             </tr>

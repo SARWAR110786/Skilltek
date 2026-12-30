@@ -1,5 +1,6 @@
 import { LinkedText } from "@/components/linked-text";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { SmartFileInput } from "@/components/smart-file-input";
@@ -21,6 +22,7 @@ import {
   PageHeader,
   Select,
   Table,
+  HeaderActions,
 } from "@/components/ui";
 import { UPLOAD_ERROR_TEXT } from "@/lib/uploads";
 import { AiAssistTextarea } from "@/components/ai-assist";
@@ -86,17 +88,19 @@ export default async function TeacherAssignmentDetailPage({
         title={assignment.title}
         subtitle={`${assignment.batch ? `${assignment.course.title}, ${assignment.batch.name}` : `${assignment.course.title}, all batches`}, ${assignment.marks} marks${assignment.dueDate ? `, due ${formatDate(assignment.dueDate)}` : ""}`}
         action={canEdit &&
-          <div className="flex items-center gap-2">
+          <HeaderActions>
             <form action={toggleAssignmentStatus}>
               <input type="hidden" name="id" value={assignment.id} />
               <AskButton variant={assignment.status === "ASSIGNED" ? "secondary" : "primary"} ask={assignment.status === "ASSIGNED" ? "Take this assignment back from students?" : "Give this assignment to students?"} note={assignment.course.title} yes={assignment.status === "ASSIGNED" ? "Yes, take it back" : "Yes, assign"}>
                 {assignment.status === "ASSIGNED" ? "Unassign" : "Assign to students"}
               </AskButton>
             </form>
-            <ConfirmDelete action={deleteAssignment} message={`Delete assignment "${assignment.title}"? This cannot be undone.`} triggerClassName="btn-row min-h-11" fields={<input type="hidden" name="id" value={assignment.id} />}>
-              <Trash2 className="h-4 w-4" /> Delete
-            </ConfirmDelete>
-          </div>
+            <MoreMenu title="More actions">
+              <ConfirmDelete action={deleteAssignment} message={`Delete assignment "${assignment.title}"? This cannot be undone.`} triggerClassName="danger" fields={<input type="hidden" name="id" value={assignment.id} />}>
+                <Trash2 aria-hidden="true" /> Delete assignment
+              </ConfirmDelete>
+            </MoreMenu>
+          </HeaderActions>
         }
       />
 
@@ -216,13 +220,13 @@ export default async function TeacherAssignmentDetailPage({
                     <p className="truncate text-base font-medium text-slate-800">{f.fileName}</p>
                     <p className="text-sm text-slate-500">{(f.size / 1024).toFixed(1)} KB</p>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <a href={`/api/files/${f.id}?kind=attachment`} className="btn-row w-10 px-0" aria-label="Download">
-                      <Download className="h-4 w-4" />
+                  <div className="row-actions">
+                    <a href={`/api/files/${f.id}?kind=attachment`} className="btn-row" aria-label={`Download ${f.fileName}`}>
+                      <Download className="h-4 w-4" aria-hidden="true" /> Download
                     </a>
-                    {canEdit && <ConfirmDelete action={deleteAssignmentAttachment} message={`Delete the file "${f.fileName}"? Students will not see it any more.`} fields={<input type="hidden" name="id" value={f.id} />}>
-                      <Trash2 className="h-4 w-4" />
-                    </ConfirmDelete>}
+                    {canEdit && <MoreMenu compact title={`More for ${f.fileName}`}><ConfirmDelete triggerClassName="danger" action={deleteAssignmentAttachment} message={`Delete the file "${f.fileName}"? Students will not see it any more.`} fields={<input type="hidden" name="id" value={f.id} />}>
+                      <Trash2 aria-hidden="true" /> Delete file
+                    </ConfirmDelete></MoreMenu>}
                   </div>
                 </li>
               ))}

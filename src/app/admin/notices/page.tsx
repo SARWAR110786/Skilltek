@@ -19,6 +19,7 @@ import {
 
 import { formatDateTime } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { createNotice, deleteNotice } from "./actions";
 import { classList } from "@/lib/batches";
 import { ClassOptions } from "@/components/class-options";
@@ -117,13 +118,16 @@ export default async function NoticesPage({
               <td className="px-4 py-3 text-slate-600">{n.createdBy?.name ?? "—"}</td>
               <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(n.createdAt)}</td>
               <td className="px-4 py-3">
-                <ConfirmDelete
-                  action={deleteNotice}
-                  message={`Delete notice "${n.title}"?`}
-                  fields={<input type="hidden" name="id" value={n.id} />}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </ConfirmDelete>
+                <MoreMenu compact title={`More for the notice ${n.title}`}>
+                  <ConfirmDelete
+                    action={deleteNotice}
+                    triggerClassName="danger"
+                    message={`Delete notice "${n.title}"?`}
+                    fields={<input type="hidden" name="id" value={n.id} />}
+                  >
+                    <Trash2 aria-hidden="true" /> Delete notice
+                  </ConfirmDelete>
+                </MoreMenu>
               </td>
             </tr>
           ))}

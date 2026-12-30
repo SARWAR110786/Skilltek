@@ -15,7 +15,9 @@ import {
   Select,
   Table,
   Textarea,
+  Toolbar,
 } from "@/components/ui";
+import { FilterForm } from "@/components/filter-form";
 import { dateInputValue, formatDate } from "@/lib/utils";
 import { ASSESSMENT_TYPES, assessmentAccess, assessmentClasses, assessmentsPath, manageableCourses } from "@/lib/assessments";
 import { scopeStudentIds, workOf } from "@/lib/batches";
@@ -129,24 +131,21 @@ export async function AssessmentsList({
         <CardHeader
           title="All assessments"
           subtitle={`${assessments.length} assessment${assessments.length === 1 ? "" : "s"}`}
-          action={
-            courses.length > 1 ? (
-              <form method="get" className="flex items-center gap-2">
-                <Select aria-label="Course" name="course" defaultValue={course} className="!w-auto !py-1.5 text-sm">
-                  <option value="">All courses</option>
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title}
-                    </option>
-                  ))}
-                </Select>
-                <Button type="submit" size="sm" variant="secondary">
-                  Show
-                </Button>
-              </form>
-            ) : undefined
-          }
         />
+        {courses.length > 1 && (
+          <Toolbar>
+            <FilterForm className="contents">
+              <Select aria-label="Course" name="course" defaultValue={course}>
+                <option value="">All courses</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </Select>
+            </FilterForm>
+          </Toolbar>
+        )}
         <Table head={["Date", "Assessment", "Class", "Total", "Marked", "Average", "Actions"]}>
           {assessments.map((a) => {
             const marks = mine && !a.batchId ? a.marks.filter((m) => mine.has(m.studentId)) : a.marks;
@@ -169,12 +168,9 @@ export async function AssessmentsList({
                   {marks.length} / {a.batch ? a.batch._count.students : a.course._count.students}
                 </td>
                 <td className="px-4 py-3 text-slate-700">{avg == null ? "—" : `${avg}%`}</td>
-                <td className="px-4 py-3 text-right">
-                  <Link
-                    href={`${base}/${a.id}`}
-                    className="inline-flex whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600"
-                  >
-                    Enter / view marks
+                <td className="px-4 py-3">
+                  <Link href={`${base}/${a.id}`} className="btn-row" aria-label={`Marks of ${a.title}, ${classLabel(a)}`}>
+                    Marks
                   </Link>
                 </td>
               </tr>

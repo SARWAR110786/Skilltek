@@ -126,19 +126,19 @@ export default async function PerformancePage({
       <PageHeader
         title="Student performance"
         subtitle={`Top 10 students of each course in ${label}, by quizzes, assignments, assessments and attendance`}
-        action={
-          <ReportFilter
-            view="month"
-            year={year}
-            month={month}
-            years={financeYears(year)}
-            basePath="/admin/performance"
-            showViewToggle={false}
-            courses={courseList}
-            course={course}
-          />
-        }
       />
+      <div className="page-filters">
+        <ReportFilter
+          view="month"
+          year={year}
+          month={month}
+          years={financeYears(year)}
+          basePath="/admin/performance"
+          showViewToggle={false}
+          courses={courseList}
+          course={course}
+        />
+      </div>
 
       {sp.published === "1" && (
         <Alert tone="success">

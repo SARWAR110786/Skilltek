@@ -16,7 +16,7 @@ export default async function StudentsReport({ searchParams }: { searchParams: P
 
   if (one) return (
     <div>
-      <ReportHead path="/admin/reports/students" title={one.name} subtitle={`${one.roll}, ${one.course}${one.father ? `, father ${one.father}` : ""}`} c={{ ...c, course: c.course || one.courseId, pick: c.pick || one.courseId }} student={one.id}><a href={`/api/report/student?student=${one.id}&${month}`} target="_blank" rel="noreferrer" className="btn-row min-h-11">PDF</a><Link href={`/admin/reports/students?${month}&course=${one.courseId}`} className="btn-row min-h-11">Whole class</Link></ReportHead>
+      <ReportHead path="/admin/reports/students" title={one.name} subtitle={`${one.roll}, ${one.course}${one.father ? `, father ${one.father}` : ""}`} c={{ ...c, course: c.course || one.courseId, pick: c.pick || one.courseId }} student={one.id}><a href={`/api/report/student?student=${one.id}&${month}`} target="_blank" rel="noreferrer" className="btn-row">Download PDF</a><Link href={`/admin/reports/students?${month}&course=${one.courseId}`} className="btn-row">Whole class</Link></ReportHead>
       <div className="mb-5 grid grid-cols-2 xl:grid-cols-5">
         <StatCard label={`Result, ${c.label}`} value={percentText(one.overall)} hint={one.place || "Nothing to count this month"} />
         {one.parts.map((p) => <StatCard key={p.name} label={p.name} value={percentText(p.percent)} hint={p.note} />)}
@@ -36,7 +36,7 @@ export default async function StudentsReport({ searchParams }: { searchParams: P
   );
   return (
     <div>
-      <ReportHead path="/admin/reports/students" title="Student reports" subtitle={`${c.label}, ${c.courseTitle}`} c={c}>{rows.length > 0 && <a href={`/api/report/student?${c.query}`} target="_blank" rel="noreferrer" className="btn-row min-h-11 max-sm:!w-full">PDF of all students</a>}</ReportHead>
+      <ReportHead path="/admin/reports/students" title="Student reports" subtitle={`${c.label}, ${c.courseTitle}`} c={c}>{rows.length > 0 && <a href={`/api/report/student?${c.query}`} target="_blank" rel="noreferrer" className="btn-row">Download PDF of all students</a>}</ReportHead>
       {sp.student && <p role="status" className="mb-4 text-slate-700">This student has no class now, so there is no monthly report.</p>}
       <Card>
         <CardHeader title="Each student" subtitle="Press a name to open the report" />

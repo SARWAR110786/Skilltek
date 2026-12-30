@@ -5,6 +5,7 @@ import { AskButton } from "@/components/ask";
 import { StatCard, Badge, Button, Card, CardHeader, Field, Input, Select, Table } from "@/components/ui";
 import { saveAttendance } from "@/lib/attendance-actions";
 import { ClassOptions, type ClassChoice } from "@/components/class-options";
+import { FilterForm } from "@/components/filter-form";
 
 type Row = {
   id: string;
@@ -83,9 +84,9 @@ export function AttendanceTable({
         </div>
       )}
       <Card>
-        <CardHeader title="Select class & date" />
-        <form method="get" action={basePath} className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-5 pb-5 pt-1 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto]">
-          <div className="max-md:col-span-2"><Field label="Class">
+        <CardHeader title="Class and date" subtitle="The list changes as soon as you pick" />
+        <FilterForm className="grid gap-3 px-5 pb-5 pt-1 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div><Field label="Class">
             <Select name="batch" defaultValue={batchId}>
               <ClassOptions classes={classes} />
             </Select>
@@ -93,8 +94,7 @@ export function AttendanceTable({
           <Field label="Date">
             <Input type="date" name="date" defaultValue={dateValue} />
           </Field>
-          <Button type="submit" variant="secondary">Show</Button>
-        </form>
+        </FilterForm>
       </Card>
 
       <div className="grid grid-cols-3">

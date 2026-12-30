@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Alert, Button, Card, PageHeader, Select, Table } from "@/components/ui";
+import { Alert, Card, PageHeader, Select, Table } from "@/components/ui";
+import { FilterForm } from "@/components/filter-form";
 import type { Prisma } from "@/generated/prisma/client";
 import { AREAS } from "@/lib/activity";
 import { requireUser } from "@/lib/guard";
@@ -35,15 +36,14 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       <PageHeader title="Activity" subtitle="Who added, changed, deleted or marked something as paid" />
       {!ready && <Alert tone="info">The activity record is not switched on yet. The rest of the portal works as normal.</Alert>}
       <Card>
-        <form method="get" className="flex flex-wrap items-center gap-2 px-5 py-4">
-          <Select aria-label="Show" name="area" defaultValue={area} className="!w-auto">
+        <FilterForm className="flex flex-wrap items-center gap-2 px-5 py-4">
+          <Select aria-label="What to show" name="area" defaultValue={area} className="!w-auto">
             <option value="">Everything</option>
             <option value="deleted">Only deleted things</option>
             {Object.entries(AREAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Select>
-          <Button type="submit" size="sm" variant="secondary">Show</Button>
           <span className="ml-auto text-slate-500">{total} {total === 1 ? "line" : "lines"}</span>
-        </form>
+        </FilterForm>
         <Table head={["What", "Who", "About", "Amount", "When"]}>
           {rows.map((r) => (
             <tr key={r.id} className="hover:bg-slate-50">

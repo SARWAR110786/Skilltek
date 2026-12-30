@@ -136,7 +136,7 @@ export function SortableTable({ head, children, wide, main, side }: { head: Reac
   return (
     <div className="table-box">
       <div className={cn("overflow-x-auto", wide || head.length > 5 ? "stack-l" : head.length > 4 ? "stack-m" : "stack-s")}>
-      {rows.length > 5 && (
+      {rows.length > 10 && (
         <label className="table-sort items-center gap-3 border-b border-slate-200 px-5 pb-4 text-slate-600">
           <span className="shrink-0">Sort by</span>
           <select

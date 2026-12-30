@@ -16,6 +16,7 @@ import {
   CardHeader,
   Field,
   Input,
+  HeaderActions,
   PageHeader,
   Table,
 } from "@/components/ui";
@@ -23,6 +24,7 @@ import { DownloadForm } from "@/components/download-form";
 import { CoursePicker } from "@/components/course-picker";
 import { NumericInput } from "@/components/numeric-input";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { createTeacher, deleteTeacher, updateTeacher } from "./actions";
 
 export const instant = false;
@@ -94,8 +96,8 @@ export default async function TeachersPage({
         title="Teachers"
         subtitle={`${teachers.length} teacher${teachers.length === 1 ? "" : "s"}`}
         action={
-          <>
-          <ImportPanel kind="teachers" />
+          <HeaderActions
+            primary={
           <AddPanel title="Add a teacher" label="Add teacher" subtitle="This also makes the login" notice={error && <Alert tone="error">{error}</Alert>} id="add" open={Boolean(error) && sp.error !== "inuse"}>
           {courses.length === 0 && (
             <div className="px-5 pt-4">
@@ -167,7 +169,10 @@ export default async function TeachersPage({
             </div>
           </form>
         </AddPanel>
-          </>
+            }
+          >
+            <ImportPanel kind="teachers" label="Import teachers" />
+          </HeaderActions>
         }
       />
 
@@ -265,31 +270,25 @@ export default async function TeachersPage({
               </td>
               <td className="px-4 py-3">
                 {t.courses.length ? (
-                  <div className="flex flex-wrap gap-1">
-                    {t.courses.map((c) => (
-                      <Badge key={c.id} tone="brand">{c.title}</Badge>
-                    ))}
-                  </div>
+                  <p className="text-slate-700">{t.courses.map((c) => c.title).join(", ")}</p>
                 ) : (
                   <span className="text-slate-500">—</span>
                 )}
               </td>
               <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={`/admin/teachers?edit=${t.id}`}
-                    className="btn-row"
-                  >
-                    Edit
-                  </Link>
-                  <Link href={`/admin/salaries/people?teacher=${t.id}`} className="btn-row">Salary</Link>
-                  <ConfirmDelete
-                    action={deleteTeacher}
-                    message={`Delete ${t.user.name}? This will remove their login and unassign their courses.`}
-                    fields={<input type="hidden" name="id" value={t.id} />}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>
+                <div className="row-actions">
+                  <Link href={`/admin/teachers?edit=${t.id}`} className="btn-row" aria-label={`Edit ${t.user.name}`}>Edit</Link>
+                  <Link href={`/admin/salaries/people?teacher=${t.id}`} className="btn-row" aria-label={`Salary of ${t.user.name}`}>Salary</Link>
+                  <MoreMenu compact title={`More for ${t.user.name}`}>
+                    <ConfirmDelete
+                      action={deleteTeacher}
+                      triggerClassName="danger"
+                      message={`Delete ${t.user.name}? This will remove their login and unassign their courses.`}
+                      fields={<input type="hidden" name="id" value={t.id} />}
+                    >
+                      <Trash2 aria-hidden="true" /> Delete teacher
+                    </ConfirmDelete>
+                  </MoreMenu>
                 </div>
               </td>
             </tr>

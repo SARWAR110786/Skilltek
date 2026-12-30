@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { Alert, Card, Input } from "@/components/ui";
 import { deletePhoto, savePhotos } from "../actions";
 
@@ -65,8 +66,8 @@ export function Photos({ students }: { students: Row[] }) {
               {s.photo ? <img src={s.photo} alt="" loading="lazy" className="h-16 w-[52px] rounded border border-slate-200 object-cover" /> : <span className="grid h-16 w-[52px] place-items-center rounded border border-dashed border-slate-400 text-center text-xs text-slate-500">No photo</span>}
               <span className="min-w-0 flex-1 basis-40"><span className="block font-medium text-slate-900">{s.name}</span><span className="block text-[15px] text-slate-500">{s.roll}{s.course && `, ${s.course}`}</span></span>
               <span className="flex items-center gap-2">
-                <label className="btn-row cursor-pointer focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brand-600">{s.photo ? "Change" : "Add photo"}<input type="file" accept="image/*" disabled={Boolean(busy)} aria-label={`Photo of ${s.name}`} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void send([{ id: s.id, file: f }], []); }} /></label>
-                {s.photo && <ConfirmDelete action={deletePhoto} message={`Delete the photo of ${s.name}?`} fields={<input type="hidden" name="id" value={s.id} />}><Trash2 className="h-4 w-4" /></ConfirmDelete>}
+                <label className="btn-row cursor-pointer focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brand-600">{s.photo ? "Change photo" : "Add photo"}<input type="file" accept="image/*" disabled={Boolean(busy)} aria-label={`Photo of ${s.name}`} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void send([{ id: s.id, file: f }], []); }} /></label>
+                {s.photo && <MoreMenu compact title={`More for the photo of ${s.name}`}><ConfirmDelete action={deletePhoto} triggerClassName="danger" message={`Delete the photo of ${s.name}?`} fields={<input type="hidden" name="id" value={s.id} />}><Trash2 aria-hidden="true" /> Delete photo</ConfirmDelete></MoreMenu>}
               </span>
             </li>
           ))}

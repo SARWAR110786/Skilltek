@@ -5,20 +5,23 @@ import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
-import { Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, List, Pencil, Trash2 } from "lucide-react";
+import { MoreMenu } from "@/components/more-menu";
+import { CourseFilterSelect } from "@/components/course-filter-select";
 import { prisma } from "@/lib/prisma";
 import {
   Alert,
   Badge,
-  Button,
   Card,
   CardHeader,
   Field,
+  HeaderActions,
   Input,
   PageHeader,
   Select,
   StatCard,
   Table,
+  Toolbar,
 } from "@/components/ui";
 import { formatCurrency, formatDate, dateInputValue } from "@/lib/utils";
 import {
@@ -240,15 +243,10 @@ export default async function ChallansPage({
     return last ? <p className="text-sm text-slate-500">Last reminded {formatDate(last)}</p> : null;
   }
 
-  /** The same place in every row: Remind, or why there is nothing to remind. */
-  function remindColumn(studentId: string, paid: boolean) {
-    if (paid) return <span className="text-sm text-slate-500">Paid</span>;
-    return remindCell(studentId) ?? <span className="text-sm text-slate-500">Nothing due</span>;
-  }
-
-  function actionCell(c: ChallanRow) {
+  /** One main action in view (Mark as paid), the rest behind More. */
+  function actionCell(c: ChallanRow, remind = false) {
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="row-actions">
         {c.status !== "PAID" && (
           <form action={markChallanPaid}>
             <input type="hidden" name="id" value={c.id} />
@@ -263,46 +261,34 @@ export default async function ChallansPage({
             </AskButton>
           </form>
         )}
-        <Link href={`${currentBack}${currentBack.includes("?") ? "&" : "?"}edit=${c.id}`} scroll={false} className="btn-row" aria-label={`Edit challan ${c.challanNo}`}>Edit</Link>
-        <a href={`/api/challan/${c.id}/pdf`} target="_blank" rel="noreferrer" className="btn-row">
-          Open PDF
-        </a>
-        <ConfirmDelete
-          action={deleteChallan}
-          message={`Delete challan ${c.challanNo} of ${c.student.user.name} (${periodOf(c).label})? This cannot be undone.`}
-          fields={
-            <>
-              <input type="hidden" name="id" value={c.id} />
-              <input type="hidden" name="back" value={currentBack} />
-            </>
-          }
-        >
-          <Trash2 className="h-4 w-4" />
-        </ConfirmDelete>
+        <MoreMenu compact title={`More for challan ${c.challanNo}`}>
+          <a href={`/api/challan/${c.id}/pdf`} target="_blank" rel="noreferrer"><FileText aria-hidden="true" /> Open PDF</a>
+          <Link href={`${currentBack}${currentBack.includes("?") ? "&" : "?"}edit=${c.id}`} scroll={false}><Pencil aria-hidden="true" /> Edit challan</Link>
+          {remind && c.status !== "PAID" && remindCell(c.studentId)}
+          <hr />
+          <ConfirmDelete
+            action={deleteChallan}
+            triggerClassName="danger"
+            message={`Delete challan ${c.challanNo} of ${c.student.user.name} (${periodOf(c).label})? This cannot be undone.`}
+            fields={
+              <>
+                <input type="hidden" name="id" value={c.id} />
+                <input type="hidden" name="back" value={currentBack} />
+              </>
+            }
+          >
+            <Trash2 aria-hidden="true" /> Delete challan
+          </ConfirmDelete>
+        </MoreMenu>
       </div>
     );
   }
 
   const searchBox = (
-    <div className="flex flex-wrap items-center gap-2">
-      <form method="get" className="flex items-center gap-2">
-        {query && <input type="hidden" name="q" value={query} />}
-        {showAll && <input type="hidden" name="view" value="all" />}
-        {feeMonth && <input type="hidden" name="month" value={feeMonth} />}
-        <Select aria-label="Course" name="course" defaultValue={course} className="!w-auto">
-          <option value="">All courses</option>
-          {courses.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </Select>
-        <Button type="submit" size="sm" variant="secondary">
-          Show
-        </Button>
-      </form>
+    <Toolbar>
       <StudentsAutoSearch defaultValue={query} courseFilter={course || undefined} />
-    </div>
+      <CourseFilterSelect courses={courseList} value={course} />
+    </Toolbar>
   );
 
   return (
@@ -317,10 +303,8 @@ export default async function ChallansPage({
         }
       
         action={
-          <>
-          <ImportPanel kind="challans" />
-          <AddPanel title="Print challans" subtitle="For a whole class in one PDF" label="Print class" icon="print" id="print"><div className="px-5 py-5 sm:px-7"><PrintMany slips={challans.map((c) => { const p = periodOf(c); return { month: p.key, label: p.label, courseId: c.student.courseId ?? "", unpaid: c.status !== "PAID" }; })} courses={courseList} start={dateInputValue().slice(0, 7)} /></div></AddPanel>
-          <AddPanel title="Remind everyone" subtitle="Students who still owe a fee" label="Remind all" icon="message" id="remind"><div className="px-5 py-5 sm:px-7"><RemindAll people={debtors} courses={courseList} /></div></AddPanel>
+          <HeaderActions
+            primary={
           <AddPanel title="Issue a fee challan" subtitle="For one student or a whole course" label="Issue challans" id="add" notice={error && <Alert tone="error">{error}</Alert>} open={Boolean(error) && sp.error !== "inuse"}>
         <form action={createChallan} className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
@@ -396,7 +380,15 @@ export default async function ChallansPage({
           </div>
         </form>
       </AddPanel>
-          </>
+            }
+          >
+          <AddPanel title="Print challans" subtitle="For a whole class in one PDF" label="Print class" icon="print" id="print"><div className="px-5 py-5 sm:px-7"><PrintMany slips={challans.map((c) => { const p = periodOf(c); return { month: p.key, label: p.label, courseId: c.student.courseId ?? "", unpaid: c.status !== "PAID" }; })} courses={courseList} start={dateInputValue().slice(0, 7)} /></div></AddPanel>
+          <AddPanel title="Remind everyone" subtitle="Students who still owe a fee" label="Remind all" icon="message" id="remind"><div className="px-5 py-5 sm:px-7"><RemindAll people={debtors} courses={courseList} /></div></AddPanel>
+            <MoreMenu title="More challan actions">
+              <ImportPanel kind="challans" label="Import challans" />
+              <Link href={allHref}><List aria-hidden="true" /> All challans in one list</Link>
+            </MoreMenu>
+          </HeaderActions>
         }
       />
 
@@ -465,12 +457,10 @@ export default async function ChallansPage({
             title={`Challans, ${selectedStudent.user.name}`}
             subtitle={`${selectedStudent.admissionNo}${selectedStudent.course ? `, ${selectedStudent.course.title}` : ""}`}
             action={
-              <Link
-                href={detailBack}
-                className="btn-row"
-              >
-                Back to list
-              </Link>
+              <div className="row-actions">
+                {remindCell(selectedStudent.id)}
+                <Link href={detailBack} className="btn-row"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> All students</Link>
+              </div>
             }
           />
           {grouped.length === 0 ? (
@@ -485,33 +475,23 @@ export default async function ChallansPage({
                     <h3 className="text-base font-semibold text-slate-700">{period.label}</h3>
                     <span className="text-slate-500">{items.length} challan{items.length === 1 ? "" : "s"}</span>
                   </div>
-                  <div className="same-cols overflow-hidden rounded-xl border border-slate-200">
-                    <Table head={["Challan no", "Particulars", "Amount", "Status", "Remind", "Actions"]}>
+                  <div className="overflow-hidden rounded-xl border border-slate-200">
+                    <Table head={["Challan", "Amount", "Status", "Actions"]}>
                       {items.map((c) => {
                         const meta = CHALLAN_STATUS_META[c.status];
                         return (
                           <tr key={c.id} className="hover:bg-slate-50">
-                            <td className="px-4 py-3  text-sm text-slate-600">{c.challanNo}</td>
-                            <td className="px-4 py-3 text-slate-600">{c.title}</td>
-                            <td className="px-4 py-3 font-medium text-slate-800">
+                            <td className="px-4 py-3"><p className="font-medium tabular-nums text-slate-800">{c.challanNo}</p><p className="text-sm text-slate-600">{c.title}</p></td>
+                            <td className="px-4 py-3 font-medium tabular-nums text-slate-800">
                               {formatCurrency(c.amount)}
-                              {c.lateFee > 0 && (
-                                <p className="text-sm font-normal text-rose-700">
-                                  + {formatCurrency(c.lateFee)} late fee
-                                </p>
-                              )}
-                              {c.paidAmount > 0 && (
-                                <p className="text-sm font-normal text-emerald-700">
-                                  {formatCurrency(c.paidAmount)} received
-                                </p>
-                              )}
+                              {c.lateFee > 0 && <p className="text-sm font-normal text-rose-700">+ {formatCurrency(c.lateFee)} late fee</p>}
+                              {c.paidAmount > 0 && <p className="text-sm font-normal text-emerald-700">{formatCurrency(c.paidAmount)} received</p>}
                             </td>
                             <td className="px-4 py-3">
                               <Badge tone={meta.tone}>{meta.label}</Badge>
                               {isOverdue(c) && <p className="mt-1 text-sm text-rose-700">Overdue</p>}
                             </td>
-                            <td className="px-4 py-3">{remindColumn(c.studentId, c.status === "PAID")}</td>
-                  <td className="px-4 py-3">{actionCell(c)}</td>
+                            <td className="px-4 py-3">{actionCell(c)}</td>
                           </tr>
                         );
                       })}
@@ -524,8 +504,9 @@ export default async function ChallansPage({
         </Card>
       ) : showAll ? (
         <Card>
-          <CardHeader title="All challans" action={searchBox} />
-          <Table head={["Student", "Particulars", "Amount", "Status", "Remind", "Actions"]}>
+          <CardHeader title="All challans" subtitle="Every challan in one list, newest first" action={<Link href={listHref} className="btn-row"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> By student</Link>} />
+          {searchBox}
+          <Table head={["Student", "Particulars", "Amount", "Status", "Actions"]}>
             {filtered.map((c) => {
               const meta = CHALLAN_STATUS_META[c.status];
               return (
@@ -556,14 +537,13 @@ export default async function ChallansPage({
                     <Badge tone={meta.tone}>{meta.label}</Badge>
                     {isOverdue(c) && <p className="mt-1 text-sm text-rose-700">Overdue</p>}
                   </td>
-                  <td className="px-4 py-3">{remindColumn(c.studentId, c.status === "PAID")}</td>
-                  <td className="px-4 py-3">{actionCell(c)}</td>
+                  <td className="px-4 py-3">{actionCell(c, true)}</td>
                 </tr>
               );
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-base text-slate-500">
+                <td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">
                   No challans yet. Press Issue challans to begin.
                 </td>
               </tr>
@@ -572,8 +552,9 @@ export default async function ChallansPage({
         </Card>
       ) : (
         <Card>
-          <CardHeader title="Challans by student" action={searchBox} />
-          <Table head={["Student", "Challans", "Outstanding", "Remind", "Actions"]}>
+          <CardHeader title="Challans by student" subtitle="Open a student to see each challan, mark it paid or print it" />
+          {searchBox}
+          <Table head={["Student", "Challans", "Outstanding", "Actions"]}>
             {studentsWithChallans.map((s) => {
               const own = filtered.filter((c) => c.studentId === s.id);
               const due = own.reduce(
@@ -592,16 +573,17 @@ export default async function ChallansPage({
                   <td className="px-4 py-3">
                     {own.length}
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-800">{formatCurrency(due)}</td>
-                  <td className="px-4 py-3">{remindColumn(s.id, due <= 0)}</td>
+                  <td className={`px-4 py-3 font-medium tabular-nums ${due > 0 ? "text-rose-700" : "text-slate-500"}`}>{due > 0 ? formatCurrency(due) : "All paid"}</td>
                   <td className="px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/admin/challans?student=${s.id}${listQuery.toString() ? `&${listQuery}` : ""}`}
-                      className="btn-row"
-                    >
-                      View challans
-                    </Link>
+                    <div className="row-actions">
+                      {due > 0 && remindCell(s.id)}
+                      <Link
+                        href={`/admin/challans?student=${s.id}${listQuery.toString() ? `&${listQuery}` : ""}`}
+                        className="btn-row"
+                        aria-label={`View challans of ${s.user.name}`}
+                      >
+                        View challans
+                      </Link>
                     </div>
                   </td>
                 </tr>
@@ -609,20 +591,12 @@ export default async function ChallansPage({
             })}
             {studentsWithChallans.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-base text-slate-500">
+                <td colSpan={4} className="px-4 py-10 text-center text-base text-slate-500">
                   No students with challans yet. Press Issue challans to begin.
                 </td>
               </tr>
             )}
           </Table>
-          <div className="border-t border-slate-100 px-5 py-3 text-right">
-            <Link
-              href={allHref}
-              className="text-sm font-medium text-brand-600 hover:text-brand-700"
-            >
-              See every challan in one list
-            </Link>
-          </div>
         </Card>
       )}
 

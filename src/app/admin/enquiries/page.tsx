@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { Badge, Card, CardHeader, PageHeader, Select, StatCard, Table } from "@/components/ui";
 import { formatDateTime } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { deleteEnquiry, updateEnquiryStatus } from "./actions";
 
 // Admission forms from the website. (Requests from the Services page are
@@ -59,23 +60,23 @@ function rowsFor(rows: Row[], kind: "admission" | "service") {
                       </option>
                     ))}
                   </Select>
-                  <button
-                    type="submit"
-                    className="btn-row"
-                  >
+                  <button type="submit" className="btn-row" aria-label={`Save the status of ${e.name}`}>
                     Save
                   </button>
                 </form>
               </div>
             </td>
             <td className="px-4 py-3">
-              <ConfirmDelete
-                action={deleteEnquiry}
-                message={`Delete the ${kind === "admission" ? "admission form" : "request"} from ${e.name}?`}
-                fields={<input type="hidden" name="id" value={e.id} />}
-              >
-                <Trash2 className="h-4 w-4" />
-              </ConfirmDelete>
+              <MoreMenu compact title={`More for ${e.name}`}>
+                <ConfirmDelete
+                  action={deleteEnquiry}
+                  triggerClassName="danger"
+                  message={`Delete the ${kind === "admission" ? "admission form" : "request"} from ${e.name}?`}
+                  fields={<input type="hidden" name="id" value={e.id} />}
+                >
+                  <Trash2 aria-hidden="true" /> Delete {kind === "admission" ? "form" : "request"}
+                </ConfirmDelete>
+              </MoreMenu>
             </td>
           </tr>
         );

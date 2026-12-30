@@ -5,7 +5,7 @@ import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
-import { Download, Trash2 } from "lucide-react";
+import { Download, ShieldCheck, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import {
@@ -16,15 +16,18 @@ import {
   CardHeader,
   Field,
   Input,
+  HeaderActions,
   PageHeader,
   Select,
   Table,
+  Toolbar,
 } from "@/components/ui";
 import { DownloadForm } from "@/components/download-form";
 import { NumericInput } from "@/components/numeric-input";
 import { StudentsAutoSearch } from "@/components/students-auto-search";
 import { CourseFilterSelect } from "@/components/course-filter-select";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import {
   STUDENT_STATUS_ACTIVE,
   STUDENT_STATUS_DROPOUT,
@@ -134,48 +137,8 @@ export default async function StudentsPage({
         title={activeCourse ? `Students, ${activeCourse.title}` : "Students"}
         subtitle={`${students.length} enrolled student${students.length === 1 ? "" : "s"}${activeCourse ? ` in this course` : ""}${query ? ` matching "${query}"` : ""}`}
         action={
-          <>
-            <AddPanel title="Download the student list" label="Download" subtitle="All courses or one course" icon="download">
-        <div className="p-5">
-          <DownloadForm
-            action="/api/export/students"
-            fields={[
-              {
-                kind: "select",
-                name: "course",
-                label: "Course",
-                defaultValue: courseFilter,
-                options: [
-                  { value: "", label: "All courses" },
-                  ...courses.map((c) => ({ value: c.id, label: c.title })),
-                ],
-              },
-            ]}
-          />
-        </div>
-      </AddPanel>
-            <AddPanel title="Add many students from a file" label="Import" subtitle="Fill in the CSV template, one student per row, then upload it" icon="upload">
-        <div className="flex flex-wrap items-end gap-4 p-5">
-          <a
-            href="/api/import/students/template"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-medium text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
-          >
-            <Download className="h-4 w-4" /> Download CSV template
-          </a>
-          <form action={importStudents} className="flex flex-wrap items-end gap-3">
-            <Field label="CSV file">
-              <input
-                type="file"
-                name="file"
-                accept=".csv,text/csv"
-                required
-                className="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-2 text-base text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-white"
-              />
-            </Field>
-            <AskButton ask="Add all students in this file?" yes="Yes, add them" review>Upload and add students</AskButton>
-          </form>
-        </div>
-      </AddPanel>
+          <HeaderActions
+            primary={
             <AddPanel title="Add a student" label="Add student" subtitle="This also makes the login" notice={error && <Alert tone="error">{error}</Alert>} id="add" open={Boolean(error) && sp.error !== "inuse"}>
           {courses.length === 0 && (
             <div className="px-5 pt-4">
@@ -268,7 +231,52 @@ export default async function StudentsPage({
             </div>
           </form>
         </AddPanel>
-          </>
+            }
+          >
+            <AddPanel title="Download the student list" label="Download list" subtitle="All courses or one course" icon="download">
+        <div className="p-5">
+          <DownloadForm
+            action="/api/export/students"
+            fields={[
+              {
+                kind: "select",
+                name: "course",
+                label: "Course",
+                defaultValue: courseFilter,
+                options: [
+                  { value: "", label: "All courses" },
+                  ...courses.map((c) => ({ value: c.id, label: c.title })),
+                ],
+              },
+            ]}
+          />
+        </div>
+      </AddPanel>
+            <MoreMenu title="More student actions">
+              <AddPanel title="Add many students from a file" label="Import students" subtitle="Fill in the CSV template, one student per row, then upload it" icon="upload">
+        <div className="flex flex-wrap items-end gap-4 p-5">
+          <a
+            href="/api/import/students/template"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-medium text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+          >
+            <Download className="h-4 w-4" /> Download CSV template
+          </a>
+          <form action={importStudents} className="flex flex-wrap items-end gap-3">
+            <Field label="CSV file">
+              <input
+                type="file"
+                name="file"
+                accept=".csv,text/csv"
+                required
+                className="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-2 text-base text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-white"
+              />
+            </Field>
+            <AskButton ask="Add all students in this file?" yes="Yes, add them" review>Upload and add students</AskButton>
+          </form>
+        </div>
+      </AddPanel>
+            </MoreMenu>
+          </HeaderActions>
         }
       />
 
@@ -380,19 +388,11 @@ export default async function StudentsPage({
       <Card>
         <CardHeader
           title={activeCourse ? `Students in ${activeCourse.title}` : "All students"}
-          action={
-            <div className="flex flex-wrap items-center gap-2">
-              <CourseFilterSelect
-                courses={courses.map((c) => ({ id: c.id, title: c.title }))}
-                value={courseFilter}
-              />
-              <StudentsAutoSearch
-                defaultValue={query}
-                courseFilter={courseFilter || undefined}
-              />
-            </div>
-          }
         />
+        <Toolbar>
+          <StudentsAutoSearch defaultValue={query} courseFilter={courseFilter || undefined} />
+          <CourseFilterSelect courses={courses.map((c) => ({ id: c.id, title: c.title }))} value={courseFilter} />
+        </Toolbar>
         <Table head={["Student", "Roll no", "Course", "Teacher", "Guardian", "Status", "Actions"]}>
           {students.map((s) => (
             <tr key={s.id} className="hover:bg-slate-50">
@@ -414,29 +414,26 @@ export default async function StudentsPage({
                 </Badge>
               </td>
               <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
+                <div className="row-actions">
                   <Link
                     href={`/admin/students?edit=${s.id}${courseFilter ? `&course=${courseFilter}` : ""}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
                     className="btn-row"
+                    aria-label={`Edit ${s.user.name}`}
                   >
                     Edit
                   </Link>
-                  <Link
-                      href={`/verify?roll=${encodeURIComponent(s.admissionNo)}`}
-                      target="_blank"
-                      rel="noopener"
-                      title="Open this student's public verification page"
-                      className="btn-row"
+                  <MoreMenu compact title={`More for ${s.user.name}`}>
+                    <a href={`/verify?roll=${encodeURIComponent(s.admissionNo)}`} target="_blank" rel="noopener"><ShieldCheck aria-hidden="true" /> Open verification page</a>
+                    <hr />
+                    <ConfirmDelete
+                      action={deleteStudent}
+                      triggerClassName="danger"
+                      message={`Delete ${s.user.name} (${s.admissionNo})? This will remove their login and all records.`}
+                      fields={<input type="hidden" name="id" value={s.id} />}
                     >
-                      Verify
-                    </Link>
-                  <ConfirmDelete
-                    action={deleteStudent}
-                    message={`Delete ${s.user.name} (${s.admissionNo})? This will remove their login and all records.`}
-                    fields={<input type="hidden" name="id" value={s.id} />}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>
+                      <Trash2 aria-hidden="true" /> Delete student
+                    </ConfirmDelete>
+                  </MoreMenu>
                 </div>
               </td>
             </tr>

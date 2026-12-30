@@ -4,7 +4,7 @@ import { BookOpen, ChevronRight, GraduationCap, MessageSquare, Plus, Users } fro
 import { requireOffice } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
 import { AREAS } from "@/lib/staff-areas";
-import { Alert, Badge, Button, Card, CardHeader, PageHeader } from "@/components/ui";
+import { Alert, Badge, Button, Card, CardHeader, HeaderActions, PageHeader, linkButton } from "@/components/ui";
 import { BarsChart } from "@/components/charts";
 import { dateInputValue, formatCurrency, formatDate } from "@/lib/utils";
 import { MONTHS, isOverdue, payableAmount } from "@/lib/challan";
@@ -138,11 +138,10 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         title="Overview"
         subtitle={s.monthLabel}
         action={
-          <>
-            <Link href="/admin/expenses#add"><Button variant="secondary">Add expense</Button></Link>
-            <Link href="/admin/challans#add"><Button variant="secondary">Issue challans</Button></Link>
-            <Link href="/admin/students#add"><Button><Plus className="h-4 w-4" /> Add student</Button></Link>
-          </>
+          <HeaderActions primary={<Link href="/admin/students#add" className={linkButton.primary}><Plus className="h-4 w-4" aria-hidden="true" /> Add student</Link>}>
+            <Link href="/admin/challans#add" className={linkButton.secondary}>Issue challans</Link>
+            <Link href="/admin/expenses#add" className={linkButton.secondary}>Add expense</Link>
+          </HeaderActions>
         }
       />
 

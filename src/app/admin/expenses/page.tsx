@@ -4,7 +4,7 @@ import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { AddPanel } from "@/components/add-panel";
 import { connection } from "next/server";
-import { Trash2 } from "lucide-react";
+import { FileDown, FileSpreadsheet, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import {
   Alert,
@@ -14,12 +14,16 @@ import {
   CardHeader,
   Field,
   Input,
+  HeaderActions,
   PageHeader,
   Select,
   StatCard,
   Table,
+  Toolbar,
 } from "@/components/ui";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
+import { FilterForm } from "@/components/filter-form";
 import { FinanceTabs } from "@/components/finance-tabs";
 import { MONTHS } from "@/lib/challan";
 import { dateInputValue, formatCurrency, formatDate } from "@/lib/utils";
@@ -114,20 +118,8 @@ export default async function ExpensesPage({
         title="Expenses"
         subtitle={`Money spent by the institute, ${periodLabel}`}
         action={
-          <>
-            <a
-              href={`/api/export/expenses?${exportQs}&format=csv`}
-              className="btn-row"
-            >
-              Export CSV
-            </a>
-            <a
-              href={`/api/export/expenses?${exportQs}&format=pdf`}
-              className="btn-row"
-            >
-              Export PDF
-            </a>
-            <ImportPanel kind="expenses" />
+          <HeaderActions
+            primary={
             <AddPanel title="Add an expense" label="Add expense" id="add" notice={sp.error && <Alert tone="error">Title, category, a positive amount and a date are required.</Alert>} open={Boolean(sp.error)}>
         <form action={createExpense} className="grid gap-4 sm:grid-cols-2 ">
           <input type="hidden" name="back" value={back} />
@@ -167,7 +159,14 @@ export default async function ExpensesPage({
           </div>
         </form>
       </AddPanel>
-          </>
+            }
+          >
+            <a href={`/api/export/expenses?${exportQs}&format=pdf`} className="btn-row"><FileDown className="h-4 w-4" aria-hidden="true" /> Download PDF</a>
+            <MoreMenu title="More expense actions">
+              <a href={`/api/export/expenses?${exportQs}&format=csv`}><FileSpreadsheet aria-hidden="true" /> Download CSV (Excel)</a>
+              <ImportPanel kind="expenses" label="Import expenses" />
+            </MoreMenu>
+          </HeaderActions>
         }
       />
 
@@ -205,8 +204,9 @@ export default async function ExpensesPage({
           <CardHeader
             title={`Expenses, ${periodLabel}`}
             subtitle={`${shown.length} entr${shown.length === 1 ? "y" : "ies"}, ${formatCurrency(shownTotal)}`}
-            action={
-              <form className="flex flex-wrap items-center gap-2" method="get">
+          />
+          <Toolbar>
+            <FilterForm className="contents">
                 <Select aria-label="Month" name="month" defaultValue={month ? String(month) : "all"} className="!w-auto">
                   <option value="all">All months</option>
                   {MONTHS.map((m, i) => (
@@ -230,12 +230,8 @@ export default async function ExpensesPage({
                     </option>
                   ))}
                 </Select>
-                <Button type="submit" size="sm" variant="secondary">
-                  Show
-                </Button>
-              </form>
-            }
-          />
+            </FilterForm>
+          </Toolbar>
           <Table head={["Date", "Expense", "Category", "Amount", "Actions"]}>
             {shown.map((e) => (
               <tr key={e.id} className="hover:bg-slate-50">
@@ -256,19 +252,22 @@ export default async function ExpensesPage({
                 </td>
                 <td className="px-4 py-3 text-right">
                   {madeBy.has(e.id) ? <Link href={`/admin/salaries?year=${madeBy.get(e.id)!.slice(0, 4)}&month=${Number(madeBy.get(e.id)!.slice(5))}`} className="btn-row">Open salaries</Link> : (
-                  <span className="inline-flex items-center gap-2"><Link href={editHref(e.id)} scroll={false} className="btn-row" aria-label={`Edit ${e.title}`}>Edit</Link>
-                  <ConfirmDelete
-                    action={deleteExpense}
-                    message={`Delete expense "${e.title}" (${formatCurrency(e.amount)})? This cannot be undone.`}
-                    fields={
-                      <>
-                        <input type="hidden" name="id" value={e.id} />
-                        <input type="hidden" name="back" value={back} />
-                      </>
-                    }
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete></span>
+                  <span className="row-actions"><Link href={editHref(e.id)} scroll={false} className="btn-row" aria-label={`Edit ${e.title}`}>Edit</Link>
+                  <MoreMenu compact title={`More for ${e.title}`}>
+                    <ConfirmDelete
+                      action={deleteExpense}
+                      triggerClassName="danger"
+                      message={`Delete expense "${e.title}" (${formatCurrency(e.amount)})? This cannot be undone.`}
+                      fields={
+                        <>
+                          <input type="hidden" name="id" value={e.id} />
+                          <input type="hidden" name="back" value={back} />
+                        </>
+                      }
+                    >
+                      <Trash2 aria-hidden="true" /> Delete expense
+                    </ConfirmDelete>
+                  </MoreMenu></span>
                   )}
                 </td>
               </tr>

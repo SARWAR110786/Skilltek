@@ -24,6 +24,7 @@ import { UPLOAD_ERROR_TEXT } from "@/lib/uploads";
 
 import { formatDate } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { createAssignment, deleteAssignment } from "./actions";
 
 async function getData(teacherId: string, courseIds: string[], scope: Scope) {
@@ -101,41 +102,43 @@ export default async function TeacherAssignmentsPage({
 
       <Card>
         <CardHeader title="All assignments" subtitle={`${assignments.length} assignment${assignments.length === 1 ? "" : "s"}`} />
-        <Table head={["Title", "Class", "Marks", "Deadline", "Files", "Submissions", "Status", "Actions"]}>
+        <Table head={["Title", "Class", "Deadline", "Submissions", "Status", "Actions"]}>
           {assignments.map((a) => (
             <tr key={a.id} className="hover:bg-slate-50">
               <td className="px-4 py-3">
                 <Link href={`/teacher/assignments/${a.id}`} className="font-medium text-slate-800 hover:text-brand-600">{a.title}</Link>
+                <p className="text-sm text-slate-500">{a.marks} marks, {a._count.attachments} {a._count.attachments === 1 ? "file" : "files"}</p>
               </td>
               <td className="px-4 py-3 text-slate-600">{classLabel(a)}</td>
-              <td className="px-4 py-3 text-slate-600">{a.marks}</td>
-              <td className="px-4 py-3 text-slate-600">{a.dueDate ? formatDate(a.dueDate) : "—"}</td>
-              <td className="px-4 py-3 text-slate-600">{a._count.attachments}</td>
+              <td className="px-4 py-3 whitespace-nowrap text-slate-600">{a.dueDate ? formatDate(a.dueDate) : "—"}</td>
               <td className="px-4 py-3 text-slate-600">{a._count.submissions}</td>
               <td className="px-4 py-3"><Badge tone={a.status === "ASSIGNED" ? "green" : "gray"}>{a.status}</Badge></td>
               <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
-                  {mayEdit(scope, a) && <ConfirmDelete
-                    action={deleteAssignment}
-                    message={`Delete assignment "${a.title}"?`}
-                    fields={<input type="hidden" name="id" value={a.id} />}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>}
+                <div className="row-actions">
+                  <Link href={`/teacher/assignments/${a.id}`} className="btn-row" aria-label={`Open ${a.title}`}>Open</Link>
                   {a._count.submissions > 0 && (
-                    <Link
-                      href={`/teacher/assignments/${a.id}/submissions`}
-                      className="btn-row"
-                    >
-                      <Eye className="h-3.5 w-3.5" /> View submissions
+                    <Link href={`/teacher/assignments/${a.id}/submissions`} className="btn-row" aria-label={`Submissions for ${a.title}`}>
+                      Submissions
                     </Link>
+                  )}
+                  {mayEdit(scope, a) && (
+                    <MoreMenu compact title={`More for ${a.title}`}>
+                      <ConfirmDelete
+                        action={deleteAssignment}
+                        triggerClassName="danger"
+                        message={`Delete assignment "${a.title}"?`}
+                        fields={<input type="hidden" name="id" value={a.id} />}
+                      >
+                        <Trash2 aria-hidden="true" /> Delete assignment
+                      </ConfirmDelete>
+                    </MoreMenu>
                   )}
                 </div>
               </td>
             </tr>
           ))}
           {assignments.length === 0 && (
-            <tr><td colSpan={8} className="px-4 py-10 text-center text-base text-slate-500">No assignments yet.</td></tr>
+            <tr><td colSpan={6} className="px-4 py-10 text-center text-base text-slate-500">No assignments yet. Press Create assignment to begin.</td></tr>
           )}
         </Table>
       </Card>

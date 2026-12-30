@@ -69,6 +69,31 @@ export function PageHeader({
   );
 }
 
+/**
+ * The buttons of a page, always in the same places: the main action last (on the right),
+ * up to two others before it, and anything more inside a More menu. On a phone the main
+ * action is first, in full width, and the others share one row under it.
+ */
+export function HeaderActions({ primary, children }: { primary?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="hdr-actions">
+      {primary && <div className="hdr-primary">{primary}</div>}
+      {children && <div className="hdr-other">{children}</div>}
+    </div>
+  );
+}
+
+/** A link that looks like a button: for actions that open another page. */
+export const linkButton = {
+  primary: "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-center text-base font-semibold leading-tight text-white transition-colors hover:bg-brand-700 sm:whitespace-nowrap",
+  secondary: "btn-row",
+};
+
+/** The search and filters of a list, in one row above it. On a phone they stack, in full width. */
+export function Toolbar({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("toolbar", className)}>{children}</div>;
+}
+
 type BadgeTone = "gray" | "green" | "red" | "amber" | "blue" | "brand";
 const badgeTones: Record<BadgeTone, string> = {
   gray: "text-slate-600",

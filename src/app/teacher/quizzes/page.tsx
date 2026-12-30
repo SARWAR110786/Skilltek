@@ -23,6 +23,7 @@ import {
 import { QuestionPicker } from "@/components/question-picker";
 import { formatDateTime } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { createQuiz, deleteQuiz } from "./actions";
 
 async function getData(teacherId: string, courseIds: string[], scope: Scope) {
@@ -136,15 +137,21 @@ export default async function TeacherQuizzesPage({
                 <Badge tone={q.status === "ASSIGNED" ? "green" : "gray"}>{q.status}</Badge>
               </td>
               <td className="px-4 py-3">
-                {mayEdit(scope, q) ? (
-                  <ConfirmDelete
-                    action={deleteQuiz}
-                    message={`Delete quiz "${q.title}"?`}
-                    fields={<input type="hidden" name="id" value={q.id} />}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>
-                ) : <span className="text-sm text-slate-500">View only</span>}
+                <div className="row-actions">
+                  <Link href={`/teacher/quizzes/${q.id}`} className="btn-row" aria-label={`Open ${q.title}`}>Open</Link>
+                  {mayEdit(scope, q) && (
+                    <MoreMenu compact title={`More for ${q.title}`}>
+                      <ConfirmDelete
+                        action={deleteQuiz}
+                        triggerClassName="danger"
+                        message={`Delete quiz "${q.title}"?`}
+                        fields={<input type="hidden" name="id" value={q.id} />}
+                      >
+                        <Trash2 aria-hidden="true" /> Delete quiz
+                      </ConfirmDelete>
+                    </MoreMenu>
+                  )}
+                </div>
               </td>
             </tr>
           ))}

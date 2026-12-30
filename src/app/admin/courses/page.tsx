@@ -16,12 +16,14 @@ import {
   CardHeader,
   Field,
   Input,
+  HeaderActions,
   PageHeader,
   Select,
   Table,
 } from "@/components/ui";
 
 import { DownloadForm } from "@/components/download-form";
+import { MoreMenu } from "@/components/more-menu";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { createCourse, deleteCourse, updateCourse } from "./actions";
 import { dateInputValue, formatDate } from "@/lib/utils";
@@ -81,14 +83,8 @@ export default async function CoursesPage({
         title="Courses"
         subtitle={`${courses.length} course${courses.length === 1 ? "" : "s"}`}
         action={
-          <>
-            <AddPanel title="Download the course list" label="Download" icon="download">
-        <div className="p-5">
-          <DownloadForm action="/api/export/courses" fields={[]} />
-        </div>
-      </AddPanel>
-            <ImportPanel kind="courses" />
-            {owner && <Link href="/admin/courses/join" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-base font-semibold leading-tight text-slate-700 transition-colors hover:border-brand-400 hover:text-brand-700 sm:whitespace-nowrap"><Merge className="h-4 w-4" aria-hidden="true" /> Join courses</Link>}
+          <HeaderActions
+            primary={
             <AddPanel title="Add a course" label="Add course" notice={error && <Alert tone="error">{error}</Alert>} subtitle="The course code for roll numbers is set automatically" id="add" open={Boolean(error) && sp.error !== "inuse"}>
           <form action={createCourse} className="grid gap-4 sm:grid-cols-2">
             <Field label="Title" required>
@@ -112,7 +108,18 @@ export default async function CoursesPage({
             </div>
           </form>
         </AddPanel>
-          </>
+            }
+          >
+            {owner && <Link href="/admin/courses/join" className="btn-row"><Merge className="h-4 w-4" aria-hidden="true" /> Join courses</Link>}
+            <MoreMenu title="More course actions">
+              <AddPanel title="Download the course list" label="Download list" icon="download">
+        <div className="p-5">
+          <DownloadForm action="/api/export/courses" fields={[]} />
+        </div>
+      </AddPanel>
+              <ImportPanel kind="courses" label="Import courses" />
+            </MoreMenu>
+          </HeaderActions>
         }
       />
 
@@ -195,21 +202,19 @@ export default async function CoursesPage({
               <td className="px-4 py-3 whitespace-nowrap"><p>{running.length} running</p><p className="text-sm text-slate-500">{free == null ? "No seat limit" : `${free} free ${free === 1 ? "seat" : "seats"}`}</p></td>
               <td className="px-4 py-3">{inBatches}</td>
               <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={`/admin/courses?edit=${c.id}`}
-                    className="btn-row"
-                  >
-                    Edit
-                  </Link>
+                <div className="row-actions">
                   <Link href={`/admin/courses/${c.id}`} className="btn-row" aria-label={`Batches of ${c.title}`}>Batches</Link>
-                  <ConfirmDelete
-                    action={deleteCourse}
-                    message={`Delete ${c.title}? This may affect students and teachers.`}
-                    fields={<input type="hidden" name="id" value={c.id} />}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>
+                  <Link href={`/admin/courses?edit=${c.id}`} className="btn-row" aria-label={`Edit ${c.title}`}>Edit</Link>
+                  <MoreMenu compact title={`More for ${c.title}`}>
+                    <ConfirmDelete
+                      action={deleteCourse}
+                      triggerClassName="danger"
+                      message={`Delete ${c.title}? This may affect students and teachers.`}
+                      fields={<input type="hidden" name="id" value={c.id} />}
+                    >
+                      <Trash2 aria-hidden="true" /> Delete course
+                    </ConfirmDelete>
+                  </MoreMenu>
                 </div>
               </td>
             </tr>

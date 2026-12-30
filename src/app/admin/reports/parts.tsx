@@ -2,7 +2,8 @@ import { OPEN_COURSE } from "@/lib/batches";
 import type { ReactNode } from "react";
 import { ReportFilter } from "@/components/report-filter";
 import { ReportTabs } from "@/components/report-tabs";
-import { PageHeader } from "@/components/ui";
+import { FileDown, FileSpreadsheet } from "lucide-react";
+import { HeaderActions, PageHeader } from "@/components/ui";
 import { MONTHS } from "@/lib/challan";
 import { financeYears, readMonth, readYear } from "@/lib/finance";
 import { prisma } from "@/lib/prisma";
@@ -31,10 +32,11 @@ export function ReportHead({ path, title, subtitle, c, student, children }: { pa
   return (
     <>
       <ReportTabs path={path} />
-      <PageHeader title={title} subtitle={subtitle} action={<div className="flex flex-wrap items-center gap-2"><ReportFilter view="month" showViewToggle={false} basePath={path} year={c.year} month={c.month} years={financeYears(c.year)} courses={c.courses} course={c.pick} student={student} />{children}</div>} />
+      <PageHeader title={title} subtitle={subtitle} action={children ? <HeaderActions>{children}</HeaderActions> : undefined} />
+      <div className="page-filters"><ReportFilter view="month" showViewToggle={false} basePath={path} year={c.year} month={c.month} years={financeYears(c.year)} courses={c.courses} course={c.pick} student={student} /></div>
     </>
   );
 }
-export const Files = ({ kind, query }: { kind: string; query: string }) => <><a href={`/api/export/report/${kind}?${query}&format=pdf`} className="btn-row min-h-11">PDF</a><a href={`/api/export/report/${kind}?${query}&format=csv`} className="btn-row min-h-11">Excel</a></>;
+export const Files = ({ kind, query }: { kind: string; query: string }) => <><a href={`/api/export/report/${kind}?${query}&format=pdf`} className="btn-row"><FileDown className="h-4 w-4" aria-hidden="true" /> Download PDF</a><a href={`/api/export/report/${kind}?${query}&format=csv`} className="btn-row"><FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> Download Excel</a></>;
 export const Empty = ({ cols, children }: { cols: number; children: ReactNode }) => <tr><td colSpan={cols} className="px-4 py-12 text-center text-slate-600">{children}</td></tr>;
 export const cell = "px-4 py-3";

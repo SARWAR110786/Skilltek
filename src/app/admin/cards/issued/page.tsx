@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 import { connection } from "next/server";
 import { CardTabs } from "@/components/card-tabs";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { Alert, Button, Card, Input, PageHeader, Table } from "@/components/ui";
 import { requireUser } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
@@ -35,7 +36,7 @@ export default async function IssuedPage({ searchParams }: { searchParams: Promi
                 <div className="min-w-0"><h2 className="text-lg font-semibold text-slate-900">{head.title}</h2><p className="text-slate-600">{one ? `${one.student.user.name}, ${one.student.admissionNo}` : people(b.length)}, {formatDate(head.date)}</p></div>
                 <div className="flex flex-wrap items-center gap-2">
                   {(one || !q) && <a href={`/api/cards/pdf?${q ? `id=${head.id}` : `batch=${head.batch}`}`} target="_blank" rel="noreferrer" className="btn-row" aria-label={`Open the PDF of ${head.title}, ${one ? one.student.user.name : people(b.length)}`}>{one ? "Open PDF" : "Open PDF for all"}</a>}
-                  {!q && <ConfirmDelete action={removeCards} message={`Delete ${head.title} for ${one ? one.student.user.name : people(b.length)}? It also goes away from the student portal.`} fields={<input type="hidden" name="batch" value={head.batch} />}><Trash2 className="h-4 w-4" /></ConfirmDelete>}
+                  {!q && <MoreMenu compact title={`More for ${head.title}, ${one ? one.student.user.name : people(b.length)}`}><ConfirmDelete action={removeCards} triggerClassName="danger" message={`Delete ${head.title} for ${one ? one.student.user.name : people(b.length)}? It also goes away from the student portal.`} fields={<input type="hidden" name="batch" value={head.batch} />}><Trash2 aria-hidden="true" /> Delete</ConfirmDelete></MoreMenu>}
                 </div>
               </div>
               {(!one || q) && (
@@ -46,7 +47,7 @@ export default async function IssuedPage({ searchParams }: { searchParams: Promi
                       <tr key={r.id} className="hover:bg-slate-50">
                         <td className="px-4 py-3 font-medium text-slate-900">{r.student.user.name}</td>
                         <td className="px-4 py-3">{r.student.admissionNo}</td>
-                        <td className="px-4 py-3"><div className="flex items-center gap-2"><a href={`/api/cards/pdf?id=${r.id}`} target="_blank" rel="noreferrer" className="btn-row" aria-label={`Open the PDF for ${r.student.user.name}`}>Open PDF</a><ConfirmDelete action={removeCards} message={`Delete ${r.title} for ${r.student.user.name}? It also goes away from the student portal.`} fields={<input type="hidden" name="id" value={r.id} />}><Trash2 className="h-4 w-4" /></ConfirmDelete></div></td>
+                        <td className="px-4 py-3"><div className="row-actions"><a href={`/api/cards/pdf?id=${r.id}`} target="_blank" rel="noreferrer" className="btn-row" aria-label={`Open the PDF for ${r.student.user.name}`}>Open PDF</a><MoreMenu compact title={`More for ${r.student.user.name}`}><ConfirmDelete action={removeCards} triggerClassName="danger" message={`Delete ${r.title} for ${r.student.user.name}? It also goes away from the student portal.`} fields={<input type="hidden" name="id" value={r.id} />}><Trash2 aria-hidden="true" /> Delete</ConfirmDelete></MoreMenu></div></td>
                       </tr>
                     ))}
                   </Table>

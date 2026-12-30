@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { AddPanel } from "@/components/add-panel";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { Alert, Badge, Card, PageHeader, Table } from "@/components/ui";
 import { requireUser } from "@/lib/guard";
 import { prisma } from "@/lib/prisma";
@@ -42,7 +43,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
               <td className="px-4 py-3"><p className="font-medium text-slate-900">{s.name}{s.job && `, ${s.job}`}</p><p className="break-all text-sm text-slate-500">{s.email}</p></td>
               <td className="max-w-md px-4 py-3">{AREAS.filter((a) => s.areas.includes(a.key)).map((a) => a.name).join(", ")}{s.mayDelete && <p className="text-sm text-slate-500">Can also delete</p>}</td>
               <td className="px-4 py-3"><Badge tone={s.active ? "green" : "gray"}>{s.active ? "On" : "Off"}</Badge></td>
-              <td className="px-4 py-3"><div className="flex flex-wrap items-center gap-2"><Link href={`/admin/staff?edit=${s.id}`} className="btn-row" aria-label={`Change ${s.name}`}>Change</Link><ConfirmDelete action={removeStaffLogin} message={`Delete the login of ${s.name}? The work this person did stays.`} fields={<input type="hidden" name="id" value={s.id} />}><Trash2 className="h-4 w-4" /></ConfirmDelete></div></td>
+              <td className="px-4 py-3"><div className="row-actions"><Link href={`/admin/staff?edit=${s.id}`} className="btn-row" aria-label={`Edit ${s.name}`}>Edit</Link><MoreMenu compact title={`More for ${s.name}`}><ConfirmDelete action={removeStaffLogin} triggerClassName="danger" message={`Delete the login of ${s.name}? The work this person did stays.`} fields={<input type="hidden" name="id" value={s.id} />}><Trash2 aria-hidden="true" /> Delete login</ConfirmDelete></MoreMenu></div></td>
             </tr>
           ))}
           {!staff.length && <tr><td colSpan={4} className="px-4 py-12 text-center text-slate-600">No staff logins yet. Only you can open the office.</td></tr>}

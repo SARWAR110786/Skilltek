@@ -1,7 +1,8 @@
+import { FileDown, FileSpreadsheet } from "lucide-react";
 import { requireUser } from "@/lib/guard";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Badge, Card, CardHeader, PageHeader, StatCard, Table } from "@/components/ui";
+import { Badge, Card, CardHeader, HeaderActions, PageHeader, StatCard, Table } from "@/components/ui";
 import { BarsChart } from "@/components/charts";
 import { ReportTabs } from "@/components/report-tabs";
 import { ReportFilter } from "@/components/report-filter";
@@ -62,11 +63,12 @@ export default async function ReportsPage({
   const exportQs = `view=${view}&year=${year}&month=${month}`;
   const exportLinks = (
     <>
-      <a href={`/api/export/finance-report?${exportQs}&format=pdf`} className="btn-row min-h-11">PDF</a>
-      <a href={`/api/export/finance-report?${exportQs}&format=csv`} className="btn-row min-h-11">Excel</a>
+      <a href={`/api/export/finance-report?${exportQs}&format=pdf`} className="btn-row"><FileDown className="h-4 w-4" aria-hidden="true" /> Download PDF</a>
+      <a href={`/api/export/finance-report?${exportQs}&format=csv`} className="btn-row"><FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> Download Excel</a>
     </>
   );
   const header = (
+    <>
     <PageHeader
       title={view === "month" ? "Monthly finance report" : "Yearly finance report"}
       subtitle={
@@ -74,13 +76,10 @@ export default async function ReportsPage({
           ? `Fees received and expenses in ${selected.label} ${year}`
           : `Fees received and expenses for every month of ${year}`
       }
-      action={
-        <div className="flex flex-wrap items-center gap-2">
-          <ReportFilter view={view} year={year} month={month} years={years} />
-          {exportLinks}
-        </div>
-      }
+      action={<HeaderActions>{exportLinks}</HeaderActions>}
     />
+    <div className="page-filters"><ReportFilter view={view} year={year} month={month} years={years} /></div>
+    </>
   );
 
   if (view === "month" && detail) {

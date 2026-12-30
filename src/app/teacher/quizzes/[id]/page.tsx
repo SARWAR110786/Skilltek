@@ -1,4 +1,5 @@
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { AskButton } from "@/components/ask";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +20,7 @@ import {
   PageHeader,
   Select,
   Table,
+  HeaderActions,
 } from "@/components/ui";
 import { AiAssistTextarea } from "@/components/ai-assist";
 import { QuestionPicker } from "@/components/question-picker";
@@ -87,17 +89,19 @@ export default async function TeacherQuizDetailPage({
         title={quiz.title}
         subtitle={`${quiz.batch ? `${quiz.course.title}, ${quiz.batch.name}` : `${quiz.course.title}, all batches`}, ${quiz.totalMarks} marks, ${quiz.durationMinutes} min`}
         action={canEdit &&
-          <div className="flex items-center gap-2">
+          <HeaderActions>
             <form action={toggleQuizStatus}>
               <input type="hidden" name="id" value={quiz.id} />
               <AskButton variant={quiz.status === "ASSIGNED" ? "secondary" : "primary"} ask={quiz.status === "ASSIGNED" ? "Take this quiz back from students?" : "Give this quiz to students?"} note={quiz.course.title} yes={quiz.status === "ASSIGNED" ? "Yes, take it back" : "Yes, assign"}>
                 {quiz.status === "ASSIGNED" ? "Unassign" : "Assign to students"}
               </AskButton>
             </form>
-            <ConfirmDelete action={deleteQuiz} message={`Delete quiz "${quiz.title}"? This cannot be undone.`} triggerClassName="btn-row min-h-11" fields={<input type="hidden" name="id" value={quiz.id} />}>
-              <Trash2 className="h-4 w-4" /> Delete
-            </ConfirmDelete>
-          </div>
+            <MoreMenu title="More actions">
+              <ConfirmDelete action={deleteQuiz} message={`Delete quiz "${quiz.title}"? This cannot be undone.`} triggerClassName="danger" fields={<input type="hidden" name="id" value={quiz.id} />}>
+                <Trash2 aria-hidden="true" /> Delete quiz
+              </ConfirmDelete>
+            </MoreMenu>
+          </HeaderActions>
         }
       />
 

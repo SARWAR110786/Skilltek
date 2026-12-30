@@ -3,7 +3,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Remind } from "@/components/remind";
 import { ReportTabs } from "@/components/report-tabs";
-import { Badge, Button, Card, CardHeader, PageHeader, Select, StatCard, Table } from "@/components/ui";
+import { Badge, Card, CardHeader, HeaderActions, PageHeader, Select, StatCard, Table } from "@/components/ui";
+import { FilterForm } from "@/components/filter-form";
+import { FileDown, FileSpreadsheet } from "lucide-react";
 import { requireUser } from "@/lib/guard";
 import { outstanding } from "@/lib/outstanding";
 import { readClass, reportClasses } from "@/lib/reports";
@@ -25,15 +27,17 @@ export default async function OutstandingReport({ searchParams }: { searchParams
       <PageHeader
         title="Outstanding fees"
         subtitle={`Who still owes, today ${formatDate(new Date())}, ${title}`}
-        action={
-          <form className="flex flex-wrap items-center gap-2" action="/admin/reports/outstanding">
-            <Select name="course" defaultValue={course} aria-label="Class" className="sm:!w-56"><option value="">All courses</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</Select>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 px-1"><input type="checkbox" name="late" value="1" defaultChecked={onlyLate} className="h-5 w-5 accent-brand-600" />Only late</label>
-            <Button type="submit" variant="secondary">Show</Button>
-            {rows.length > 0 && <><a href={`/api/export/outstanding?${q}${q ? "&" : ""}format=pdf`} className="btn-row min-h-11">PDF</a><a href={`/api/export/outstanding?${q}${q ? "&" : ""}format=csv`} className="btn-row min-h-11">Excel</a></>}
-          </form>
-        }
+        action={rows.length > 0 ? (
+          <HeaderActions>
+            <a href={`/api/export/outstanding?${q}${q ? "&" : ""}format=pdf`} className="btn-row"><FileDown className="h-4 w-4" aria-hidden="true" /> Download PDF</a>
+            <a href={`/api/export/outstanding?${q}${q ? "&" : ""}format=csv`} className="btn-row"><FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> Download Excel</a>
+          </HeaderActions>
+        ) : undefined}
       />
+      <FilterForm className="page-filters">
+        <Select name="course" defaultValue={course} aria-label="Class" className="sm:!w-56"><option value="">All courses</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</Select>
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 px-1"><input type="checkbox" name="late" value="1" defaultChecked={onlyLate} className="h-5 w-5 accent-brand-600" />Only late</label>
+      </FilterForm>
       <div className="mb-5 grid grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total outstanding" value={formatCurrency(onlyLate ? rows.reduce((n, r) => n + r.owes, 0) : all.total)} />
         <StatCard label="Students who owe" value={rows.length} />

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { AddPanel } from "@/components/add-panel";
 import { attendanceOfBatch, classList } from "@/lib/batches";
 import { requireUser } from "@/lib/guard";
-import { Card, CardHeader, PageHeader } from "@/components/ui";
+import { Card, CardHeader, HeaderActions, PageHeader } from "@/components/ui";
 import { AttendanceTable } from "@/components/attendance-table";
 import { DownloadForm } from "@/components/download-form";
 import { dateInputValue, parseDateInput } from "@/lib/utils";
@@ -35,7 +35,7 @@ export default async function AdminAttendancePage({
 
   return (
     <div>
-      <PageHeader title="Attendance" subtitle="Mark and review attendance by class" action={<><ImportPanel kind="attendance" /><AddPanel title="Download attendance" subtitle="One day or a whole month" label="Download" icon="download">
+      <PageHeader title="Attendance" subtitle="Mark and review attendance by class" action={<HeaderActions><AddPanel title="Download attendance" subtitle="One day or a whole month" label="Download" icon="download">
         <div className="p-5">
           <DownloadForm
             action="/api/export/attendance"
@@ -73,7 +73,7 @@ export default async function AdminAttendancePage({
             ]}
           />
         </div>
-        </AddPanel></>} />
+        </AddPanel><ImportPanel kind="attendance" /></HeaderActions>} />
       {sp.error === "completed" && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-base text-red-700">
           This batch is completed. Its attendance cannot be changed.

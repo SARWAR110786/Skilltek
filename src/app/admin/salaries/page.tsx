@@ -1,11 +1,13 @@
 import { requireUser } from "@/lib/guard";
 import Link from "next/link";
 import { connection } from "next/server";
+import { FileDown, FileSpreadsheet } from "lucide-react";
 import { AddPanel } from "@/components/add-panel";
 import { AskButton } from "@/components/ask";
 import { FinanceTabs } from "@/components/finance-tabs";
 import { PaidBadge, SalaryLines } from "@/components/salary-parts";
-import { Alert, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select, StatCard, Table } from "@/components/ui";
+import { Alert, Button, Card, CardHeader, EmptyState, Field, HeaderActions, Input, PageHeader, Select, StatCard, Table, Toolbar } from "@/components/ui";
+import { FilterForm } from "@/components/filter-form";
 import { MONTHS } from "@/lib/challan";
 import { PAYMENT_METHODS, financeYears, readMonth, readYear } from "@/lib/finance";
 import { payWords, salariesOf, type Pay } from "@/lib/salary";
@@ -48,7 +50,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
       <PageHeader
         title="Salaries"
         subtitle={m.approvedAt ? `${m.label}, approved on ${formatDate(m.approvedAt)}${m.approvedBy ? ` by ${m.approvedBy}` : ""}` : `${m.label}, not approved yet`}
-        action={<div className="flex flex-wrap gap-2">{m.rows.length > 0 && <a href={`${report}&format=pdf`} target="_blank" rel="noreferrer" className="btn-row">Salary report PDF</a>}<a href={`/api/export/salaries?year=${year}`} className="btn-row">Export CSV</a></div>}
+        action={<HeaderActions>{m.rows.length > 0 && <a href={`${report}&format=pdf`} target="_blank" rel="noreferrer" className="btn-row"><FileDown className="h-4 w-4" aria-hidden="true" /> Download report (PDF)</a>}<a href={`/api/export/salaries?year=${year}`} className="btn-row"><FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> Download CSV</a></HeaderActions>}
       />
       {error && !editing && !paying && <Alert tone="error">{error}</Alert>}
       {sp.saved && <Alert tone="success">Saved.</Alert>}
@@ -67,14 +69,13 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
       <Card>
         <CardHeader
           title={`Salaries, ${m.label}`}
-          action={
-            <form method="get" className="flex flex-wrap items-center gap-2">
-              <Select aria-label="Month" name="month" defaultValue={String(month)} className="!w-auto">{MONTHS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</Select>
-              <Select aria-label="Year" name="year" defaultValue={String(year)} className="!w-auto">{financeYears(year).map((y) => <option key={y} value={y}>{y}</option>)}</Select>
-              <Button type="submit" size="sm" variant="secondary">Show</Button>
-            </form>
-          }
         />
+        <Toolbar>
+          <FilterForm className="contents">
+            <Select aria-label="Month" name="month" defaultValue={String(month)}>{MONTHS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</Select>
+            <Select aria-label="Year" name="year" defaultValue={String(year)}>{financeYears(year).map((y) => <option key={y} value={y}>{y}</option>)}</Select>
+          </FilterForm>
+        </Toolbar>
         {m.rows.length === 0 ? (
           <div className="p-5"><EmptyState title="Nobody to pay yet" description="Open People and pay, and write how each person is paid." /></div>
         ) : (
@@ -84,7 +85,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                 <div><p className="text-lg font-semibold text-slate-900">{r.name}</p>{r.job && <p className="text-slate-600">{r.job}</p>}</div>
                 <SalaryLines lines={r.lines} hand={r.hand} note={r.note} />
                 <div className="lg:text-right"><p className="text-xl font-semibold tabular-nums text-slate-900">{formatCurrency(r.net)}</p><PaidBadge net={r.net} paid={r.paid} />{r.paidAt && r.paid > 0 && <p className="mt-1 text-sm text-slate-500">Last paid {formatDate(r.paidAt)}</p>}</div>
-                <div className="flex flex-wrap items-start gap-2 lg:justify-end">
+                <div className="row-actions lg:justify-end">
                   {!m.approvedAt ? (
                     <>
                       {!future && r.net > 0 && <Link href={`${here}&pay=${r.staffId}`} scroll={false} className="btn-row" aria-label={`Pay ${r.name}`}>Pay</Link>}
@@ -93,7 +94,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                   ) : (
                     <>
                       {r.paid < r.net - 0.5 && <Link href={`${here}&pay=${r.id}`} scroll={false} className="btn-row" aria-label={`Pay ${r.name}`}>Pay</Link>}
-                      <a href={`/api/salary/${r.id}/pdf`} target="_blank" rel="noreferrer" className="btn-row" aria-label={`Salary slip of ${r.name}`}>Slip</a>
+                      <a href={`/api/salary/${r.id}/pdf`} target="_blank" rel="noreferrer" className="btn-row" aria-label={`Salary slip of ${r.name}`}>Salary slip</a>
                     </>
                   )}
                 </div>

@@ -13,11 +13,13 @@ import {
   CardHeader,
   Field,
   Input,
+  HeaderActions,
   PageHeader,
   Table,
 } from "@/components/ui";
 import { formatDateTime } from "@/lib/utils";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { MoreMenu } from "@/components/more-menu";
 import { ytThumb, ytWatch } from "@/lib/youtube";
 import { createTestimonial, deleteTestimonial, setFeatured, setPublished } from "./actions";
 
@@ -51,10 +53,8 @@ export default async function TestimonialsAdminPage({
         title="Student stories"
         subtitle={`Student video reviews shown on the website, ${live} live, ${items.length - live} hidden`}
         action={
-          <>
-          <a href="/testimonials" target="_blank" className="btn-row min-h-11">
-            View on website <ExternalLink className="h-4 w-4" />
-          </a>
+          <HeaderActions
+            primary={
             <AddPanel title="Add a story" label="Add story" id="add" notice={sp.error && ERRORS[sp.error] && <Alert tone="error">{ERRORS[sp.error]}</Alert>} open={Boolean(sp.error)}>
         <div className="px-5 pt-4 text-base text-slate-500">
           1. Upload the student&apos;s video to the SkillTek YouTube channel (Public or Unlisted).
@@ -98,7 +98,12 @@ export default async function TestimonialsAdminPage({
           <div className="form-end"><AskButton ask="Save this story?" yes="Yes, save" review>Save story</AskButton></div>
         </form>
       </AddPanel>
-          </>
+            }
+          >
+            <a href="/testimonials" target="_blank" className="btn-row">
+              View on website <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </HeaderActions>
         }
       />
 
@@ -136,28 +141,32 @@ export default async function TestimonialsAdminPage({
               </td>
               <td className="px-4 py-3 text-sm text-slate-500">{formatDateTime(t.createdAt)}</td>
               <td className="px-4 py-3">
-                <div className="flex items-center gap-1">
+                <div className="row-actions">
                   <form action={setPublished}>
                     <input type="hidden" name="id" value={t.id} />
                     <input type="hidden" name="published" value={t.published ? "0" : "1"} />
-                    <AskButton ask={t.published ? "Hide this story from website?" : "Publish this story on website?"} yes="Yes" variant="secondary" aria-label={t.published ? "Hide from website" : "Publish on website"} size="sm" title={t.published ? "Hide from website" : "Publish on website"}>
-                      {t.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    <AskButton ask={t.published ? "Hide this story from website?" : "Publish this story on website?"} yes="Yes" variant="secondary" size="sm" aria-label={`${t.published ? "Hide" : "Publish"} the story of ${t.name}`}>
+                      {t.published ? <><EyeOff className="h-4 w-4" aria-hidden="true" /> Hide</> : <><Eye className="h-4 w-4" aria-hidden="true" /> Publish</>}
                     </AskButton>
                   </form>
-                  <form action={setFeatured}>
-                    <input type="hidden" name="id" value={t.id} />
-                    <input type="hidden" name="featured" value={t.featured ? "0" : "1"} />
-                    <AskButton ask={t.featured ? "Stop featuring this story?" : "Show this story first and on the home page?"} yes="Yes" variant="secondary" aria-label={t.featured ? "Remove featured" : "Make featured"} size="sm" title={t.featured ? "Remove featured" : "Make featured"}>
-                      <Star className={t.featured ? "h-4 w-4 fill-brand-500 text-brand-500" : "h-4 w-4"} />
-                    </AskButton>
-                  </form>
-                  <ConfirmDelete
-                    action={deleteTestimonial}
-                    message={`Delete ${t.name}'s story? (The YouTube video itself is not deleted.)`}
-                    fields={<input type="hidden" name="id" value={t.id} />}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </ConfirmDelete>
+                  <MoreMenu compact title={`More for the story of ${t.name}`}>
+                    <form action={setFeatured}>
+                      <input type="hidden" name="id" value={t.id} />
+                      <input type="hidden" name="featured" value={t.featured ? "0" : "1"} />
+                      <AskButton ask={t.featured ? "Stop featuring this story?" : "Show this story first and on the home page?"} yes="Yes" variant="secondary" size="sm">
+                        <Star aria-hidden="true" /> {t.featured ? "Remove from featured" : "Make featured"}
+                      </AskButton>
+                    </form>
+                    <hr />
+                    <ConfirmDelete
+                      action={deleteTestimonial}
+                      triggerClassName="danger"
+                      message={`Delete ${t.name}'s story? (The YouTube video itself is not deleted.)`}
+                      fields={<input type="hidden" name="id" value={t.id} />}
+                    >
+                      <Trash2 aria-hidden="true" /> Delete story
+                    </ConfirmDelete>
+                  </MoreMenu>
                 </div>
               </td>
             </tr>
